@@ -8,6 +8,15 @@ import { LoadMetamodelAction, LoadMetamodelResponse, ClassInfo } from '../ecore-
 import { EcoreParser } from '../ecore-parser';
 import { MetamodelRegistry } from '../metamodel-registry';
 import { DiagramPositionStorage } from '../diagram-position-storage';
+import { importEcoreFiles } from '../ecore-xmi-import';
+import { isEAttribute, isEReference } from '../ecore-types';
+import { InstanceModelStorage } from '../instance-model-storage';
+import { ShapeConfig, ShapeMappingStorage } from '../shape-mapping-storage';
+
+function isProjectShape(config: ShapeConfig | undefined): boolean {
+    return !!config && typeof config.type === 'string' &&
+        (config.components === undefined || (Array.isArray(config.components) && config.components.every(isProjectShape)));
+}
 
 @injectable()
 export class LoadMetamodelActionHandler implements ActionHandler {
@@ -31,30 +40,60 @@ export class LoadMetamodelActionHandler implements ActionHandler {
     @inject(DiagramPositionStorage)
     protected diagramPositionStorage: DiagramPositionStorage;
 
+    @inject(InstanceModelStorage)
+    protected instanceStorage: InstanceModelStorage;
+
+    @inject(ShapeMappingStorage)
+    protected shapeMappings: ShapeMappingStorage;
+
     async execute(action: LoadMetamodelAction): Promise<Action[]> {
         try {
-            // Parse the JSON content to check for diagram positions
-            const jsonObject = JSON.parse(action.content);
+            const files = action.files ?? [{ filename: action.filename, content: action.content }];
+            const first = files[0];
+            if (!first) {
+                throw new Error('Select at least one metamodel file');
+            }
+            const isXml = files.length > 1 || first.content.trimStart().startsWith('<');
+            const jsonObject = isXml ? undefined : JSON.parse(first.content);
+            const { model: ecoreModel, warnings } = isXml
+                ? importEcoreFiles(files)
+                : { model: await this.ecoreParser.parseEcoreJson(first.content), warnings: [] };
             
-            // Use reliable parser for JSON parsing with validation
-            const ecoreModel = await this.ecoreParser.parseEcoreJson(action.content);
-            
-            // Restore diagram positions if they exist in the loaded file
-            if (jsonObject && typeof jsonObject === 'object' && 'diagramPositions' in jsonObject) {
-                const positionsObj = jsonObject.diagramPositions;
-                if (positionsObj && typeof positionsObj === 'object') {
-                    const positionsMap = new Map<string, { position?: { x: number; y: number }; size?: { width: number; height: number } }>();
-                    for (const [key, value] of Object.entries(positionsObj)) {
-                        positionsMap.set(key, value as { position?: { x: number; y: number }; size?: { width: number; height: number } });
-                    }
-                    this.diagramPositionStorage.restorePositions(positionsMap);
+            // Generate a key for the metamodel (use filename or nsURI)
+            let metamodelKey = action.filename.replace(/\.(json|ecore)$/i, '');
+            if (isXml) {
+                const nsURIs = ecoreModel.ePackages.map(pkg => pkg.get('nsURI')).sort();
+                metamodelKey = nsURIs.length === 1 ? nsURIs[0] : `ecore:${JSON.stringify(nsURIs)}`;
+            } else if (ecoreModel.ePackages[0]?.nsURI) {
+                metamodelKey = ecoreModel.ePackages[0].nsURI;
+            }
+
+            // Validate every member of a project against the new metamodel before activating it.
+            const project = action.project;
+            let diagram;
+            if (project) {
+                const classifiers = this.metamodelRegistry.getAllEClasses(ecoreModel);
+                const classes = new Set<string>(classifiers.map(cls => cls.get?.('name') ?? cls.name));
+                const concrete = new Set<string>(classifiers
+                    .filter(cls => !(cls.get?.('abstract') ?? cls.abstract) && !(cls.get?.('interface') ?? cls.interface))
+                    .map(cls => cls.get?.('name') ?? cls.name));
+                if (project.graphicalClasses && (!Array.isArray(project.graphicalClasses) ||
+                    project.graphicalClasses.some(name => !concrete.has(name)))) {
+                    throw new Error('The graphical model lists classes that are missing or cannot be instantiated.');
+                }
+                const mappedClasses = project.graphicalClasses ? new Set(project.graphicalClasses) : concrete;
+                if (!Array.isArray(project.mappings) || project.mappings.some(mapping =>
+                    !mapping || !mappedClasses.has(mapping.className) || !isProjectShape(mapping.shapeConfig))) {
+                    throw new Error('A mapping targets a class outside the project’s graphical model or has invalid shape settings.');
+                }
+                if (project.diagram !== undefined) {
+                    diagram = this.instanceStorage.prepareInstanceModel(project.diagram, { metamodelKey, classes });
                 }
             }
 
-            // Generate a key for the metamodel (use filename or nsURI)
-            let metamodelKey = action.filename.replace(/\.json$/, ''); // Remove extension
-            if (ecoreModel.ePackages.length > 0 && ecoreModel.ePackages[0].nsURI) {
-                metamodelKey = ecoreModel.ePackages[0].nsURI;
+            const positions = jsonObject?.diagramPositions;
+            if ((positions && typeof positions === 'object') || project) {
+                this.diagramPositionStorage.restorePositions(new Map(Object.entries(positions ?? {})));
             }
 
             // Register the metamodel
@@ -68,8 +107,11 @@ export class LoadMetamodelActionHandler implements ActionHandler {
                 this.modelState.set('ecoreModel', ecoreModel);
                 this.modelState.set('sourceContent', action.content); // Store for future reloads
                 this.modelState.set('sourceUri', action.filename);
+                this.modelState.set('ecoreSourceFiles', isXml ? files : undefined);
                 this.modelState.set('modelType', 'ecore');
-                this.modelState.set('viewMode', 'metamodel');
+                this.modelState.set('viewMode', diagram ? 'instance' : 'metamodel');
+                if (project) this.shapeMappings.updateMappings(project.mappings);
+                if (diagram) this.instanceStorage.installPreparedInstanceModel(diagram);
             }
 
             // Get all class information
@@ -192,10 +234,7 @@ export class LoadMetamodelActionHandler implements ActionHandler {
                         const containment = feature.get ? feature.get('containment') : feature.containment;
                         const container = feature.get ? feature.get('container') : feature.container;
                         
-                        // Determine if it's an attribute or reference based on type
-                        const isPrimitive = typeName.startsWith('E') && ['EString', 'EInt', 'EBoolean', 'EDouble', 'EFloat', 'ELong', 'EDate'].includes(typeName);
-                        
-                        if (isPrimitive) {
+                        if (isEAttribute(feature)) {
                             attributes.push({
                                 name,
                                 type: typeName,
@@ -204,7 +243,7 @@ export class LoadMetamodelActionHandler implements ActionHandler {
                                 unique: unique !== false,
                                 ordered: ordered === true
                             });
-                        } else {
+                        } else if (isEReference(feature)) {
                             references.push({
                                 name,
                                 type: typeName,
@@ -246,32 +285,31 @@ export class LoadMetamodelActionHandler implements ActionHandler {
             // Get the created model
             const gmodel = this.modelState.get('gmodel') as GModelRoot;
             if (gmodel) {
-                // Return SetModelAction to update the client and LoadMetamodelResponse for feedback
-                return [
-                    SetModelAction.create(gmodel),
-                    LoadMetamodelResponse.create(
-                        true,
-                        metamodelKey,
-                        `Successfully loaded JSON metamodel '${metamodelKey}' with ${classNames.length} classes`,
-                        classNames,
-                        classInfo,
-                        enumNames
-                    )
-                ];
+                const response = LoadMetamodelResponse.create(
+                    true,
+                    metamodelKey,
+                    `Loaded '${action.filename}' with ${classInfo.length} classes`,
+                    classNames,
+                    classInfo,
+                    enumNames,
+                    this.metamodelRegistry.getPackageInfo()
+                );
+                response.responseId = action.requestId;
+                response.warnings = warnings;
+                // A SetModel with a string responseId would also be correlated with the upload request by GLSP.
+                const modelUpdate = SetModelAction.create(gmodel, { responseId: undefined });
+                return [modelUpdate, response];
             } else {
                 throw new Error('Failed to create GModel');
             }
         } catch (error) {
-            return [
-                LoadMetamodelResponse.create(
-                    false,
-                    '',
-                    `Error loading metamodel: ${error instanceof Error ? error.message : String(error)}`,
-                    undefined,
-                    undefined,
-                    []
-                )
-            ];
+            const response = LoadMetamodelResponse.create(
+                false,
+                '',
+                error instanceof Error ? error.message : String(error)
+            );
+            response.responseId = action.requestId;
+            return [response];
         }
     }
 }

@@ -16,6 +16,8 @@ export interface EcoreInstance {
     
     size?: { width: number; height: number };
 
+    componentBounds?: Record<string, { x: number; y: number; width: number; height: number }>;
+
     hidden?: boolean;
 
     isRoot?: boolean;
@@ -47,7 +49,6 @@ export class InstanceFactory {
             attributes: new Map(),
             references: new Map(),
             position,
-            size: { width: 200, height: 100 },
             hidden: options?.hidden ?? false,
             isRoot: options?.isRoot ?? false
         };
@@ -56,6 +57,16 @@ export class InstanceFactory {
     private generateInstanceId(eClassName: string): string {
         this.instanceCounter++;
         return `${eClassName}_${this.instanceCounter}`;
+    }
+
+    reserveId(id: string): void {
+        const suffix = id.match(/_(\d+)$/);
+        if (suffix) {
+            const number = Number(suffix[1]);
+            if (Number.isSafeInteger(number) && number < Number.MAX_SAFE_INTEGER) {
+                this.instanceCounter = Math.max(this.instanceCounter, number);
+            }
+        }
     }
 
     resetCounter(): void {

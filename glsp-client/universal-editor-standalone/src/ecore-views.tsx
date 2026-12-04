@@ -2,7 +2,7 @@
  * @author Abigail Sotomayor <s205720@dtu.dk>
  */
 /** @jsx svg */
-import { injectable } from 'inversify';
+import { inject, injectable } from 'inversify';
 import { VNode } from 'snabbdom';
 import {
     GNode,
@@ -16,19 +16,33 @@ import {
     setAttr,
     setClass,
     Dimension
+    , IActionDispatcher
+    , TYPES
+    , on
 } from '@eclipse-glsp/sprotty';
+import { ChangeBoundsOperation } from '@eclipse-glsp/client';
+import { SetCompositeComponentAction } from './composite-component-actions';
+import { getVisualSize, resizeLinkedComponents } from './composite-resize';
+import type { ComponentBounds, ResizableComponent } from './composite-resize';
+import type { EcoreInstanceNode } from './metamodel-diagram-module';
 
 interface NodeShapeConfig {
     type: string;
     width: number;
     height: number;
+    resizeHorizontal?: boolean;
+    resizeVertical?: boolean;
+    childBinding?: 'none' | 'inside' | 'on' | 'both';
     color: string;
     fillColor: string;
     filled?: boolean;
     lineThickness: number;
     lineStyle: 'solid' | 'dashed' | 'dotted';
     svgContent?: string;
+    components?: NodeShapeComponent[];
 }
+
+interface NodeShapeComponent extends NodeShapeConfig, ResizableComponent {}
 
 interface ShapeRenderStyle {
     fill?: string;
@@ -168,9 +182,14 @@ export class EcoreEnumNodeView extends RectangularNodeView {
 
 @injectable()
 export class EcoreInstanceNodeView extends RectangularNodeView {
-    override render(node: Readonly<GNode & Hoverable & Selectable>, context: RenderingContext): VNode | undefined {
+    @inject(TYPES.IActionDispatcher) protected actionDispatcher: IActionDispatcher;
+
+    override render(node: Readonly<EcoreInstanceNode & Hoverable & Selectable>, context: RenderingContext): VNode | undefined {
         if (!this.isVisible(node, context)) {
             return undefined;
+        }
+        if (!node.selected && (node as any).selectedComponentIndex !== undefined) {
+            (node as any).selectedComponentIndex = -1;
         }
 
         const cssClasses = (node as any).cssClasses || [];
@@ -178,8 +197,13 @@ export class EcoreInstanceNodeView extends RectangularNodeView {
         const cssShapeClass = cssClasses.find((cls: string) => cls.startsWith('shape-'));
 
         const customSize = (node as any).customSize || (shapeConfig ? { width: shapeConfig.width, height: shapeConfig.height } : undefined);
-        const nodeWidth = customSize?.width || Math.max(0, node.size.width);
-        const nodeHeight = customSize?.height || Math.max(0, node.size.height);
+        // VBox layout can temporarily replace a new node's bounds with its label bounds. GLSP's
+        // resize feedback and the server both maintain prefWidth/prefHeight, so those values are
+        // the stable source for defaults as well as interactive and persisted resizing.
+        const preferredWidth = Number((node as any).layoutOptions?.prefWidth);
+        const preferredHeight = Number((node as any).layoutOptions?.prefHeight);
+        const nodeWidth = preferredWidth > 0 ? preferredWidth : (Math.max(0, node.size.width) || customSize?.width || 0);
+        const nodeHeight = preferredHeight > 0 ? preferredHeight : (Math.max(0, node.size.height) || customSize?.height || 0);
 
         let shapeType = shapeConfig?.type;
         if (!shapeType && cssShapeClass) {
@@ -201,6 +225,9 @@ export class EcoreInstanceNodeView extends RectangularNodeView {
                 break;
             case 'custom-svg':
                 shapeElement = this.renderCustomSvg(node, nodeWidth, nodeHeight, shapeConfig);
+                break;
+            case 'composite':
+                shapeElement = this.renderComposite(node, nodeWidth, nodeHeight, shapeConfig);
                 break;
             default:
                 shapeElement = this.renderRectangle(node, nodeWidth, nodeHeight, shapeStyle);
@@ -232,11 +259,25 @@ export class EcoreInstanceNodeView extends RectangularNodeView {
         const vnode = (
             <g {...groupAttrs}>
                 {shapeElement}
+                {node.selected ? (
+                    <rect
+                        class-instance-selection-border={true}
+                        x="-3"
+                        y="-3"
+                        width={nodeWidth + 6}
+                        height={nodeHeight + 6}
+                        rx="6"
+                        ry="6"
+                        fill="none"
+                        pointer-events="none"
+                    />
+                ) : undefined}
                 {context.renderChildren(node)}
             </g>
         );
 
         setAttr(vnode, 'data-svg-metadata-type', node.type);
+        if (node.eClassName) setAttr(vnode, 'data-ecore-class-name', node.eClassName);
         setClass(vnode, 'ecore-instance', true);
         return vnode;
     }
@@ -277,12 +318,11 @@ export class EcoreInstanceNodeView extends RectangularNodeView {
     }
 
     private renderCircle(node: Readonly<GNode & Hoverable & Selectable>, width: number, height: number, style: ShapeRenderStyle): VNode {
-        const minSize = 20;
-        const safeWidth = Math.max(minSize, width);
-        const safeHeight = Math.max(minSize, height);
+        const safeWidth = Math.max(1, width);
+        const safeHeight = Math.max(1, height);
         const smallerDim = Math.min(safeWidth, safeHeight);
-        const padding = smallerDim < 30 ? 2 : 10; // Less padding for very small circles
-        const radius = Math.max(5, smallerDim / 2 - padding);
+        const padding = smallerDim < 30 ? 0 : 10;
+        const radius = Math.max(0.5, smallerDim / 2 - padding);
         const centerX = safeWidth / 2;
         const centerY = safeHeight / 2;
 
@@ -380,6 +420,182 @@ export class EcoreInstanceNodeView extends RectangularNodeView {
                 strokeDasharray={strokeDasharray}
             />
         );
+    }
+
+    private renderComposite(
+        node: Readonly<GNode & Hoverable & Selectable>,
+        width: number,
+        height: number,
+        shapeConfig?: NodeShapeConfig
+    ): VNode {
+        const components = shapeConfig?.components ?? [];
+        const componentNode = { ...node, selected: false, hoverFeedback: false } as Readonly<GNode & Hoverable & Selectable>;
+        const background = <rect x="0" y="0" width={width} height={height} fill="none" stroke="none" pointer-events="none" />;
+
+        return (
+            <g>
+                {background}
+                {components.map((component, componentIndex) => {
+                    const rotation = component.rotation ?? 0;
+                    const quarterTurn = Math.abs(Math.round(rotation / 90)) % 2 === 1;
+                    const baseVisualWidth = quarterTurn ? component.height : component.width;
+                    const baseVisualHeight = quarterTurn ? component.width : component.height;
+                    const baseCenterX = component.x + component.width / 2;
+                    const baseCenterY = component.y + component.height / 2;
+                    const visualLeft = baseCenterX - baseVisualWidth / 2;
+                    const visualTop = baseCenterY - baseVisualHeight / 2;
+                    // A composite's outer instance bounds may come from an older saved model.
+                    // Keep each component at its own configured or persisted bounds instead of
+                    // subtracting the outer size difference from the component's dimensions.
+                    const visualWidth = baseVisualWidth;
+                    const visualHeight = baseVisualHeight;
+                    const centerX = visualLeft + visualWidth / 2;
+                    const centerY = visualTop + visualHeight / 2;
+                    const componentWidth = quarterTurn ? visualHeight : visualWidth;
+                    const componentHeight = quarterTurn ? visualWidth : visualHeight;
+                    const x = centerX - componentWidth / 2;
+                    const y = centerY - componentHeight / 2;
+                    const child = this.renderComponent(componentNode, component, componentWidth, componentHeight);
+                    const componentGroup = (
+                        <g transform={`translate(${x} ${y}) rotate(${rotation} ${componentWidth / 2} ${componentHeight / 2})`}>
+                            {child}
+                        </g>
+                    );
+                    setAttr(componentGroup, 'data-composite-component-index', String(componentIndex));
+                    on(componentGroup, 'mousedown', event => this.selectCompositeComponent(event, node, componentIndex));
+
+                    const isComponentSelected = node.selected && (node as any).selectedComponentIndex === componentIndex;
+                    const selectionLeft = centerX - visualWidth / 2;
+                    const selectionTop = centerY - visualHeight / 2;
+                    return (
+                        <g>
+                            {componentGroup}
+                            {isComponentSelected ? (
+                                <g>
+                                    <rect
+                                        class-composite-component-selection={true}
+                                        x={selectionLeft - 2}
+                                        y={selectionTop - 2}
+                                        width={visualWidth + 4}
+                                        height={visualHeight + 4}
+                                        fill="none"
+                                        pointer-events="none"
+                                    />
+                                    {component.resizeHorizontal !== false
+                                        ? this.renderComponentResizeHandle(node, componentIndex, 'left', selectionLeft, centerY)
+                                        : undefined}
+                                    {component.resizeHorizontal !== false
+                                        ? this.renderComponentResizeHandle(node, componentIndex, 'right', selectionLeft + visualWidth, centerY)
+                                        : undefined}
+                                    {component.resizeVertical !== false
+                                        ? this.renderComponentResizeHandle(node, componentIndex, 'top', centerX, selectionTop)
+                                        : undefined}
+                                    {component.resizeVertical !== false
+                                        ? this.renderComponentResizeHandle(node, componentIndex, 'bottom', centerX, selectionTop + visualHeight)
+                                        : undefined}
+                                </g>
+                            ) : undefined}
+                        </g>
+                    );
+                })}
+            </g>
+        );
+    }
+
+    private selectCompositeComponent(event: Event, node: Readonly<GNode & Hoverable & Selectable>, componentIndex: number): void {
+        if (!node.selected) return;
+        event.preventDefault();
+        event.stopPropagation();
+        const selectedIndex = (node as any).selectedComponentIndex;
+        this.actionDispatcher.dispatch(SetCompositeComponentAction.create(
+            node.id,
+            selectedIndex === componentIndex ? -1 : componentIndex
+        ));
+    }
+
+    private renderComponentResizeHandle(
+        node: Readonly<GNode & Hoverable & Selectable>,
+        componentIndex: number,
+        direction: 'left' | 'right' | 'top' | 'bottom',
+        x: number,
+        y: number
+    ): VNode {
+        const zoom = Math.max(0.01, Number((node.root as any).zoom) || 1);
+        const handle = (
+            <circle
+                class-composite-component-resize-handle={true}
+                cx={x}
+                cy={y}
+                r={6 / zoom}
+            />
+        );
+        setAttr(handle, 'data-component-resize-handle', direction);
+        on(handle, 'mousedown', event => this.startComponentResize(event as MouseEvent, node, componentIndex, direction));
+        return handle;
+    }
+
+    private startComponentResize(
+        event: MouseEvent,
+        node: Readonly<GNode & Hoverable & Selectable>,
+        componentIndex: number,
+        direction: 'left' | 'right' | 'top' | 'bottom'
+    ): void {
+        event.preventDefault();
+        event.stopPropagation();
+        // The preview updates the live components, so keep the drag origin separate.
+        const components = this.getShapeConfig(node)?.components?.map(component => ({ ...component }));
+        if (!components?.[componentIndex]) return;
+        const dimension = direction === 'left' || direction === 'right' ? 'width' : 'height';
+        const fromStart = direction === 'left' || direction === 'top';
+        const initialSize = getVisualSize(components[componentIndex])[dimension];
+        const coordinate = dimension === 'width' ? 'clientX' : 'clientY';
+        const origin = event[coordinate];
+        const rootZoom = Math.max(0.01, Number((node.root as any).zoom) || 1);
+        let latest: Record<number, ComponentBounds> | undefined;
+
+        const onMouseMove = (moveEvent: MouseEvent): void => {
+            const delta = (moveEvent[coordinate] - origin) / rootZoom;
+            const size = Math.max(1, initialSize + (fromStart ? -delta : delta));
+            latest = resizeLinkedComponents(components, componentIndex, dimension, size, fromStart);
+            this.actionDispatcher.dispatch(SetCompositeComponentAction.create(node.id, componentIndex, latest));
+        };
+
+        const onMouseUp = (): void => {
+            document.removeEventListener('mousemove', onMouseMove);
+            document.removeEventListener('mouseup', onMouseUp);
+            if (!latest) return;
+            this.actionDispatcher.dispatch(ChangeBoundsOperation.create(Object.entries(latest).map(([index, bounds]) => ({
+                elementId: `${node.id}::component::${index}`,
+                newPosition: { x: bounds.x, y: bounds.y },
+                newSize: { width: bounds.width, height: bounds.height }
+            }))));
+        };
+
+        document.addEventListener('mousemove', onMouseMove);
+        document.addEventListener('mouseup', onMouseUp);
+    }
+
+    private renderComponent(
+        node: Readonly<GNode & Hoverable & Selectable>,
+        component: NodeShapeComponent,
+        width: number,
+        height: number
+    ): VNode {
+        const style = this.getShapeRenderStyle(component);
+        switch (component.type) {
+            case 'circle':
+                return this.renderCircle(node, width, height, style);
+            case 'arrow':
+                return this.renderArrow(node, width, height, style);
+            case 'line':
+                return this.renderLine(node, width, height, style);
+            case 'custom-svg':
+                return this.renderCustomSvg(node, width, height, component);
+            case 'composite':
+                return this.renderComposite(node, width, height, component);
+            default:
+                return this.renderRectangle(node, width, height, style);
+        }
     }
 
     private getShapeConfig(node: any): NodeShapeConfig | undefined {

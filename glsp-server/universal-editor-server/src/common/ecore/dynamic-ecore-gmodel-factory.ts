@@ -5,23 +5,28 @@ import { injectable, inject } from 'inversify';
 import {
     GModelFactory,
     GModelRoot,
+    GModelSerializer,
     GNode,
     GEdge,
     GCompartment,
     GLabel,
     ModelState,
-    ArgsUtil
+    ArgsUtil,
+    GResizeLocation
 } from '@eclipse-glsp/server';
 import { EcoreModel, isEClass, isEDataType, isEEnum, isEAttribute, isEReference } from './ecore-types';
 import { MetamodelRegistry } from './metamodel-registry';
 import { InstanceModelStorage } from './instance-model-storage';
 import { ShapeMappingStorage, ShapeMapping } from './shape-mapping-storage';
-import { EcoreInstance, InstanceModel } from './instance-model-types';
+import { EcoreInstance } from './instance-model-types';
 
 @injectable()
 export class DynamicEcoreGModelFactory implements GModelFactory {
     @inject(ModelState)
     protected modelState: ModelState;
+
+    @inject(GModelSerializer)
+    protected serializer: GModelSerializer;
 
     @inject(MetamodelRegistry)
     protected metamodelRegistry: MetamodelRegistry;
@@ -35,8 +40,6 @@ export class DynamicEcoreGModelFactory implements GModelFactory {
     createModel(): void {
         const modelType = this.modelState.get('modelType') as string;
         const viewMode = this.modelState.get('viewMode') as string || 'metamodel';
-
-        this.modelState.set('gmodel', undefined);
 
         if (modelType === 'ecore') {
             if (viewMode === 'instance') {
@@ -78,7 +81,7 @@ export class DynamicEcoreGModelFactory implements GModelFactory {
         this.createEdgesFromEReferences(root, ecoreModel);
         this.createEdgesFromInheritance(root, ecoreModel);
 
-        this.modelState.set('gmodel', root);
+        this.publishModel(root);
     }
 
     private createInstanceModel(): void {
@@ -92,20 +95,19 @@ export class DynamicEcoreGModelFactory implements GModelFactory {
         const arcInstances = visibleInstances.filter(instance => this.isArcInstance(instance));
         const nodeInstances = visibleInstances.filter(instance => !this.isArcInstance(instance));
 
-        const instanceModel = this.instanceStorage.getActiveInstanceModel();
-        const rootInstances = nodeInstances.filter(instance => {
-            return instanceModel && instanceModel.rootInstances.has(instance.id);
+        // Normalize previously saved models as they are loaded. Containers expand when needed,
+        // contained nodes stay within them, and placement-linked nodes snap to their target shape.
+        nodeInstances.forEach(instance => {
+            const constrained = this.instanceStorage.constrainInstanceBounds(instance.id, instance.position, instance.size);
+            instance.position = constrained.position;
+            instance.size = constrained.size;
         });
+        this.instanceStorage.layoutBpmnLanes();
 
-        const instancesWithHiddenParents = nodeInstances.filter(instance => {
-            if (instanceModel && instanceModel.rootInstances.has(instance.id)) {
-                return false;
-            }
-            const parent = this.findParentInstance(instance, instanceModel);
-            return parent && (parent as any).hidden; // Parent exists but is hidden
-        });
-
-        const instancesToRender = [...rootInstances, ...instancesWithHiddenParents];
+        // SVG uses paint order for hit testing. Render larger nodes first so small nodes remain
+        // visible and clickable when their bounds overlap a larger node.
+        const instancesToRender = nodeInstances.filter(instance => !this.instanceStorage.getDiagramParent(instance.id))
+            .sort((left, right) => this.getInstanceRenderArea(right) - this.getInstanceRenderArea(left));
 
         instancesToRender.forEach(instance => {
             const node = this.createNodeForInstance(instance);
@@ -119,7 +121,14 @@ export class DynamicEcoreGModelFactory implements GModelFactory {
             }
         });
 
-        this.modelState.set('gmodel', root);
+        this.publishModel(root);
+    }
+
+    private getInstanceRenderArea(instance: EcoreInstance): number {
+        const config = this.shapeMappingStorage.getMapping(instance.eClassName)?.shapeConfig;
+        const width = instance.size?.width ?? config?.width ?? 120;
+        const height = instance.size?.height ?? config?.height ?? 60;
+        return Math.max(1, width) * Math.max(1, height);
     }
 
     private createDefaultModel(): void {
@@ -127,6 +136,14 @@ export class DynamicEcoreGModelFactory implements GModelFactory {
         root.type = 'graph';
         root.id = 'sprotty';
         root.revision = 0;
+        this.publishModel(root);
+    }
+
+    private publishModel(root: GModelRoot): void {
+        // GLSP indexes the active graph for operations and submits it after computing bounds.
+        // Keep the original, parent-free graph for handlers that send it directly over JSON-RPC.
+        root.revision = (this.modelState.root?.revision ?? -1) + 1;
+        this.modelState.updateRoot(this.serializer.createRoot(root));
         this.modelState.set('gmodel', root);
     }
 
@@ -140,7 +157,7 @@ export class DynamicEcoreGModelFactory implements GModelFactory {
 
         let nodeCount = 0;
 
-        ecoreModel.ePackages.forEach(pkg => {
+        this.getAllPackages(ecoreModel).forEach(pkg => {
             const classifiersRaw = this.getProp(pkg, 'eClassifiers') as any;
             const classifiers = this.toArray(classifiersRaw);
 
@@ -397,7 +414,8 @@ export class DynamicEcoreGModelFactory implements GModelFactory {
     }
 
     private createEdgesFromEReferences(root: GModelRoot, ecoreModel: EcoreModel): void {
-        ecoreModel.ePackages.forEach(pkg => {
+        const nodeIds = new Set(root.children.map(node => node.id));
+        this.getAllPackages(ecoreModel).forEach(pkg => {
             const classifiers = this.toArray(this.getProp<any>(pkg, 'eClassifiers'));
 
             classifiers.forEach((classifier: any) => {
@@ -410,7 +428,7 @@ export class DynamicEcoreGModelFactory implements GModelFactory {
 
                     references.forEach((eRef: any) => {
                         const edge = this.createEdgeForEReference(eRef, classifier);
-                        if (edge) {
+                        if (edge && nodeIds.has(edge.targetId)) {
                             root.children.push(edge);
                         }
                     });
@@ -484,7 +502,7 @@ export class DynamicEcoreGModelFactory implements GModelFactory {
     }
 
     private createEdgesFromInheritance(root: GModelRoot, ecoreModel: EcoreModel): void {
-        ecoreModel.ePackages.forEach(pkg => {
+        this.getAllPackages(ecoreModel).forEach(pkg => {
             const classifiers = this.toArray(this.getProp<any>(pkg, 'eClassifiers'));
 
             classifiers.forEach((classifier: any) => {
@@ -559,36 +577,8 @@ export class DynamicEcoreGModelFactory implements GModelFactory {
                 (eType.get && eType.get('name'));
 
             if (typeName && !['EString', 'EInt', 'EBoolean', 'EDouble', 'EFloat', 'ELong', 'EDate', 'Unknown'].includes(typeName)) {
-                const metamodel = this.modelState.get('ecoreModel') as EcoreModel;
-                if (metamodel && metamodel.ePackages) {
-                    for (const pkg of metamodel.ePackages) {
-                        const classifiers = this.getProp<any>(pkg, 'eClassifiers');
-                        if (classifiers) {
-                            let classifierArray: any[] = [];
-                            if (Array.isArray(classifiers)) {
-                                classifierArray = classifiers;
-                            } else if (typeof classifiers.forEach === 'function') {
-                                classifiers.forEach((item: any) => {
-                                    if (item) classifierArray.push(item);
-                                });
-                            } else {
-                                try {
-                                    classifierArray = Array.from(classifiers);
-                                } catch {
-                                    classifierArray = [];
-                                }
-                            }
-
-                            for (const classifier of classifierArray) {
-                                if (isEEnum(classifier)) {
-                                    const name = this.getProp<string>(classifier, 'name') || classifier.name;
-                                    if (name === typeName) {
-                                        return typeName;
-                                    }
-                                }
-                            }
-                        }
-                    }
+                if (this.metamodelRegistry.findEEnum(typeName)) {
+                    return typeName;
                 }
             }
 
@@ -667,7 +657,7 @@ export class DynamicEcoreGModelFactory implements GModelFactory {
 
         if (shapeMapping) {
             node.cssClasses = node.cssClasses.filter(cls => cls !== 'fill-none');
-            this.applyShapeMapping(node, shapeMapping);
+            this.applyShapeMapping(node, shapeMapping, instance.componentBounds);
             const appliedShapeConfig = (node as any).shapeConfig;
             if (appliedShapeConfig && appliedShapeConfig.filled !== false) {
                 node.cssClasses = node.cssClasses.filter(cls => cls !== 'fill-none');
@@ -701,14 +691,40 @@ export class DynamicEcoreGModelFactory implements GModelFactory {
 
         if (instance.size) {
             node.size = {
-                width: Math.max(120, instance.size.width || 120),
-                height: Math.max(60, instance.size.height || 60)
+                width: Math.max(1, instance.size.width || 1),
+                height: Math.max(1, instance.size.height || 1)
+            };
+        } else if (shapeMapping?.shapeConfig) {
+            node.size = {
+                width: shapeMapping.shapeConfig.width || 120,
+                height: shapeMapping.shapeConfig.height || 60
             };
         } else {
             node.size = { width: 120, height: 60 };
         }
 
-        const eClass = this.metamodelRegistry.findEClass(instance.eClassName);
+        const stackedPool = this.instanceStorage.getStackedBpmnPool(instance);
+        if (stackedPool) {
+            const isLane = stackedPool !== instance;
+            if (isLane) {
+                (node as GNode & { stackedBpmnLane?: boolean }).stackedBpmnLane = true;
+                node.resizeLocations = [GResizeLocation.Bottom];
+            }
+            if (shapeMapping?.shapeConfig.components) {
+                this.fitStackedShape(node, shapeMapping);
+            }
+        }
+
+        // The client-side vbox layouter otherwise recomputes a newly created node from its
+        // labels and can collapse a mapped composite below its graphical-model default size.
+        node.layoutOptions = {
+            ...(node.layoutOptions ?? {}),
+            prefWidth: node.size.width,
+            prefHeight: node.size.height
+        };
+
+        // The graphical model dimensions are defaults. A resized instance keeps its own size.
+        (node as any).customSize = { width: node.size.width, height: node.size.height };
 
         const nameValue = instance.attributes.get('name');
         if (nameValue !== undefined && nameValue !== null) {
@@ -716,58 +732,14 @@ export class DynamicEcoreGModelFactory implements GModelFactory {
             nameLabel.type = 'label:text';
             nameLabel.id = `${instance.id}_name_label`;
             nameLabel.text = String(nameValue);
-            nameLabel.position = { x: 0, y: -15 };
+            nameLabel.position = stackedPool && stackedPool !== instance ? { x: 4, y: 14 } : { x: 0, y: -15 };
             node.children.push(nameLabel);
         }
 
-        if (eClass) {
-            const eReferences = this.getProp<any[]>(eClass, 'eReferences') ?? [];
-            eReferences.forEach((eRef: any) => {
-                const isContainment = this.getProp<boolean>(eRef, 'containment') === true;
-                if (isContainment) {
-                    const refName = this.getProp<string>(eRef, 'name');
-                    if (refName) {
-                        const childInstanceIds = this.getContainedInstanceIds(instance, refName);
-                        childInstanceIds.forEach((childId, index) => {
-                            const instanceModel = this.instanceStorage.getActiveInstanceModel();
-                            const childInstance = instanceModel?.instances.get(childId);
-                            if (childInstance && !childInstance.hidden) {
-                                const childNode = this.createNodeForInstance(childInstance);
-                                if (childInstance.position) {
-                                    childNode.position = {
-                                        x: childInstance.position.x,
-                                        y: childInstance.position.y
-                                    };
-                                } else {
-                                    const childOffsetX = 20; // Padding from parent edge
-                                    const childOffsetY = (index * 80) + 60;
-                                    childNode.position = {
-                                        x: childOffsetX,
-                                        y: childOffsetY
-                                    };
-                                }
-                                const customSize = (childNode as any).customSize;
-                                if (customSize && customSize.width > 0 && customSize.height > 0) {
-                                    childNode.size = {
-                                        width: customSize.width,
-                                        height: customSize.height
-                                    };
-                                } else if (!childNode.size || childNode.size.width <= 0 || childNode.size.height <= 0) {
-                                    childNode.size = { width: 100, height: 50 };
-                                    (childNode as any).customSize = { width: 100, height: 50 };
-                                } else {
-                                    childNode.size = {
-                                        width: Math.max(20, childNode.size.width),
-                                        height: Math.max(20, childNode.size.height)
-                                    };
-                                }
-                                node.children.push(childNode);
-                            }
-                        });
-                    }
-                }
-            });
-        }
+        this.instanceStorage.getDiagramChildren(instance.id)
+            .filter(child => !this.isArcInstance(child))
+            .sort((left, right) => this.getInstanceRenderArea(right) - this.getInstanceRenderArea(left))
+            .forEach(child => node.children.push(this.createNodeForInstance(child)));
 
         const finalShapeConfig = (node as any).shapeConfig;
         if (finalShapeConfig && finalShapeConfig.filled !== false) {
@@ -777,7 +749,33 @@ export class DynamicEcoreGModelFactory implements GModelFactory {
         return node;
     }
 
-    private applyShapeMapping(node: GNode, mapping: ShapeMapping): void {
+    private fitStackedShape(node: GNode, mapping: ShapeMapping): void {
+        const config = mapping.shapeConfig;
+        const rendered = (node as GNode & { shapeConfig?: ShapeMapping['shapeConfig'] }).shapeConfig;
+        rendered?.components?.forEach((component, index) => {
+            const original = config.components?.[index];
+            if (!original) return;
+            const unrotated = (original.rotation ?? 0) % 360 === 0;
+            const isBand = !!config.laneLayoutBand && original.id === config.laneLayoutBand;
+            // Stretch the mapped outer frame and full-height name band with the instance bounds.
+            if (!isBand && unrotated && original.x === 0 && original.width === config.width) {
+                component.x = 0;
+                component.width = node.size.width;
+                component.resizeHorizontal = false;
+            }
+            if (unrotated && (isBand || (original.y === 0 && original.height === config.height))) {
+                component.y = 0;
+                component.height = node.size.height;
+                component.resizeVertical = false;
+            }
+        });
+    }
+
+    private applyShapeMapping(
+        node: GNode,
+        mapping: ShapeMapping,
+        componentBounds?: Record<string, { x: number; y: number; width: number; height: number }>
+    ): void {
         const config = mapping.shapeConfig;
         if (!config) {
             return;
@@ -806,12 +804,19 @@ export class DynamicEcoreGModelFactory implements GModelFactory {
             type: config.type,
             width: config.width,
             height: config.height,
+            resizeHorizontal: config.resizeHorizontal !== false,
+            resizeVertical: config.resizeVertical !== false,
+            childBinding: config.childBinding,
             color: config.color,
             fillColor: config.fillColor,
             filled: config.filled,
             lineThickness: config.lineThickness,
             lineStyle: config.lineStyle,
-            svgContent: config.svgContent
+            svgContent: config.svgContent,
+            components: config.components?.map((component, index) => ({
+                ...component,
+                ...(componentBounds?.[String(index)] ?? {})
+            }))
         };
 
         Object.defineProperty(node, 'shapeConfig', {
@@ -821,10 +826,24 @@ export class DynamicEcoreGModelFactory implements GModelFactory {
             configurable: true
         });
 
-        const width = config.width || node.size?.width || 150;
-        const height = config.height || node.size?.height || 100;
-        (node as any).customSize = { width, height };
-        node.size = { width, height };
+        const horizontal = config.resizeHorizontal !== false;
+        const vertical = config.resizeVertical !== false;
+        node.resizeLocations = [];
+        if (horizontal) {
+            node.resizeLocations.push(GResizeLocation.Left, GResizeLocation.Right);
+        }
+        if (vertical) {
+            node.resizeLocations.push(GResizeLocation.Top, GResizeLocation.Bottom);
+        }
+        if (horizontal && vertical) {
+            node.resizeLocations.push(
+                GResizeLocation.TopLeft,
+                GResizeLocation.TopRight,
+                GResizeLocation.BottomRight,
+                GResizeLocation.BottomLeft
+            );
+        }
+
     }
 
     private applyShapeMappingToArc(edge: GEdge, mapping: ShapeMapping): void {
@@ -917,12 +936,11 @@ export class DynamicEcoreGModelFactory implements GModelFactory {
         const srcRefName = mapping?.sourceReferenceName;
         const tgtRefName = mapping?.targetReferenceName;
 
-        if (srcRefName && tgtRefName && instance.references.has(srcRefName) && instance.references.has(tgtRefName)) {
-            const sourceId = this.extractReferenceValue(instance.references.get(srcRefName));
-            const targetId = this.extractReferenceValue(instance.references.get(tgtRefName));
-            if (sourceId && targetId) {
-                return { sourceId, targetId };
-            }
+        if (srcRefName && tgtRefName) {
+            return {
+                sourceId: this.extractReferenceValue(instance.references.get(srcRefName)),
+                targetId: this.extractReferenceValue(instance.references.get(tgtRefName))
+            };
         }
 
         let sourceId: string | undefined;
@@ -961,45 +979,14 @@ export class DynamicEcoreGModelFactory implements GModelFactory {
         return value;
     }
 
-    private getContainedInstanceIds(instance: EcoreInstance, referenceName: string): string[] {
-        const refValue = instance.references.get(referenceName);
-        if (!refValue) {
-            return [];
-        }
-        if (Array.isArray(refValue)) {
-            return refValue;
-        }
-        return [refValue];
-    }
-
-    private findParentInstance(instance: EcoreInstance, instanceModel: InstanceModel | undefined): EcoreInstance | undefined {
-        if (!instanceModel) {
-            return undefined;
-        }
-
-        for (const [, parentInstance] of instanceModel.instances.entries()) {
-            if (!parentInstance.references) {
-                continue;
-            }
-
-            for (const [, refValue] of parentInstance.references.entries()) {
-                if (Array.isArray(refValue)) {
-                    if (refValue.includes(instance.id)) {
-                        return parentInstance;
-                    }
-                } else if (refValue === instance.id) {
-                    return parentInstance;
-                }
-            }
-        }
-
-        return undefined;
-    }
-
     private isArcInstance(instance: EcoreInstance): boolean {
         const className = instance.eClassName;
         if (!className) {
             return false;
+        }
+        const mapping = this.shapeMappingStorage.getMapping(className);
+        if (mapping?.sourceReferenceName && mapping.targetReferenceName) {
+            return true;
         }
         if (className.toLowerCase() === 'arc') {
             return true;
@@ -1036,6 +1023,17 @@ export class DynamicEcoreGModelFactory implements GModelFactory {
             return Array.from(collection);
         }
         return result;
+    }
+
+    private getAllPackages(ecoreModel: EcoreModel): any[] {
+        const packages: any[] = [];
+        const visit = (pkg: any): void => {
+            packages.push(pkg);
+            const subpackages = this.getProp<any>(pkg, 'eSubpackages') || this.getProp<any>(pkg, 'eSubPackages');
+            this.toArray(subpackages).forEach(visit);
+        };
+        (ecoreModel.ePackages || []).forEach(visit);
+        return packages;
     }
 
     private getProp<T>(obj: any, key: string): T | undefined {

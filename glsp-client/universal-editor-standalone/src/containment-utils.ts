@@ -60,6 +60,25 @@ export function mustBeContained(className: string, allClasses: ClassInfo[]): boo
     return requirements.length > 0;
 }
 
+export function getClassReferences(className: string, allClasses: ClassInfo[]): ClassInfo['references'] {
+    const visited = new Set<string>();
+    const references = new Map<string, ClassInfo['references'][number]>();
+    const visit = (name: string): void => {
+        if (visited.has(name)) return;
+        visited.add(name);
+        const cls = allClasses.find(candidate => candidate.className === name);
+        if (!cls) return;
+        for (const reference of cls.references) {
+            if (!references.has(reference.name)) {
+                references.set(reference.name, reference);
+            }
+        }
+        cls.eSuperTypes?.forEach(visit);
+    };
+    visit(className);
+    return [...references.values()];
+}
+
 
 export function getCreatableChildren(containerClassName: string, allClasses: ClassInfo[]): ClassInfo[] {
     const containerClass = allClasses.find(cls => cls.className === containerClassName);
@@ -89,6 +108,21 @@ export function getCreatableChildren(containerClassName: string, allClasses: Cla
         }
     }
     return creatableChildren;
+}
+
+export function getRequiredPlacementReferences(className: string, allClasses: ClassInfo[]): ClassInfo['references'] {
+    const cls = allClasses.find(candidate => candidate.className === className);
+    if (!cls) return [];
+    return cls.references.filter(ref => !ref.containment && ref.lowerBound > 0 && ref.upperBound === 1);
+}
+
+export function getCreatablePlacementChildren(targetClassName: string, allClasses: ClassInfo[]): ClassInfo[] {
+    return allClasses.filter(candidate => {
+        const required = getRequiredPlacementReferences(candidate.className, allClasses);
+        return required.length === 1 && (
+            required[0].type === targetClassName || isSubtypeOf(targetClassName, required[0].type, allClasses)
+        );
+    });
 }
 
 

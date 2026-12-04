@@ -3,8 +3,10 @@
  */
 import {
     configureActionHandler,
+    configureCommand,
     configureDefaultModelElements,
     configureModelElement,
+    configureView,
     ContainerConfiguration,
     debugModule,
     DEFAULT_ALIGNABLE_ELEMENT_FILTER,
@@ -19,6 +21,7 @@ import {
     GLabelView,
     GLSPProjectionView,
     GNode,
+    GResizeHandle,
     gridModule,
     helperLineModule,
     initializeDiagramContainer,
@@ -34,6 +37,8 @@ import { LoadMetamodelResponseHandler } from './handlers/load-metamodel-response
 import { InstancesOverviewResponseHandler } from './handlers/instances-overview-response-handler';
 import { MultiplicityInputAction, BidirectionalMultiplicityInputAction } from './ecore-client-actions';
 import { ClassPropertiesResponseHandler } from './handlers/class-properties-response-handler';
+import { ZoomIndependentResizeHandleView } from './zoom-independent-resize-handle-view';
+import { SetCompositeComponentCommand } from './composite-component-actions';
 
 export class EcoreClassNode extends GNode {
     static readonly TYPE = 'ecore:class';
@@ -65,6 +70,7 @@ export class EcoreBidirectionalEdge extends GEdge {
 
 export class EcoreInstanceNode extends GNode {
     static readonly TYPE = 'ecore:instance';
+    declare readonly eClassName?: string;
 }
 
 export class EcoreInstanceEdge extends GEdge {
@@ -97,6 +103,8 @@ export const metamodelDiagramModule = new FeatureModule(
         configureModelElement(context, 'comp:attributes', GCompartment, EcoreCompartmentView);
         configureModelElement(context, 'comp:references', GCompartment, EcoreCompartmentView);
 
+        configureView(context, GResizeHandle.TYPE, ZoomIndependentResizeHandleView, true);
+
         overrideModelElement(context, DefaultTypes.EDGE, GEdge, GEdgeView);
         overrideModelElement(context, DefaultTypes.GRAPH, GGraph, GLSPProjectionView);
 
@@ -119,6 +127,7 @@ export const metamodelDiagramModule = new FeatureModule(
 
         configureActionHandler(context, 'classPropertiesResponse', ClassPropertiesResponseHandler);
         configureActionHandler(context, 'instancesOverviewResponse', InstancesOverviewResponseHandler);
+        configureCommand(context, SetCompositeComponentCommand);
     },
     { featureId: Symbol('metamodelDiagram') }
 );

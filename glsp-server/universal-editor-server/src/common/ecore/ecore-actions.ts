@@ -2,12 +2,23 @@
  * @author Abigail Sotomayor <s205720@dtu.dk>
  */
 import { Action, RequestAction, ResponseAction, hasStringProp, hasBooleanProp } from '@eclipse-glsp/protocol';
+import type { EcoreUploadFile } from './ecore-xmi-import';
+import type { ShapeMapping } from './shape-mapping-storage';
+
+export interface EditorProjectImport {
+    mappings: ShapeMapping[];
+    graphicalClasses?: string[];
+    diagram?: string;
+}
 
 export interface LoadMetamodelAction extends Action {
     kind: typeof LoadMetamodelAction.KIND;
     content: string;
     filename: string;
     setAsActive?: boolean;
+    files?: EcoreUploadFile[];
+    requestId?: string;
+    project?: EditorProjectImport;
 }
 
 export namespace LoadMetamodelAction {
@@ -52,6 +63,15 @@ export interface ClassInfo {
     }>;
 }
 
+export interface PackageInfo {
+    name: string;
+    nsURI: string;
+    nsPrefix: string;
+    qualifiedName: string;
+    parentNsURI?: string;
+    depth: number;
+}
+
 export interface LoadMetamodelResponse extends Action {
     kind: typeof LoadMetamodelResponse.KIND;
     success: boolean;
@@ -60,6 +80,9 @@ export interface LoadMetamodelResponse extends Action {
     classNames?: string[];
     classInfo?: ClassInfo[];
     enumNames?: string[];
+    packageInfo?: PackageInfo[];
+    responseId?: string;
+    warnings?: string[];
 }
 
 export namespace LoadMetamodelResponse {
@@ -69,7 +92,15 @@ export namespace LoadMetamodelResponse {
         return Action.hasKind(object, KIND) && hasBooleanProp(object, 'success') && hasStringProp(object, 'metamodelKey');
     }
 
-    export function create(success: boolean, metamodelKey: string, message?: string, classNames?: string[], classInfo?: ClassInfo[], enumNames?: string[]): LoadMetamodelResponse {
+    export function create(
+        success: boolean,
+        metamodelKey: string,
+        message?: string,
+        classNames?: string[],
+        classInfo?: ClassInfo[],
+        enumNames?: string[],
+        packageInfo?: PackageInfo[]
+    ): LoadMetamodelResponse {
         return {
             kind: KIND,
             success,
@@ -77,7 +108,8 @@ export namespace LoadMetamodelResponse {
             message,
             classNames,
             classInfo,
-            enumNames
+            enumNames,
+            packageInfo
         };
     }
 }
@@ -102,12 +134,21 @@ export namespace SwitchModeAction {
     }
 }
 
+export interface CreationContainerPath {
+    rootClass: string;
+    steps: Array<{ referenceName: string; className: string }>;
+}
+
 export interface CreateInstanceAction extends Action {
     kind: typeof CreateInstanceAction.KIND;
     eClassName: string;
     position?: { x: number; y: number };
     containerInstanceId?: string;
     containmentReferenceName?: string;
+    placementReferenceName?: string;
+    placementTargetId?: string;
+    defaultContainerPath?: CreationContainerPath;
+    graphicalClasses?: string[];
 }
 
 export namespace CreateInstanceAction {
@@ -121,14 +162,18 @@ export namespace CreateInstanceAction {
         eClassName: string,
         position?: { x: number; y: number },
         containerInstanceId?: string,
-        containmentReferenceName?: string
+        containmentReferenceName?: string,
+        placementReferenceName?: string,
+        placementTargetId?: string
     ): CreateInstanceAction {
         return {
             kind: KIND,
             eClassName,
             position,
             containerInstanceId,
-            containmentReferenceName
+            containmentReferenceName,
+            placementReferenceName,
+            placementTargetId
         };
     }
 }
@@ -209,11 +254,19 @@ export namespace RequestInstancesOverviewAction {
     }
 }
 
+export interface InstanceOverviewEntry {
+    id: string;
+    className: string;
+    hidden?: boolean;
+    attributes?: Record<string, any>;
+    laneOrder?: { index: number; count: number };
+}
+
 export interface InstancesOverviewResponse extends Action {
     kind: typeof InstancesOverviewResponse.KIND;
     requestId: string;
     success: boolean;
-    instances: Array<{ id: string; className: string; hidden?: boolean; attributes?: Record<string, any> }>;
+    instances: InstanceOverviewEntry[];
     message?: string;
 }
 
@@ -227,7 +280,7 @@ export namespace InstancesOverviewResponse {
     export function create(
         requestId: string,
         success: boolean,
-        instances: Array<{ id: string; className: string; hidden?: boolean; attributes?: Record<string, any> }> = [],
+        instances: InstanceOverviewEntry[] = [],
         message?: string
     ): InstancesOverviewResponse {
         return {
@@ -637,6 +690,7 @@ export interface CreateEClassAction extends Action {
     kind: typeof CreateEClassAction.KIND;
     className: string;
     position?: { x: number; y: number };
+    packageURI?: string;
 }
 
 export namespace CreateEClassAction {
@@ -649,12 +703,14 @@ export namespace CreateEClassAction {
 
     export function create(
         className: string,
-        position?: { x: number; y: number }
+        position?: { x: number; y: number },
+        packageURI?: string
     ): CreateEClassAction {
         return {
             kind: KIND,
             className,
-            position
+            position,
+            packageURI
         };
     }
 }
@@ -700,6 +756,7 @@ export interface CreateEEnumAction extends Action {
     enumName: string;
     position?: { x: number; y: number };
     enumLiterals?: Array<{ name: string; value?: number }>;
+    packageURI?: string;
 }
 
 export namespace CreateEEnumAction {
@@ -713,14 +770,44 @@ export namespace CreateEEnumAction {
     export function create(
         enumName: string,
         position?: { x: number; y: number },
-        enumLiterals?: Array<{ name: string; value?: number }>
+        enumLiterals?: Array<{ name: string; value?: number }>,
+        packageURI?: string
     ): CreateEEnumAction {
         return {
             kind: KIND,
             enumName,
             position,
-            enumLiterals
+            enumLiterals,
+            packageURI
         };
+    }
+}
+
+export interface CreateEPackageAction extends Action {
+    kind: typeof CreateEPackageAction.KIND;
+    packageName: string;
+    nsURI: string;
+    nsPrefix: string;
+    parentPackageURI?: string;
+}
+
+export namespace CreateEPackageAction {
+    export const KIND = 'createEPackage';
+
+    export function is(object: any): object is CreateEPackageAction {
+        return Action.hasKind(object, KIND) &&
+            hasStringProp(object, 'packageName') &&
+            hasStringProp(object, 'nsURI') &&
+            hasStringProp(object, 'nsPrefix');
+    }
+
+    export function create(
+        packageName: string,
+        nsURI: string,
+        nsPrefix: string,
+        parentPackageURI?: string
+    ): CreateEPackageAction {
+        return { kind: KIND, packageName, nsURI, nsPrefix, parentPackageURI };
     }
 }
 

@@ -63,6 +63,43 @@
     stroke-width: 2px !important;
 }
 
+/* Selected mapped instances use a separate border so every shape, including custom SVGs, highlights consistently. */
+.ecore-instance .instance-selection-border {
+    stroke: #007acc !important;
+    stroke-width: 2px !important;
+    stroke-dasharray: 5 3;
+    vector-effect: non-scaling-stroke;
+    filter: drop-shadow(0 0 2px rgba(0, 122, 204, 0.45));
+}
+
+/* Make the allowed resize directions clearly draggable around the selected instance. */
+.sprotty .sprotty-resize-handle {
+    r: 6px;
+    fill: #ffffff;
+    stroke: #007acc;
+    stroke-width: 2px;
+}
+
+.composite-component-selection {
+    stroke: #ff8c00;
+    stroke-width: 2px;
+    stroke-dasharray: 4 3;
+    vector-effect: non-scaling-stroke;
+}
+
+.composite-component-resize-handle {
+    fill: #fff;
+    stroke: #ff8c00;
+    stroke-width: 2px;
+    vector-effect: non-scaling-stroke;
+    cursor: ns-resize;
+}
+
+.composite-component-resize-handle[data-component-resize-handle='left'],
+.composite-component-resize-handle[data-component-resize-handle='right'] {
+    cursor: ew-resize;
+}
+
 /* Instance nodes with mapping - SVG fill attribute will override this CSS */
 /* CSS variables are scoped to each node's group, so nested nodes use their own variables */
 /* Note: SVG fill attribute has higher priority than CSS, so this is just a fallback */

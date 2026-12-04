@@ -7,6 +7,11 @@ export interface ShapeConfig {
     type: string;
     width: number;
     height: number;
+    resizeHorizontal?: boolean;
+    resizeVertical?: boolean;
+    childBinding?: 'none' | 'inside' | 'on' | 'both';
+    laneLayout?: 'stack';
+    laneLayoutBand?: string;
     color: string;
     fillColor: string;
     filled?: boolean;
@@ -14,6 +19,17 @@ export interface ShapeConfig {
     lineStyle: 'solid' | 'dashed' | 'dotted';
     arrowType?: 'filled-triangle' | 'open-triangle' | 'open-arrow' | 'diamond' | 'none';
     svgContent?: string;
+    components?: ShapeComponent[];
+}
+
+export interface ShapeComponent extends ShapeConfig {
+    id?: string;
+    name?: string;
+    x: number;
+    y: number;
+    rotation?: number;
+    widthResizeGroup?: string;
+    heightResizeGroup?: string;
 }
 
 export interface ShapeMapping {
@@ -72,6 +88,10 @@ export class ShapeMappingStorage {
 
     public clear(): void {
         this.mappings.clear();
+    }
+
+    public getMappings(): ShapeMapping[] {
+        return [...this.mappings.values()];
     }
 }
 

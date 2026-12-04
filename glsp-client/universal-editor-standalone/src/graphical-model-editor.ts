@@ -3,11 +3,14 @@
  */
 import { GLSPActionDispatcher } from '@eclipse-glsp/client';
 import { createSaveGraphicalModelAction } from './ecore-client-actions';
+import { parseGraphicalModel, serializeGraphicalEcore } from './graphical-model-format';
+import { getVisualSize, isQuarterTurn, resizeGroupProperty, resizeLinkedComponents, ResizeDimension, ResizeLinks } from './composite-resize';
 
-export const SUPPORTED_SHAPE_TYPES = ['rectangle', 'circle', 'line', 'arrow', 'custom-svg'] as const;
+export const SUPPORTED_SHAPE_TYPES = ['rectangle', 'circle', 'line', 'arrow', 'custom-svg', 'composite'] as const;
 export type SupportedShapeType = typeof SUPPORTED_SHAPE_TYPES[number];
+export type ChildBindingMode = 'none' | 'inside' | 'on' | 'both';
 
-export interface GraphicalElement {
+export interface GraphicalElement extends ResizeLinks {
     id: string;
     name: string;
     type: string; 
@@ -15,6 +18,11 @@ export interface GraphicalElement {
     y: number;
     width: number;
     height: number;
+    resizeHorizontal?: boolean;
+    resizeVertical?: boolean;
+    childBinding?: ChildBindingMode;
+    laneLayout?: 'stack';
+    laneLayoutBand?: string;
     color: string;
     fillColor: string;
     filled?: boolean;
@@ -22,6 +30,7 @@ export interface GraphicalElement {
     lineStyle: 'solid' | 'dashed' | 'dotted';
     arrowType?: 'filled-triangle' | 'open-triangle' | 'open-arrow' | 'diamond' | 'none'; // For arrow shapes
     svgContent?: string;
+    components?: GraphicalElement[];
     rotation?: number;
     selected?: boolean;
 }
@@ -31,6 +40,7 @@ export class GraphicalModelEditor {
     private backdrop: HTMLElement | null = null;
     private actionDispatcher: GLSPActionDispatcher | null = null;
     private canvas: HTMLDivElement | null = null;
+    private canvasContainer: HTMLDivElement | null = null;
     private palette: HTMLDivElement | null = null;
     private propertiesPanel: HTMLDivElement | null = null;
     private elements: Map<string, GraphicalElement> = new Map();
@@ -41,7 +51,15 @@ export class GraphicalModelEditor {
     private isDragging = false;
     private dragOffset = { x: 0, y: 0 };
     private draggedElement: GraphicalElement | null = null;
+    private zoom = 1;
+    private isFullscreen = false;
+    private dialogStyleBeforeFullscreen: Partial<CSSStyleDeclaration> | null = null;
+    private static readonly MIN_ZOOM = 0.25;
+    private static readonly MAX_ZOOM = 4;
     private cachedSavedShapes: Map<string, GraphicalElement> = new Map();
+    private mappableClasses?: string[];
+    private creationContainers?: string;
+    private editedProfileName?: string;
     private static readonly ACTIVE_GRAPHICAL_MODEL_STORAGE_KEY = 'activeGraphicalShapes';
 
     constructor(actionDispatcher: GLSPActionDispatcher) {
@@ -78,8 +96,29 @@ export class GraphicalModelEditor {
         return normalized;
     }
 
-    public show(mode: 'create' | 'edit' = 'edit'): void {
-        if (mode === 'edit') {
+    public exportGraphicalModel(): string | undefined {
+        try {
+            const saved = localStorage.getItem(GraphicalModelEditor.ACTIVE_GRAPHICAL_MODEL_STORAGE_KEY) ??
+                localStorage.getItem('savedGraphicalShapes');
+            if (saved) return saved;
+        } catch (error) {
+            console.warn('Could not read the stored graphical model:', error);
+        }
+        const shapes = [...this.cachedSavedShapes.values()].map(({ selected, ...shape }) => shape);
+        return shapes.length ? JSON.stringify({
+            version: '1.0',
+            type: 'graphical-shapes',
+            mappableClasses: this.mappableClasses,
+            creationContainers: this.creationContainers,
+            shapes
+        }, null, 2) : undefined;
+    }
+
+    public show(mode: 'create' | 'edit' = 'edit', profile?: { name: string; content: string }): void {
+        this.editedProfileName = profile?.name;
+        if (profile) {
+            this.elements.clear();
+        } else if (mode === 'edit') {
             const shapes = this.loadActiveGraphicalModel() ?? this.loadShapesFromStorage();
             this.elements.clear();
             shapes.forEach(shape => this.elements.set(shape.id, { ...shape, selected: false }));
@@ -88,11 +127,17 @@ export class GraphicalModelEditor {
             this.elements.clear();
             this.selectedElement = null;
             this.nextElementId = 1;
+            this.mappableClasses = undefined;
+            this.creationContainers = undefined;
         }
         this.createDialog();
         document.body.appendChild(this.backdrop!);
         document.body.appendChild(this.dialog!);
-        this.renderAllElements();
+        if (profile) {
+            this.loadFromContent(profile.content);
+        } else {
+            this.renderAllElements();
+        }
     }
 
     private parseStoredShapes(key: string): GraphicalElement[] {
@@ -102,6 +147,8 @@ export class GraphicalModelEditor {
             const data = JSON.parse(stored);
             const shapesArray = data.shapes || data.elements;
             if (!shapesArray || !Array.isArray(shapesArray)) return [];
+            this.mappableClasses = Array.isArray(data.mappableClasses) ? data.mappableClasses : undefined;
+            this.creationContainers = typeof data.creationContainers === 'string' ? data.creationContainers : undefined;
             const loadedShapes: GraphicalElement[] = [];
             shapesArray.forEach((el: any, index: number) => {
                 loadedShapes.push(this.normalizeElement(el, index));
@@ -131,6 +178,8 @@ export class GraphicalModelEditor {
         const data = {
             version: '1.0',
             type: 'graphical-shapes',
+            mappableClasses: this.mappableClasses,
+            creationContainers: this.creationContainers,
             shapes: elementsArray,
             savedAt: new Date().toISOString()
         };
@@ -142,6 +191,9 @@ export class GraphicalModelEditor {
     }
 
     private createDialog(): void {
+        this.zoom = 1;
+        this.isFullscreen = false;
+        this.dialogStyleBeforeFullscreen = null;
         this.backdrop = document.createElement('div');
         this.backdrop.style.cssText = `
             position: fixed;
@@ -173,20 +225,30 @@ export class GraphicalModelEditor {
         `;
 
         this.dialog.innerHTML = `
-            <div style="padding: 20px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center;">
+            <div id="graphicalEditorTitleBar" style="padding: 20px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; cursor: move; user-select: none;">
                 <h2 style="margin: 0; color: #333; font-size: 24px;">Graphical Model Editor</h2>
-                <button id="closeGraphicalEditor" style="background: none; border: none; font-size: 24px; cursor: pointer; color: #666;">&times;</button>
+                <div style="display: flex; align-items: center; gap: 6px;">
+                    <button id="fullscreenGraphicalEditor" type="button" title="Enter fullscreen" aria-label="Enter fullscreen" style="background: none; border: none; width: 34px; height: 34px; font-size: 22px; line-height: 1; cursor: pointer; color: #666;">⛶</button>
+                    <button id="closeGraphicalEditor" type="button" title="Close" aria-label="Close" style="background: none; border: none; width: 34px; height: 34px; font-size: 24px; line-height: 1; cursor: pointer; color: #666;">&times;</button>
+                </div>
             </div>
             <div style="flex: 1; display: flex; overflow: hidden;">
                 <div id="paletteContainer" style="width: 200px; border-right: 1px solid #eee; padding: 15px; overflow-y: auto; background: #f8f9fa;">
                     <h3 style="margin: 0 0 15px 0; font-size: 16px; color: #333;">Shape Palette</h3>
                     <div id="shapePalette" style="display: flex; flex-direction: column; gap: 10px;"></div>
                 </div>
-                <div id="canvasContainer" style="flex: 1; position: relative; overflow: auto; background: #fafafa; background-image: 
-                    linear-gradient(rgba(0,0,0,.05) 1px, transparent 1px),
-                    linear-gradient(90deg, rgba(0,0,0,.05) 1px, transparent 1px);
-                    background-size: 20px 20px;">
-                    <div id="graphicalCanvas" style="position: relative; min-height: 100%;"></div>
+                <div style="flex: 1; position: relative; overflow: hidden;">
+                    <div id="canvasContainer" style="width: 100%; height: 100%; position: relative; overflow: auto; background: #fafafa; background-image:
+                        linear-gradient(rgba(0,0,0,.05) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(0,0,0,.05) 1px, transparent 1px);
+                        background-size: 20px 20px;">
+                        <div id="graphicalCanvas" style="position: relative; width: 100%; height: 100%; transform-origin: 0 0;"></div>
+                    </div>
+                    <div style="position: absolute; right: 14px; top: 14px; z-index: 20; display: flex; align-items: center; background: white; border: 1px solid #ccc; border-radius: 6px; box-shadow: 0 2px 7px rgba(0,0,0,.18); overflow: hidden;">
+                        <button id="graphicalZoomOut" type="button" title="Zoom out" style="width: 36px; height: 34px; border: none; background: white; cursor: pointer; font-size: 20px;">−</button>
+                        <button id="graphicalZoomReset" type="button" title="Reset zoom" style="min-width: 58px; height: 34px; padding: 0 8px; border: none; border-left: 1px solid #ddd; border-right: 1px solid #ddd; background: white; cursor: pointer; font-size: 12px;">100%</button>
+                        <button id="graphicalZoomIn" type="button" title="Zoom in" style="width: 36px; height: 34px; border: none; background: white; cursor: pointer; font-size: 20px;">+</button>
+                    </div>
                 </div>
                 <div id="propertiesContainer" style="width: 300px; border-left: 1px solid #eee; padding: 15px; overflow-y: auto; background: #f8f9fa;">
                     <h3 style="margin: 0 0 15px 0; font-size: 16px; color: #333;">Properties</h3>
@@ -277,9 +339,20 @@ export class GraphicalModelEditor {
                     ">Clear Canvas</button>
                 </div>
             </div>
+            <div id="graphicalEditorResizeHandle" title="Drag to resize the editor" style="
+                position: absolute;
+                right: 2px;
+                bottom: 2px;
+                width: 18px;
+                height: 18px;
+                cursor: nwse-resize;
+                z-index: 50;
+                background: linear-gradient(135deg, transparent 0 45%, #9aa0a6 46% 54%, transparent 55% 65%, #9aa0a6 66% 74%, transparent 75%);
+            "></div>
         `;
 
         this.palette = this.dialog.querySelector('#shapePalette') as HTMLDivElement;
+        this.canvasContainer = this.dialog.querySelector('#canvasContainer') as HTMLDivElement;
         this.canvas = this.dialog.querySelector('#graphicalCanvas') as HTMLDivElement;
         this.propertiesPanel = this.dialog.querySelector('#propertiesPanel') as HTMLDivElement;
 
@@ -367,7 +440,21 @@ export class GraphicalModelEditor {
     }
 
     private setupCanvas(): void {
-        if (!this.canvas) return;
+        if (!this.canvas || !this.canvasContainer || !this.dialog) return;
+
+        const zoomIn = this.dialog.querySelector('#graphicalZoomIn') as HTMLButtonElement;
+        const zoomOut = this.dialog.querySelector('#graphicalZoomOut') as HTMLButtonElement;
+        const zoomReset = this.dialog.querySelector('#graphicalZoomReset') as HTMLButtonElement;
+        zoomIn.addEventListener('click', () => this.setZoom(this.zoom * 1.2));
+        zoomOut.addEventListener('click', () => this.setZoom(this.zoom / 1.2));
+        zoomReset.addEventListener('click', () => this.setZoom(1));
+
+        this.canvasContainer.addEventListener('wheel', event => {
+            if (!event.ctrlKey) return;
+            event.preventDefault();
+            const factor = event.deltaY < 0 ? 1.15 : 1 / 1.15;
+            this.setZoom(this.zoom * factor, { x: event.clientX, y: event.clientY });
+        }, { passive: false });
 
         this.canvas.addEventListener('dragover', (e) => {
             e.preventDefault();
@@ -379,8 +466,8 @@ export class GraphicalModelEditor {
             const shapeType = e.dataTransfer!.getData('shapeType');
             if (shapeType) {
                 const rect = this.canvas!.getBoundingClientRect();
-                const x = e.clientX - rect.left;
-                const y = e.clientY - rect.top;
+                const x = (e.clientX - rect.left) / this.zoom;
+                const y = (e.clientY - rect.top) / this.zoom;
                 this.createElement(shapeType, x, y);
             }
         });
@@ -390,6 +477,33 @@ export class GraphicalModelEditor {
                 this.deselectElement();
             }
         });
+    }
+
+    private setZoom(requestedZoom: number, anchor?: { x: number; y: number }): void {
+        if (!this.canvas || !this.canvasContainer || !this.dialog) return;
+
+        const nextZoom = Math.min(GraphicalModelEditor.MAX_ZOOM, Math.max(GraphicalModelEditor.MIN_ZOOM, requestedZoom));
+        if (Math.abs(nextZoom - this.zoom) < 0.001) return;
+
+        const containerRect = this.canvasContainer.getBoundingClientRect();
+        const screenX = anchor ? anchor.x - containerRect.left : this.canvasContainer.clientWidth / 2;
+        const screenY = anchor ? anchor.y - containerRect.top : this.canvasContainer.clientHeight / 2;
+        const logicalX = (this.canvasContainer.scrollLeft + screenX) / this.zoom;
+        const logicalY = (this.canvasContainer.scrollTop + screenY) / this.zoom;
+
+        this.zoom = nextZoom;
+        this.canvas.style.transform = `scale(${this.zoom})`;
+        this.canvas.style.width = `${100 / this.zoom}%`;
+        this.canvas.style.height = `${100 / this.zoom}%`;
+        this.canvasContainer.style.backgroundSize = `${20 * this.zoom}px ${20 * this.zoom}px`;
+
+        this.canvasContainer.scrollLeft = logicalX * this.zoom - screenX;
+        this.canvasContainer.scrollTop = logicalY * this.zoom - screenY;
+
+        const zoomReset = this.dialog.querySelector('#graphicalZoomReset') as HTMLButtonElement | null;
+        if (zoomReset) {
+            zoomReset.textContent = `${Math.round(this.zoom * 100)}%`;
+        }
     }
 
     private createElement(type: string, x: number, y: number, svgContent?: string, width?: number, height?: number): void {
@@ -403,6 +517,8 @@ export class GraphicalModelEditor {
             y,
             width: width ?? (isLine ? 120 : 100),
             height: height ?? (isLine ? 8 : 80),
+            resizeHorizontal: true,
+            resizeVertical: true,
             color: '#333333',
             fillColor: '#E3F2FD',
             filled: false,
@@ -510,6 +626,10 @@ export class GraphicalModelEditor {
     }
 
     private drawShape(container: HTMLElement, element: GraphicalElement): void {
+        if (element.type === 'composite' && element.components) {
+            this.drawCompositeShape(container, element.components);
+            return;
+        }
         if (element.type === 'custom-svg' && element.svgContent) {
             this.drawCustomSvg(container, element);
             return;
@@ -563,6 +683,25 @@ export class GraphicalModelEditor {
 
         svg.appendChild(shape);
         container.appendChild(svg);
+    }
+
+    private drawCompositeShape(container: HTMLElement, components: GraphicalElement[]): void {
+        components.forEach(component => {
+            const child = document.createElement('div');
+            child.style.cssText = `
+                position: absolute;
+                left: ${component.x}px;
+                top: ${component.y}px;
+                width: ${component.width}px;
+                height: ${component.height}px;
+                transform-origin: 50% 50%;
+                transform: rotate(${component.rotation ?? 0}deg);
+                pointer-events: none;
+                overflow: visible;
+            `;
+            this.drawShape(child, component);
+            container.appendChild(child);
+        });
     }
 
     private drawLineShape(svg: SVGSVGElement, element: GraphicalElement): void {
@@ -688,15 +827,15 @@ export class GraphicalModelEditor {
         this.draggedElement = element;
         const rect = this.canvas!.getBoundingClientRect();
         this.dragOffset = {
-            x: e.clientX - rect.left - element.x,
-            y: e.clientY - rect.top - element.y
+            x: (e.clientX - rect.left) / this.zoom - element.x,
+            y: (e.clientY - rect.top) / this.zoom - element.y
         };
 
         const onMouseMove = (moveEvent: MouseEvent) => {
             if (this.isDragging && this.draggedElement) {
                 const canvasRect = this.canvas!.getBoundingClientRect();
-                const newX = moveEvent.clientX - canvasRect.left - this.dragOffset.x;
-                const newY = moveEvent.clientY - canvasRect.top - this.dragOffset.y;
+                const newX = (moveEvent.clientX - canvasRect.left) / this.zoom - this.dragOffset.x;
+                const newY = (moveEvent.clientY - canvasRect.top) / this.zoom - this.dragOffset.y;
                 this.draggedElement.x = Math.max(0, newX);
                 this.draggedElement.y = Math.max(0, newY);
                 this.renderElement(this.draggedElement);
@@ -783,7 +922,7 @@ export class GraphicalModelEditor {
             if (count >= 2) {
                 combineSelectedBtn.style.display = 'block';
                 combineSelectedBtn.textContent = `Combine Selected (${count})`;
-                selectionInfo.textContent = `${count} shapes selected. Click "Combine Selected" to merge them.`;
+                selectionInfo.textContent = `${count} shapes selected. Click "Combine Selected" to group them as editable subcomponents.`;
             } else {
                 combineSelectedBtn.style.display = 'none';
                 selectionInfo.textContent = count === 1 
@@ -836,10 +975,11 @@ export class GraphicalModelEditor {
             const element = this.elements.get(id);
             if (element) {
                 elementsToCombine.push(element);
-                minX = Math.min(minX, element.x);
-                minY = Math.min(minY, element.y);
-                maxX = Math.max(maxX, element.x + element.width);
-                maxY = Math.max(maxY, element.y + element.height);
+                const bounds = this.getComponentVisualBounds(element);
+                minX = Math.min(minX, bounds.left);
+                minY = Math.min(minY, bounds.top);
+                maxX = Math.max(maxX, bounds.right);
+                maxY = Math.max(maxY, bounds.bottom);
             }
         });
 
@@ -850,101 +990,38 @@ export class GraphicalModelEditor {
 
         const combinedWidth = maxX - minX;
         const combinedHeight = maxY - minY;
-        const svgParts: string[] = [];
-
-        elementsToCombine.forEach(element => {
-            const relativeX = element.x - minX;
-            const relativeY = element.y - minY;
-            const rot = element.rotation ?? 0;
-            const cx = element.width / 2;
-            const cy = element.height / 2;
-            const wrap = (inner: string) => rot !== 0
-                ? `<g transform="translate(${relativeX},${relativeY}) rotate(${rot},${cx},${cy})">${inner}</g>`
-                : `<g transform="translate(${relativeX},${relativeY})">${inner}</g>`;
-
-            // Generate SVG for each element type (in local 0,0 coordinates so rotation works)
-            if (element.type === 'rectangle') {
-                const fill = element.filled !== false ? element.fillColor : 'none';
-                const dashArray = element.lineStyle === 'dashed' ? '5,5' : element.lineStyle === 'dotted' ? '2,2' : 'none';
-                svgParts.push(wrap(`<rect x="0" y="0" width="${element.width}" height="${element.height}" fill="${fill}" stroke="${element.color}" stroke-width="${element.lineThickness}" stroke-dasharray="${dashArray}"/>`));
-            } else if (element.type === 'circle') {
-                const r = Math.min(element.width, element.height) / 2 - element.lineThickness / 2;
-                const fill = element.filled !== false ? element.fillColor : 'none';
-                const dashArray = element.lineStyle === 'dashed' ? '5,5' : element.lineStyle === 'dotted' ? '2,2' : 'none';
-                svgParts.push(wrap(`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" stroke="${element.color}" stroke-width="${element.lineThickness}" stroke-dasharray="${dashArray}"/>`));
-            } else if (element.type === 'line') {
-                const margin = Math.max(element.lineThickness, 4);
-                const dashArray = element.lineStyle === 'dashed' ? '5,5' : element.lineStyle === 'dotted' ? '2,2' : 'none';
-                svgParts.push(wrap(`<line x1="${margin}" y1="${cy}" x2="${element.width - margin}" y2="${cy}" stroke="${element.color}" stroke-width="${element.lineThickness}" stroke-dasharray="${dashArray}"/>`));
-            } else if (element.type === 'arrow') {
-                const width = element.width;
-                const height = element.height;
-                const lineY = height / 2;
-                const margin = Math.max(element.lineThickness, 6);
-                const arrowHeadLength = Math.max(10, width * 0.3);
-                const arrowHeadWidth = Math.max(3, height * 0.2);
-                const arrowType = element.arrowType || 'filled-triangle';
-                const strokeColor = element.color;
-                const fillColor = element.filled !== false ? element.fillColor : 'none';
-                const dashArray = element.lineStyle === 'dashed' ? '5,5' : element.lineStyle === 'dotted' ? '2,2' : 'none';
-                let arrowInner: string;
-                if (arrowType === 'filled-triangle') {
-                    const path = `M ${margin} ${lineY} L ${width - margin - arrowHeadLength} ${lineY} L ${width - margin - arrowHeadLength} ${lineY - arrowHeadWidth/2} L ${width - margin} ${lineY} L ${width - margin - arrowHeadLength} ${lineY + arrowHeadWidth/2} Z`;
-                    arrowInner = `<path d="${path}" fill="${fillColor}" stroke="${strokeColor}" stroke-width="${element.lineThickness}" stroke-dasharray="${dashArray}"/>`;
-                } else if (arrowType === 'open-triangle') {
-                    const linePath = `M ${margin} ${lineY} L ${width - margin - arrowHeadLength} ${lineY}`;
-                    const arrowPath = `M ${width - margin - arrowHeadLength} ${lineY - arrowHeadWidth/2} L ${width - margin} ${lineY} L ${width - margin - arrowHeadLength} ${lineY + arrowHeadWidth/2}`;
-                    arrowInner = `<path d="${linePath}" fill="none" stroke="${strokeColor}" stroke-width="${element.lineThickness}" stroke-dasharray="${dashArray}"/>` +
-                        `<path d="${arrowPath}" fill="none" stroke="${strokeColor}" stroke-width="${element.lineThickness}" stroke-dasharray="${dashArray}"/>`;
-                } else if (arrowType === 'open-arrow') {
-                    const linePath = `M ${margin} ${lineY} L ${width - margin - arrowHeadLength} ${lineY}`;
-                    const arrowPath = `M ${width - margin - arrowHeadLength} ${lineY - arrowHeadWidth/2} L ${width - margin} ${lineY} L ${width - margin - arrowHeadLength} ${lineY + arrowHeadWidth/2} L ${width - margin - arrowHeadLength} ${lineY - arrowHeadWidth/2}`;
-                    arrowInner = `<path d="${linePath}" fill="none" stroke="${strokeColor}" stroke-width="${element.lineThickness}" stroke-dasharray="${dashArray}"/>` +
-                        `<path d="${arrowPath}" fill="none" stroke="${strokeColor}" stroke-width="${element.lineThickness}" stroke-dasharray="${dashArray}"/>`;
-                } else {
-                    const path = `M ${margin} ${lineY} L ${width - margin - arrowHeadLength} ${lineY} L ${width - margin - arrowHeadLength} ${lineY - arrowHeadWidth/2} L ${width - margin} ${lineY} L ${width - margin - arrowHeadLength} ${lineY + arrowHeadWidth/2} Z`;
-                    arrowInner = `<path d="${path}" fill="${fillColor}" stroke="${strokeColor}" stroke-width="${element.lineThickness}" stroke-dasharray="${dashArray}"/>`;
-                }
-                svgParts.push(wrap(arrowInner));
-            } else if (element.type === 'custom-svg' && element.svgContent) {
-                const parser = new DOMParser();
-                const svgDoc = parser.parseFromString(element.svgContent, 'image/svg+xml');
-                const sourceSvg = svgDoc.querySelector('svg');
-                if (sourceSvg) {
-                    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-                    g.setAttribute('transform', rot !== 0
-                        ? `translate(${relativeX},${relativeY}) rotate(${rot},${cx},${cy})`
-                        : `translate(${relativeX},${relativeY})`);
-                    Array.from(sourceSvg.children).forEach(child => {
-                        g.appendChild(child.cloneNode(true));
-                    });
-                    const serializer = new XMLSerializer();
-                    svgParts.push(serializer.serializeToString(g));
-                }
-            } else {
-                const fill = element.filled !== false ? element.fillColor : 'none';
-                const dashArray = element.lineStyle === 'dashed' ? '5,5' : element.lineStyle === 'dotted' ? '2,2' : 'none';
-                svgParts.push(wrap(`<rect x="0" y="0" width="${element.width}" height="${element.height}" fill="${fill}" stroke="${element.color}" stroke-width="${element.lineThickness}" stroke-dasharray="${dashArray}"/>`));
-            }
+        const components = elementsToCombine.map(element => {
+            const isDefaultLineResize = element.type === 'line'
+                && element.resizeHorizontal !== false
+                && element.resizeVertical !== false;
+            return {
+                ...element,
+                x: element.x - minX,
+                y: element.y - minY,
+                resizeHorizontal: isDefaultLineResize ? !isQuarterTurn(element.rotation) : element.resizeHorizontal,
+                resizeVertical: isDefaultLineResize ? isQuarterTurn(element.rotation) : element.resizeVertical,
+                selected: false,
+                components: element.components?.map(component => ({ ...component }))
+            };
         });
-
-        const combinedSvg = `<svg viewBox="0 0 ${combinedWidth} ${combinedHeight}" xmlns="http://www.w3.org/2000/svg">${svgParts.join('')}</svg>`;
 
         // Create new combined element
         const combinedElement: GraphicalElement = {
             id: `element_${this.nextElementId++}`,
             name: `Combined Shape`,
-            type: 'custom-svg',
+            type: 'composite',
             x: minX,
             y: minY,
             width: combinedWidth,
             height: combinedHeight,
+            resizeHorizontal: true,
+            resizeVertical: true,
             color: '#333333',
             fillColor: 'transparent',
             filled: false,
             lineThickness: 2,
             lineStyle: 'solid',
-            svgContent: combinedSvg,
+            components,
             rotation: 0
         };
 
@@ -986,19 +1063,39 @@ export class GraphicalModelEditor {
                     <label style="display: block; margin-bottom: 5px; font-weight: 500; color: #555;">Shape Type:</label>
                     <input type="text" value="${element.type === 'custom-svg' ? 'Custom SVG' : element.type}" disabled style="width: 100%; padding: 6px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; background: #f5f5f5;">
                 </div>
+                ${element.type !== 'composite' ? this.renderChildBindingSelect(element) : ''}
+                <label style="display: block; font-size: 12px; color: #555;">Lane layout
+                    <select id="propLaneLayout" style="box-sizing: border-box; width: 100%; margin-top: 4px; padding: 6px;">
+                        <option value="">Free placement</option>
+                        <option value="stack" ${element.laneLayout === 'stack' ? 'selected' : ''}>Stack lanes to fill pool</option>
+                    </select>
+                </label>
+                <label id="propLaneLayoutBandLabel" hidden style="font-size: 12px; color: #555;">Pool name band
+                    <select id="propLaneLayoutBand" style="box-sizing: border-box; width: 100%; margin-top: 4px; padding: 6px;">
+                        <option value="">None</option>
+                    </select>
+                </label>
                 <div>
-                    <label style="display: block; margin-bottom: 5px; font-weight: 500; color: #555;">Width:</label>
+                    <label style="display: block; margin-bottom: 5px; font-weight: 500; color: #555;">Default Width:</label>
                     <input type="number" id="propWidth" value="${element.width}" min="20" max="500" style="width: 100%; padding: 6px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;">
                 </div>
                 <div>
-                    <label style="display: block; margin-bottom: 5px; font-weight: 500; color: #555;">Height:</label>
+                    <label style="display: block; margin-bottom: 5px; font-weight: 500; color: #555;">Default Height:</label>
                     <input type="number" id="propHeight" value="${element.height}" min="20" max="500" style="width: 100%; padding: 6px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;">
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 7px; font-weight: 500; color: #555;">Resize in Diagram:</label>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                        <button type="button" id="propResizeHorizontal" aria-pressed="${element.resizeHorizontal !== false}" style="padding: 8px 6px; border: 1px solid ${element.resizeHorizontal !== false ? '#007acc' : '#bbb'}; border-radius: 4px; cursor: pointer; background: ${element.resizeHorizontal !== false ? '#007acc' : '#f5f5f5'}; color: ${element.resizeHorizontal !== false ? 'white' : '#444'}; font-size: 12px;">↔ Horizontal</button>
+                        <button type="button" id="propResizeVertical" aria-pressed="${element.resizeVertical !== false}" style="padding: 8px 6px; border: 1px solid ${element.resizeVertical !== false ? '#007acc' : '#bbb'}; border-radius: 4px; cursor: pointer; background: ${element.resizeVertical !== false ? '#007acc' : '#f5f5f5'}; color: ${element.resizeVertical !== false ? 'white' : '#444'}; font-size: 12px;">↕ Vertical</button>
+                    </div>
+                    <div style="margin-top: 6px; color: #777; font-size: 11px; line-height: 1.35;">Enabled directions show drag handles when an instance is selected.</div>
                 </div>
                 <div>
                     <label style="display: block; margin-bottom: 5px; font-weight: 500; color: #555;">Rotation (degrees):</label>
                     <input type="number" id="propRotation" value="${element.rotation ?? 0}" min="0" max="360" style="width: 100%; padding: 6px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;">
                 </div>
-                ${element.type !== 'custom-svg' ? `
+                ${element.type !== 'custom-svg' && element.type !== 'composite' ? `
                 <div>
                     <label style="display: block; margin-bottom: 5px; font-weight: 500; color: #555;">Border Color:</label>
                     <input type="color" id="propColor" value="${element.color}" style="width: 100%; padding: 6px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; height: 40px;">
@@ -1027,7 +1124,7 @@ export class GraphicalModelEditor {
                 </div>
                 ` : `
                 <div style="padding: 10px; background: #f0f7ff; border-radius: 4px; color: #0066cc; font-size: 12px;">
-                    Custom SVG: Original colors are preserved. Only size can be adjusted.
+                    ${element.type === 'composite' ? 'Composite styling is controlled by its individual subcomponents.' : 'Custom SVG: Original colors are preserved. Only size can be adjusted.'}
                 </div>
                 `}
                 ${element.type === 'arrow' ? `
@@ -1042,6 +1139,7 @@ export class GraphicalModelEditor {
                     </select>
                 </div>
                 ` : ''}
+                ${element.type === 'composite' ? this.renderCompositeProperties(element) : ''}
                 <div>
                     <button id="deleteElement" style="
                         width: 100%;
@@ -1060,8 +1158,23 @@ export class GraphicalModelEditor {
 
         // Setup property change listeners
         const nameInput = this.propertiesPanel.querySelector('#propName') as HTMLInputElement;
+        const childBindingSelect = this.propertiesPanel.querySelector('#propChildBinding') as HTMLSelectElement | null;
+        const laneLayout = this.propertiesPanel.querySelector<HTMLSelectElement>('#propLaneLayout')!;
+        const bandLabel = this.propertiesPanel.querySelector<HTMLLabelElement>('#propLaneLayoutBandLabel')!;
+        const band = this.propertiesPanel.querySelector<HTMLSelectElement>('#propLaneLayoutBand')!;
+        const components = element.components ?? [];
+        for (const component of components) band.add(new Option(component.name, component.id));
+        band.value = element.laneLayoutBand ?? '';
+        bandLabel.hidden = !element.laneLayout || components.length === 0;
+        laneLayout.addEventListener('change', () => {
+            element.laneLayout = laneLayout.value === 'stack' ? 'stack' : undefined;
+            bandLabel.hidden = !element.laneLayout || components.length === 0;
+        });
+        band.addEventListener('change', () => { element.laneLayoutBand = band.value || undefined; });
         const widthInput = this.propertiesPanel.querySelector('#propWidth') as HTMLInputElement;
         const heightInput = this.propertiesPanel.querySelector('#propHeight') as HTMLInputElement;
+        const resizeHorizontalButton = this.propertiesPanel.querySelector('#propResizeHorizontal') as HTMLButtonElement;
+        const resizeVerticalButton = this.propertiesPanel.querySelector('#propResizeVertical') as HTMLButtonElement;
         const rotationInput = this.propertiesPanel.querySelector('#propRotation') as HTMLInputElement | null;
         const colorInput = this.propertiesPanel.querySelector('#propColor') as HTMLInputElement | null;
         const filledCheckbox = this.propertiesPanel.querySelector('#propFilled') as HTMLInputElement | null;
@@ -1070,6 +1183,13 @@ export class GraphicalModelEditor {
         const lineStyleSelect = this.propertiesPanel.querySelector('#propLineStyle') as HTMLSelectElement | null;
         const arrowTypeSelect = this.propertiesPanel.querySelector('#propArrowType') as HTMLSelectElement | null;
         const deleteBtn = this.propertiesPanel.querySelector('#deleteElement') as HTMLButtonElement;
+
+        const updateResizeButton = (button: HTMLButtonElement, enabled: boolean): void => {
+            button.setAttribute('aria-pressed', String(enabled));
+            button.style.background = enabled ? '#007acc' : '#f5f5f5';
+            button.style.color = enabled ? 'white' : '#444';
+            button.style.borderColor = enabled ? '#007acc' : '#bbb';
+        };
 
         const updateElement = () => {
             if (!this.selectedElement) return;
@@ -1102,6 +1222,16 @@ export class GraphicalModelEditor {
         nameInput.addEventListener('input', updateElement);
         widthInput.addEventListener('input', updateElement);
         heightInput.addEventListener('input', updateElement);
+        resizeHorizontalButton.addEventListener('click', () => {
+            if (!this.selectedElement) return;
+            this.selectedElement.resizeHorizontal = !(this.selectedElement.resizeHorizontal !== false);
+            updateResizeButton(resizeHorizontalButton, this.selectedElement.resizeHorizontal);
+        });
+        resizeVerticalButton.addEventListener('click', () => {
+            if (!this.selectedElement) return;
+            this.selectedElement.resizeVertical = !(this.selectedElement.resizeVertical !== false);
+            updateResizeButton(resizeVerticalButton, this.selectedElement.resizeVertical);
+        });
         if (rotationInput) rotationInput.addEventListener('input', updateElement);
         if (colorInput) colorInput.addEventListener('input', updateElement);
         if (filledCheckbox) filledCheckbox.addEventListener('change', updateElement);
@@ -1111,6 +1241,14 @@ export class GraphicalModelEditor {
         if (arrowTypeSelect) {
             arrowTypeSelect.addEventListener('change', updateElement);
         }
+        if (childBindingSelect) {
+            childBindingSelect.addEventListener('change', () => {
+                if (!this.selectedElement) return;
+                this.selectedElement.childBinding = childBindingSelect.value as ChildBindingMode;
+            });
+        }
+
+        this.setupCompositePropertyListeners(element, widthInput, heightInput);
 
         deleteBtn.addEventListener('click', () => {
             if (this.selectedElement && this.canvas) {
@@ -1140,19 +1278,240 @@ export class GraphicalModelEditor {
         });
     }
 
+    private renderCompositeProperties(element: GraphicalElement): string {
+        const components = element.components ?? [];
+        return `
+            <div style="border-top: 1px solid #ddd; padding-top: 12px;">
+                <div style="font-weight: 600; color: #444; margin-bottom: 9px;">Subcomponents (${components.length})</div>
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    ${components.map((component, index) => {
+                        const visualSize = getVisualSize(component);
+                        return `
+                        <div style="padding: 10px; border: 1px solid #d7d7d7; border-radius: 5px; background: white;">
+                            <div style="font-weight: 600; color: #333; margin-bottom: 8px;">${component.name || `Component ${index + 1}`} <span style="font-weight: 400; color: #777;">(${component.type})</span></div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 7px;">
+                                ${this.renderComponentNumberInput(index, 'x', 'X', component.x, 0)}
+                                ${this.renderComponentNumberInput(index, 'y', 'Y', component.y, 0)}
+                                ${this.renderComponentNumberInput(index, 'width', 'Width', visualSize.width, 1)}
+                                ${this.renderComponentNumberInput(index, 'height', 'Height', visualSize.height, 1)}
+                            </div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 8px;">
+                                ${this.renderComponentResizeButton(index, 'horizontal', component.resizeHorizontal !== false)}
+                                ${this.renderComponentResizeButton(index, 'vertical', component.resizeVertical !== false)}
+                            </div>
+                            <div style="margin-top: 8px;">
+                                ${this.renderResizeLink(index, 'width')}
+                                ${this.renderResizeLink(index, 'height')}
+                                ${this.renderChildBindingSelect(component, index)}
+                            </div>
+                        </div>
+                    `;}).join('')}
+                </div>
+            </div>
+        `;
+    }
+
+    private renderChildBindingSelect(element: GraphicalElement, componentIndex?: number): string {
+        const effective = this.getEffectiveChildBinding(element, componentIndex !== undefined);
+        const id = componentIndex === undefined ? 'id="propChildBinding"' : '';
+        const data = componentIndex === undefined ? '' : `data-component-binding data-component-index="${componentIndex}"`;
+        const lineOptions = `
+            <option value="none" ${effective === 'none' ? 'selected' : ''}>Disabled</option>
+            <option value="on" ${effective === 'on' ? 'selected' : ''}>On line</option>
+        `;
+        const shapeOptions = `
+            <option value="none" ${effective === 'none' ? 'selected' : ''}>Disabled</option>
+            <option value="inside" ${effective === 'inside' ? 'selected' : ''}>Inside</option>
+            <option value="on" ${effective === 'on' ? 'selected' : ''}>On edge</option>
+            <option value="both" ${effective === 'both' ? 'selected' : ''}>Inside or on edge</option>
+        `;
+        return `<label style="display: block; font-size: 11px; font-weight: 500; color: #555;">Physically bind children
+            <select ${id} ${data} style="box-sizing: border-box; width: 100%; margin-top: 4px; padding: 6px; border: 1px solid #ccc; border-radius: 3px; font-size: 12px;">
+                ${element.type === 'line' ? lineOptions : shapeOptions}
+            </select>
+        </label>`;
+    }
+
+    private getEffectiveChildBinding(element: GraphicalElement, isSubcomponent: boolean): ChildBindingMode {
+        if (element.type === 'line') {
+            return element.childBinding === 'none' ? 'none' : 'on';
+        }
+        if (element.childBinding === 'none' || element.childBinding === 'inside' ||
+            element.childBinding === 'on' || element.childBinding === 'both') {
+            return element.childBinding;
+        }
+        return isSubcomponent ? 'none' : 'inside';
+    }
+
+    private renderComponentNumberInput(index: number, property: string, label: string, value: number, min: number): string {
+        return `<label style="font-size: 11px; color: #666;">${label}
+            <input type="number" data-component-index="${index}" data-component-property="${property}" value="${value}" min="${min}" style="box-sizing: border-box; width: 100%; margin-top: 3px; padding: 5px; border: 1px solid #ccc; border-radius: 3px;">
+        </label>`;
+    }
+
+    private renderComponentResizeButton(index: number, direction: 'horizontal' | 'vertical', enabled: boolean): string {
+        const icon = direction === 'horizontal' ? '↔' : '↕';
+        const label = direction === 'horizontal' ? 'Horizontal' : 'Vertical';
+        return `<button type="button" data-component-resize="${direction}" data-component-index="${index}" aria-pressed="${enabled}" style="padding: 6px 4px; border: 1px solid ${enabled ? '#007acc' : '#bbb'}; border-radius: 3px; cursor: pointer; background: ${enabled ? '#007acc' : '#f5f5f5'}; color: ${enabled ? 'white' : '#444'}; font-size: 11px;">${icon} ${label}</button>`;
+    }
+
+    private renderResizeLink(index: number, dimension: ResizeDimension): string {
+        return `<label style="display: block; margin-bottom: 8px; font-size: 11px; font-weight: 500; color: #555;">Match ${dimension} with
+            <select data-resize-link="${dimension}" data-component-index="${index}" style="box-sizing: border-box; width: 100%; margin-top: 4px; padding: 6px; border: 1px solid #ccc; border-radius: 3px; font-size: 12px;">
+                <option value="">None</option>
+            </select>
+        </label>`;
+    }
+
+    private getComponentVisualBounds(component: GraphicalElement): { left: number; top: number; right: number; bottom: number } {
+        const size = getVisualSize(component);
+        const centerX = component.x + component.width / 2;
+        const centerY = component.y + component.height / 2;
+        return {
+            left: centerX - size.width / 2,
+            top: centerY - size.height / 2,
+            right: centerX + size.width / 2,
+            bottom: centerY + size.height / 2
+        };
+    }
+
+    private setupCompositePropertyListeners(element: GraphicalElement, widthInput: HTMLInputElement, heightInput: HTMLInputElement): void {
+        const components = element.components;
+        if (element.type !== 'composite' || !components || !this.propertiesPanel) return;
+        const inputs = this.propertiesPanel.querySelectorAll<HTMLInputElement>('input[data-component-property]');
+        const linkSelects = this.propertiesPanel.querySelectorAll<HTMLSelectElement>('select[data-resize-link]');
+
+        const updateLinkSelections = (): void => {
+            linkSelects.forEach(select => {
+                const index = Number(select.dataset.componentIndex);
+                const property = resizeGroupProperty[select.dataset.resizeLink as ResizeDimension];
+                const group = components[index][property];
+                const sibling = group ? components.findIndex((candidate, candidateIndex) =>
+                    candidateIndex !== index && candidate[property] === group) : -1;
+                select.value = sibling >= 0 ? String(sibling) : '';
+            });
+        };
+
+        const resizeCompositeBounds = (activeInput?: HTMLInputElement): void => {
+            const bounds = components.map(component => this.getComponentVisualBounds(component));
+            element.width = Math.max(20, ...bounds.map(bound => bound.right));
+            element.height = Math.max(20, ...bounds.map(bound => bound.bottom));
+            widthInput.value = String(element.width);
+            heightInput.value = String(element.height);
+            inputs.forEach(input => {
+                if (input === activeInput) return;
+                const component = components[Number(input.dataset.componentIndex)];
+                const property = input.dataset.componentProperty as 'x' | 'y' | ResizeDimension;
+                input.value = String(property === 'x' || property === 'y' ? component[property] : getVisualSize(component)[property]);
+            });
+            this.renderElement(element);
+        };
+
+        const resize = (index: number, dimension: ResizeDimension, size: number): void => {
+            for (const [componentIndex, bounds] of Object.entries(resizeLinkedComponents(components, index, dimension, size))) {
+                Object.assign(components[Number(componentIndex)], bounds);
+            }
+        };
+
+        inputs.forEach(input => {
+            input.addEventListener('input', () => {
+                const index = Number(input.dataset.componentIndex);
+                const property = input.dataset.componentProperty as 'x' | 'y' | 'width' | 'height';
+                const component = element.components?.[index];
+                if (!component || !property) return;
+                const minimum = property === 'width' || property === 'height' ? 1 : 0;
+                const value = Math.max(minimum, Number(input.value) || minimum);
+                if (property === 'width' || property === 'height') {
+                    resize(index, property, value);
+                } else {
+                    component[property] = value;
+                }
+                resizeCompositeBounds(input);
+            });
+        });
+
+        linkSelects.forEach(select => {
+            const index = Number(select.dataset.componentIndex);
+            const dimension = select.dataset.resizeLink as ResizeDimension;
+            const property = resizeGroupProperty[dimension];
+            components.forEach((component, sibling) => {
+                if (sibling !== index) select.add(new Option(component.name || `Component ${sibling + 1}`, String(sibling)));
+            });
+            select.disabled = components.length < 2;
+            select.addEventListener('change', () => {
+                if (select.value === '') {
+                    delete components[index][property];
+                } else {
+                    const sibling = Number(select.value);
+                    const target = components[sibling];
+                    let group = target[property];
+                    if (!group) {
+                        group = target.id;
+                        while (components.some(component => component[property] === group)) group += '_';
+                    }
+                    target[property] = group;
+                    components[index][property] = group;
+                    resize(sibling, dimension, Math.max(1, getVisualSize(target)[dimension]));
+                }
+                updateLinkSelections();
+                resizeCompositeBounds();
+            });
+        });
+        updateLinkSelections();
+
+        this.propertiesPanel.querySelectorAll<HTMLButtonElement>('button[data-component-resize]').forEach(button => {
+            button.addEventListener('click', () => {
+                const index = Number(button.dataset.componentIndex);
+                const component = element.components?.[index];
+                const direction = button.dataset.componentResize;
+                if (!component) return;
+                const property = direction === 'horizontal' ? 'resizeHorizontal' : 'resizeVertical';
+                component[property] = component[property] === false;
+                updateToggleButton(button, component[property] !== false);
+            });
+        });
+
+        this.propertiesPanel.querySelectorAll<HTMLSelectElement>('select[data-component-binding]').forEach(select => {
+            select.addEventListener('change', () => {
+                const index = Number(select.dataset.componentIndex);
+                const component = element.components?.[index];
+                if (!component) return;
+                component.childBinding = select.value as ChildBindingMode;
+            });
+        });
+
+        const updateToggleButton = (button: HTMLButtonElement, enabled: boolean): void => {
+            button.setAttribute('aria-pressed', String(enabled));
+            button.style.background = enabled ? '#007acc' : '#f5f5f5';
+            button.style.color = enabled ? 'white' : '#444';
+            button.style.borderColor = enabled ? '#007acc' : '#bbb';
+        };
+    }
+
     private setupEventListeners(): void {
         const closeBtn = this.dialog!.querySelector('#closeGraphicalEditor');
+        const fullscreenBtn = this.dialog!.querySelector('#fullscreenGraphicalEditor');
+        const titleBar = this.dialog!.querySelector('#graphicalEditorTitleBar') as HTMLDivElement;
         const applyBtn = this.dialog!.querySelector('#applyGraphicalModel');
         const saveBtn = this.dialog!.querySelector('#saveGraphicalModel');
         const loadBtn = this.dialog!.querySelector('#loadGraphicalModel');
         const clearBtn = this.dialog!.querySelector('#clearCanvas');
+        const resizeHandle = this.dialog!.querySelector('#graphicalEditorResizeHandle') as HTMLDivElement;
 
         closeBtn?.addEventListener('click', () => this.hide());
+        fullscreenBtn?.addEventListener('click', () => this.toggleFullscreen());
+        titleBar.addEventListener('mousedown', event => this.startDialogMove(event));
+        titleBar.addEventListener('dblclick', event => {
+            if (!(event.target as HTMLElement).closest('button')) {
+                this.toggleFullscreen();
+            }
+        });
 
         applyBtn?.addEventListener('click', () => this.applyGraphicalModel());
         saveBtn?.addEventListener('click', () => this.saveGraphicalModel());
         loadBtn?.addEventListener('click', () => this.loadGraphicalModel());
         clearBtn?.addEventListener('click', () => this.clearCanvas());
+        resizeHandle.addEventListener('mousedown', event => this.startDialogResize(event));
         
         const enterCombineBtn = this.dialog?.querySelector('#enterCombineMode') as HTMLButtonElement;
         const exitCombineBtn = this.dialog?.querySelector('#exitCombineMode') as HTMLButtonElement;
@@ -1166,19 +1525,159 @@ export class GraphicalModelEditor {
         });
     }
 
+    private startDialogResize(event: MouseEvent): void {
+        if (!this.dialog || this.isFullscreen) return;
+        event.preventDefault();
+        event.stopPropagation();
+
+        const dialog = this.dialog;
+        const initialRect = dialog.getBoundingClientRect();
+        const startX = event.clientX;
+        const startY = event.clientY;
+
+        // Replace the centering transform with fixed pixel coordinates so the top-left
+        // corner stays anchored while the lower-right resize handle is dragged.
+        dialog.style.left = `${initialRect.left}px`;
+        dialog.style.top = `${initialRect.top}px`;
+        dialog.style.transform = 'none';
+        dialog.style.width = `${initialRect.width}px`;
+        dialog.style.height = `${initialRect.height}px`;
+        dialog.style.maxWidth = 'none';
+
+        const onMouseMove = (moveEvent: MouseEvent): void => {
+            const minWidth = Math.min(900, window.innerWidth - 24);
+            const minHeight = Math.min(480, window.innerHeight - 24);
+            const availableWidth = Math.max(minWidth, window.innerWidth - initialRect.left - 12);
+            const availableHeight = Math.max(minHeight, window.innerHeight - initialRect.top - 12);
+            const width = Math.min(availableWidth, Math.max(minWidth, initialRect.width + moveEvent.clientX - startX));
+            const height = Math.min(availableHeight, Math.max(minHeight, initialRect.height + moveEvent.clientY - startY));
+            dialog.style.width = `${width}px`;
+            dialog.style.height = `${height}px`;
+        };
+
+        const onMouseUp = (): void => {
+            document.removeEventListener('mousemove', onMouseMove);
+            document.removeEventListener('mouseup', onMouseUp);
+            document.body.style.userSelect = '';
+        };
+
+        document.body.style.userSelect = 'none';
+        document.addEventListener('mousemove', onMouseMove);
+        document.addEventListener('mouseup', onMouseUp);
+    }
+
+    private startDialogMove(event: MouseEvent): void {
+        if (!this.dialog || this.isFullscreen || (event.target as HTMLElement).closest('button')) return;
+        event.preventDefault();
+
+        const dialog = this.dialog;
+        const initialRect = dialog.getBoundingClientRect();
+        const offsetX = event.clientX - initialRect.left;
+        const offsetY = event.clientY - initialRect.top;
+
+        dialog.style.left = `${initialRect.left}px`;
+        dialog.style.top = `${initialRect.top}px`;
+        dialog.style.transform = 'none';
+        dialog.style.width = `${initialRect.width}px`;
+        dialog.style.height = `${initialRect.height}px`;
+
+        const onMouseMove = (moveEvent: MouseEvent): void => {
+            const maxLeft = Math.max(0, window.innerWidth - dialog.offsetWidth);
+            const maxTop = Math.max(0, window.innerHeight - dialog.offsetHeight);
+            const left = Math.min(maxLeft, Math.max(0, moveEvent.clientX - offsetX));
+            const top = Math.min(maxTop, Math.max(0, moveEvent.clientY - offsetY));
+            dialog.style.left = `${left}px`;
+            dialog.style.top = `${top}px`;
+        };
+
+        const onMouseUp = (): void => {
+            document.removeEventListener('mousemove', onMouseMove);
+            document.removeEventListener('mouseup', onMouseUp);
+            document.body.style.userSelect = '';
+        };
+
+        document.body.style.userSelect = 'none';
+        document.addEventListener('mousemove', onMouseMove);
+        document.addEventListener('mouseup', onMouseUp);
+    }
+
+    private toggleFullscreen(): void {
+        if (!this.dialog) return;
+
+        const fullscreenBtn = this.dialog.querySelector('#fullscreenGraphicalEditor') as HTMLButtonElement;
+        const resizeHandle = this.dialog.querySelector('#graphicalEditorResizeHandle') as HTMLDivElement;
+
+        if (!this.isFullscreen) {
+            this.dialogStyleBeforeFullscreen = {
+                left: this.dialog.style.left,
+                top: this.dialog.style.top,
+                width: this.dialog.style.width,
+                height: this.dialog.style.height,
+                transform: this.dialog.style.transform,
+                maxWidth: this.dialog.style.maxWidth,
+                borderRadius: this.dialog.style.borderRadius
+            };
+            this.dialog.style.left = '0';
+            this.dialog.style.top = '0';
+            this.dialog.style.width = '100vw';
+            this.dialog.style.height = '100vh';
+            this.dialog.style.maxWidth = 'none';
+            this.dialog.style.transform = 'none';
+            this.dialog.style.borderRadius = '0';
+            resizeHandle.style.display = 'none';
+            fullscreenBtn.textContent = '🗗';
+            fullscreenBtn.title = 'Exit fullscreen';
+            fullscreenBtn.setAttribute('aria-label', 'Exit fullscreen');
+            this.isFullscreen = true;
+            return;
+        }
+
+        const previous = this.dialogStyleBeforeFullscreen;
+        if (previous) {
+            this.dialog.style.left = previous.left ?? '';
+            this.dialog.style.top = previous.top ?? '';
+            this.dialog.style.width = previous.width ?? '';
+            this.dialog.style.height = previous.height ?? '';
+            this.dialog.style.transform = previous.transform ?? '';
+            this.dialog.style.maxWidth = previous.maxWidth ?? '';
+            this.dialog.style.borderRadius = previous.borderRadius ?? '';
+        }
+        resizeHandle.style.display = '';
+        fullscreenBtn.textContent = '⛶';
+        fullscreenBtn.title = 'Enter fullscreen';
+        fullscreenBtn.setAttribute('aria-label', 'Enter fullscreen');
+        this.isFullscreen = false;
+    }
+
     /**
-     * Applies the current graphical model to the client session without saving to disk.
-     * This updates the cached shapes used by the mapping dialog and notifies the sidebar
-     * that a graphical model is available, but does not send any save action to the server.
+     * Applies the current graphical model without saving its file to disk. Existing
+     * mappings are refreshed and sent to the server so the active instance view redraws.
      */
-    private applyGraphicalModel(): void {
+    private async applyGraphicalModel(): Promise<void> {
         this.updateCachedShapesFromElements();
         this.setActiveGraphicalModel();
+        const appliedProfile = this.applySelectedProfile();
         const sidebar = (window as any).globalLeftSidebar;
         if (sidebar && sidebar.markGraphicalModelLoaded) {
             sidebar.markGraphicalModelLoaded();
         }
-        alert('Graphical model applied to the client session.');
+
+        const mappingDialog = (window as any).globalShapeMappingDialog;
+        const refreshedMappings = mappingDialog?.refreshShapeConfigs
+            ? await mappingDialog.refreshShapeConfigs(this.getSavedShapes(), appliedProfile)
+            : 0;
+
+        const mappingMessage = refreshedMappings > 0
+            ? ` Updated ${refreshedMappings} mapped shape(s) in the instance diagram.`
+            : '';
+        alert(`Graphical model applied to the client session.${mappingMessage}`);
+    }
+
+    private applySelectedProfile(): boolean {
+        const name = this.editedProfileName;
+        if (!name) return false;
+        const content = serializeGraphicalEcore([...this.elements.values()], this.mappableClasses, name, this.creationContainers);
+        return window.globalLeftSidebar?.applyEditedGraphicalProfile(name, content) ?? false;
     }
 
     private async saveGraphicalModel(): Promise<void> {
@@ -1195,14 +1694,14 @@ export class GraphicalModelEditor {
         const data = {
             version: '1.0',
             type: 'graphical-shapes',
+            mappableClasses: this.mappableClasses,
+            creationContainers: this.creationContainers,
             shapes: elementsArray,
             savedAt: new Date().toISOString()
         };
 
-        const json = JSON.stringify(data, null, 2);
-
-        const defaultFilename = 'graphical-model.json';
-        const input = prompt('Enter filename for saving the graphical model:', defaultFilename);
+        const defaultFilename = window.globalLeftSidebar?.isEcoreWorkspace ? 'graphical-model.ecore' : 'graphical-model.json';
+        const input = prompt('Enter a graphical model filename ending in .ecore or .json:', defaultFilename);
         if (input === null) {
             return;
         }
@@ -1210,28 +1709,50 @@ export class GraphicalModelEditor {
         const filename = trimmed.length > 0 ? trimmed : defaultFilename;
 
         try {
-            await this.actionDispatcher.dispatch(createSaveGraphicalModelAction(filename, json));
-            
-            alert(`Saved ${elementsArray.length} graphical shape configuration(s) to server folder 'visual-configurations/${filename}'.`);
+            const content = /\.ecore$/i.test(filename)
+                ? serializeGraphicalEcore(elementsArray, this.mappableClasses, filename, this.creationContainers)
+                : JSON.stringify(data, null, 2);
+            await this.actionDispatcher.dispatch(createSaveGraphicalModelAction(filename, content));
+            this.updateCachedShapesFromElements();
+            this.setActiveGraphicalModel();
+            const appliedProfile = this.applySelectedProfile();
+
+            const mappingDialog = (window as any).globalShapeMappingDialog;
+            const refreshedMappings = mappingDialog?.refreshShapeConfigs
+                ? await mappingDialog.refreshShapeConfigs(this.getSavedShapes(), appliedProfile)
+                : 0;
+            const mappingMessage = refreshedMappings > 0
+                ? ` Updated ${refreshedMappings} mapped shape(s) in the instance diagram.`
+                : '';
+
+            alert(`Saved ${elementsArray.length} graphical shape configuration(s) to server folder 'visual-configurations/${filename}'.${mappingMessage}`);
         } catch (error) {
             console.error('Error saving graphical model to server:', error);
             alert('Error saving graphical model to server: ' + error);
         }
     }
 
+    public readGraphicalModelShapes(shapes: unknown[]): Map<string, GraphicalElement> {
+        return new Map(shapes.map((raw, index) => {
+            const shape = this.normalizeElement(raw, index);
+            return [shape.id, shape];
+        }));
+    }
+
     public loadFromContent(content: string): void {
         try {
-            const data = JSON.parse(content);
+            const data = parseGraphicalModel(content);
             const shapesArray = data.shapes || data.elements;
             if (shapesArray && Array.isArray(shapesArray)) {
+                this.mappableClasses = Array.isArray(data.mappableClasses) ? data.mappableClasses : undefined;
+                this.creationContainers = typeof data.creationContainers === 'string' ? data.creationContainers : undefined;
                 this.elements.clear();
                 if (this.canvas) {
                     this.canvas.innerHTML = '';
                 }
                 this.deselectElement();
                 this.selectedElements.clear();
-                shapesArray.forEach((el: any, index: number) => {
-                    const element = this.normalizeElement(el, index);
+                this.readGraphicalModelShapes(shapesArray).forEach(element => {
                     this.elements.set(element.id, element);
                     this.renderElement(element);
                 });
@@ -1243,6 +1764,8 @@ export class GraphicalModelEditor {
                 if (sidebar && sidebar.markGraphicalModelLoaded) {
                     sidebar.markGraphicalModelLoaded();
                 }
+            } else {
+                throw new Error('The graphical model must contain a shapes list.');
             }
         } catch (error) {
             console.error('Error loading from content:', error);
@@ -1253,7 +1776,7 @@ export class GraphicalModelEditor {
     private loadGraphicalModel(): void {
         const fileInput = document.createElement('input');
         fileInput.type = 'file';
-        fileInput.accept = '.json';
+        fileInput.accept = '.ecore,.json,application/xml,application/json';
         fileInput.style.display = 'none';
 
         fileInput.addEventListener('change', async (event) => {
@@ -1263,35 +1786,8 @@ export class GraphicalModelEditor {
 
             try {
                 const content = await file.text();
-                const data = JSON.parse(content);
-
-                const shapesArray = data.shapes || data.elements;
-                if (shapesArray && Array.isArray(shapesArray)) {
-                    this.elements.clear();
-                    if (this.canvas) {
-                        this.canvas.innerHTML = '';
-                    }
-                    this.deselectElement();
-                    this.selectedElements.clear();
-                    shapesArray.forEach((el: any, index: number) => {
-                        const element = this.normalizeElement(el, index);
-                        this.elements.set(element.id, element);
-                        this.renderElement(element);
-                    });
-                    this.updateCachedShapesFromElements();
-                    this.updateSelectionUI();
-                    this.updateNextElementId();
-                    this.setActiveGraphicalModel();
-                    const sidebar = (window as any).globalLeftSidebar;
-                    if (sidebar && sidebar.addSavedGraphicalModel) {
-                        sidebar.addSavedGraphicalModel(file.name, content);
-                    }
-                    if (sidebar && sidebar.markGraphicalModelLoaded) {
-                        sidebar.markGraphicalModelLoaded();
-                    }
-                } else {
-                    alert('Invalid graphical model file format.');
-                }
+                this.loadFromContent(content);
+                window.globalLeftSidebar?.addSavedGraphicalModel(file.name, content);
             } catch (error) {
                 console.error('Error loading graphical model:', error);
                 alert('Error loading graphical model: ' + error);
@@ -1325,6 +1821,7 @@ export class GraphicalModelEditor {
         this.backdrop = null;
         this.dialog = null;
         this.canvas = null;
+        this.canvasContainer = null;
         this.palette = null;
         this.propertiesPanel = null;
         this.selectedElement = null;
@@ -1377,6 +1874,11 @@ export class GraphicalModelEditor {
         const arrowType = type === 'arrow' && validArrowTypes.includes(rawArrowType as any)
             ? rawArrowType
             : (type === 'arrow' ? 'filled-triangle' : undefined);
+        const validChildBindings: ChildBindingMode[] = ['none', 'inside', 'on', 'both'];
+        const rawChildBinding = validChildBindings.includes(raw?.childBinding) ? raw.childBinding as ChildBindingMode : undefined;
+        const childBinding = type === 'line' && rawChildBinding && rawChildBinding !== 'none'
+            ? 'on'
+            : rawChildBinding;
 
         const id = typeof raw?.id === 'string' && raw.id.length > 0
             ? raw.id
@@ -1390,6 +1892,13 @@ export class GraphicalModelEditor {
             y: Number.isFinite(raw?.y) ? raw.y : 0,
             width: Number.isFinite(raw?.width) ? raw.width : 100,
             height: Number.isFinite(raw?.height) ? raw.height : 80,
+            resizeHorizontal: typeof raw?.resizeHorizontal === 'boolean' ? raw.resizeHorizontal : true,
+            resizeVertical: typeof raw?.resizeVertical === 'boolean' ? raw.resizeVertical : true,
+            widthResizeGroup: typeof raw?.widthResizeGroup === 'string' ? raw.widthResizeGroup || undefined : undefined,
+            heightResizeGroup: typeof raw?.heightResizeGroup === 'string' ? raw.heightResizeGroup || undefined : undefined,
+            childBinding,
+            laneLayout: raw?.laneLayout === 'stack' ? 'stack' : undefined,
+            laneLayoutBand: typeof raw?.laneLayoutBand === 'string' ? raw.laneLayoutBand : undefined,
             color: typeof raw?.color === 'string' ? raw.color : '#333333',
             fillColor: typeof raw?.fillColor === 'string' ? raw.fillColor : '#E3F2FD',
             filled: typeof raw?.filled === 'boolean' ? raw.filled : false,
@@ -1397,6 +1906,9 @@ export class GraphicalModelEditor {
             lineStyle: raw?.lineStyle === 'dashed' || raw?.lineStyle === 'dotted' ? raw.lineStyle : 'solid',
             arrowType,
             svgContent: typeof raw?.svgContent === 'string' ? raw.svgContent : undefined,
+            components: Array.isArray(raw?.components)
+                ? raw.components.map((component: any, componentIndex: number) => this.normalizeElement(component, componentIndex))
+                : undefined,
             rotation: Number.isFinite(raw?.rotation) ? Math.min(360, Math.max(0, raw.rotation)) : 0,
             selected: false
         };
@@ -1412,9 +1924,9 @@ export class GraphicalModelEditor {
             const file = (event.target as HTMLInputElement).files?.[0];
             if (!file) return;
 
-            const canvasRect = this.canvas!.getBoundingClientRect();
-            const x = Math.max(0, (canvasRect.width / 2) - 50);
-            const y = Math.max(0, (canvasRect.height / 2) - 40);
+            const canvasContainer = this.canvasContainer!;
+            const x = Math.max(0, (canvasContainer.scrollLeft + canvasContainer.clientWidth / 2) / this.zoom - 50);
+            const y = Math.max(0, (canvasContainer.scrollTop + canvasContainer.clientHeight / 2) / this.zoom - 40);
             
             await this.processSvgFile(file, x, y);
         });

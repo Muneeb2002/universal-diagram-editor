@@ -3,9 +3,19 @@
  */
 import { GLSPActionDispatcher } from '@eclipse-glsp/client';
 import { createSwitchModeAction, createCreateInstanceAction, createCreateInstanceReferenceAction, createRequestInstancesOverviewAction } from './ecore-client-actions';
-import { getContainmentRequirements, getCreatableChildren, getContainmentReferenceName, isSubtypeOf } from './containment-utils';
-import { ClassInfo, InstancesOverviewResponse } from './ecore-client-actions';
+import {
+    getContainmentRequirements,
+    getCreatableChildren,
+    getContainmentReferenceName,
+    getCreatablePlacementChildren,
+    getClassReferences,
+    getRequiredPlacementReferences,
+    isSubtypeOf
+} from './containment-utils';
+import { ClassInfo, CreationContainerPath, InstancesOverviewResponse, PackageInfo } from './ecore-client-actions';
 import type { ShapeMapping } from './ui/dialogs/shape-mapping-dialog';
+
+const BPMN_COMMON_PACKAGE = 'http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common';
 
 export class EcoreToolbar {
     private toolbar: HTMLDivElement;
@@ -14,6 +24,9 @@ export class EcoreToolbar {
     private currentMode: 'metamodel' | 'instance' = 'metamodel';
     private actionDispatcher: GLSPActionDispatcher | null = null;
     private allClasses: ClassInfo[] = [];
+    private graphicalCreationClasses?: ReadonlySet<string>;
+    private creationContainers: CreationContainerPath[] = [];
+    private usesBpmnMetamodel = false;
     private allEnumNames: string[] = [];
     private allEnums: Array<{ enumName: string; literals: Array<{ name: string; value?: number }> }> = [];
     private selectedContainerInstanceId: string | null = null;
@@ -53,12 +66,70 @@ export class EcoreToolbar {
         this.actionDispatcher = dispatcher;
     }
 
-    public updateAvailableClasses(classes: string[]): void {
-        this.renderInstancePalette(
-            this.currentMode === 'instance' ? classes.slice().sort((a, b) => a.localeCompare(b)) : [],
-            this.currentMode === 'instance'
-        );
+    public setGraphicalCreationClasses(classNames?: string[], creationContainers: CreationContainerPath[] = []): void {
+        this.graphicalCreationClasses = classNames ? new Set(classNames) : undefined;
+        this.creationContainers = classNames ? creationContainers : [];
+        if (this.selectedContainerClassName && !this.canCreateGraphically(this.selectedContainerClassName)) {
+            this.clearContainer();
+            return;
+        }
+        this.refreshAvailableClasses();
+    }
 
+    public updateMetamodelPackages(packages: PackageInfo[]): void {
+        this.usesBpmnMetamodel = packages.some(pkg => pkg.nsURI === BPMN_COMMON_PACKAGE);
+        this.clearContainer();
+    }
+
+    private isBpmnFlowElement(className: string): boolean {
+        return className === 'SequenceFlow' || isSubtypeOf(className, 'FlowNode', this.allClasses);
+    }
+
+    private usesBpmnPlacement(className: string): boolean {
+        return this.usesBpmnMetamodel &&
+            (className === 'Participant' || className === 'Lane' || this.isBpmnFlowElement(className));
+    }
+
+    private canCreateBpmnClass(className: string): boolean {
+        const container = this.selectedContainerClassName;
+        if (!container) return className === 'Participant';
+        if (container === 'Participant') return this.canCreateGraphically('Lane') ? className === 'Lane' : this.isBpmnFlowElement(className);
+        return container === 'Lane' && this.isBpmnFlowElement(className);
+    }
+
+    private canCreateGraphically(className: string): boolean {
+        return !this.graphicalCreationClasses || this.graphicalCreationClasses.has(className);
+    }
+
+    private getDefaultContainer(className: string): { path: CreationContainerPath; referenceName: string } | undefined {
+        const concrete = (name: string): boolean => this.allClasses.some(
+            cls => cls.className === name && !cls.isAbstract && !cls.isInterface
+        );
+        const accepts = (ref: ClassInfo['references'][number], target: string): boolean =>
+            ref.containment && ref.upperBound !== 0 && isSubtypeOf(target, ref.type, this.allClasses);
+
+        for (const path of this.creationContainers) {
+            let container = path.rootClass;
+            if (!concrete(container) || this.graphicalCreationClasses?.has(container)) continue;
+            const valid = path.steps.every(step => {
+                if (!concrete(step.className) || this.graphicalCreationClasses?.has(step.className) ||
+                    !getClassReferences(container, this.allClasses).some(
+                    ref => ref.name === step.referenceName && accepts(ref, step.className)
+                )) {
+                    return false;
+                }
+                container = step.className;
+                return true;
+            });
+            if (valid) {
+                const ref = getClassReferences(container, this.allClasses).find(reference => accepts(reference, className));
+                if (ref) return { path, referenceName: ref.name };
+            }
+        }
+        return undefined;
+    }
+
+    public updateAvailableClasses(classes: string[]): void {
         if (!classes || classes.length === 0) {
             return;
         }
@@ -125,16 +196,25 @@ export class EcoreToolbar {
 
     private updateAvailableClassesForMode(): void {
         if (this.currentMode === 'instance') {
+            if (this.graphicalCreationClasses || this.usesBpmnMetamodel) {
+                const classes = this.getGraphicalCreationOptions();
+                this.renderInstancePalette([...classes.keys()].sort((a, b) => a.localeCompare(b)), true);
+                return;
+            }
             const paletteClasses: string[] = [];
 
             if (this.selectedContainerInstanceId && this.selectedContainerClassName) {
                 const children = getCreatableChildren(this.selectedContainerClassName, this.allClasses);
+                const placementChildren = getCreatablePlacementChildren(this.selectedContainerClassName, this.allClasses);
 
-                const creatableChildren = children
+                const containmentChildren = children.filter(child =>
+                    getRequiredPlacementReferences(child.className, this.allClasses).length !== 1
+                );
+                const creatableChildren = [...containmentChildren, ...placementChildren]
                     .filter(c => !c.isAbstract && !c.isInterface)
                     .map(c => c.className);
 
-                paletteClasses.push(...creatableChildren);
+                paletteClasses.push(...new Set(creatableChildren));
             } else {
                 const rootContainers = this.allClasses.filter(cls =>
                     getContainmentRequirements(cls.className, this.allClasses).length === 0
@@ -154,7 +234,10 @@ export class EcoreToolbar {
                     .forEach(cls => creatableFromRoot.set(cls.className, cls));
 
                 creatableFromRoot.forEach((cls) => {
-                    paletteClasses.push(cls.className);
+                    const requiredPlacementRefs = getRequiredPlacementReferences(cls.className, this.allClasses);
+                    if (requiredPlacementRefs.length !== 1) {
+                        paletteClasses.push(cls.className);
+                    }
                 });
             }
 
@@ -162,6 +245,66 @@ export class EcoreToolbar {
         } else {
             this.renderInstancePalette([], false);
         }
+    }
+
+    private getGraphicalCreationOptions(): Map<string, { path?: CreationContainerPath; referenceName?: string }> {
+        const options = new Map<string, { path?: CreationContainerPath; referenceName?: string }>();
+        const selectedClass = this.selectedContainerClassName;
+        const concrete = this.getConcreteClasses();
+        const visible = concrete.filter(name => this.canCreateGraphically(name));
+        const visibleSet = new Set(visible);
+        const eligible = (name: string): boolean => visibleSet.has(name) && !this.usesBpmnPlacement(name)
+            && getRequiredPlacementReferences(name, this.allClasses).length !== 1;
+        const queue: Array<{ className: string; path: CreationContainerPath }> = [];
+
+        for (const name of visible) {
+            if (this.usesBpmnPlacement(name) && this.canCreateBpmnClass(name)) options.set(name, {});
+        }
+        if (selectedClass) {
+            queue.push({ className: selectedClass, path: { rootClass: selectedClass, steps: [] } });
+        } else {
+            for (const name of concrete) {
+                if (getContainmentRequirements(name, this.allClasses).length > 0) continue;
+                if (eligible(name)) options.set(name, {});
+                if (!visibleSet.has(name)) queue.push({ className: name, path: { rootClass: name, steps: [] } });
+            }
+            for (const name of visible) {
+                if (!eligible(name) || options.has(name)) continue;
+                const defaultContainer = this.getDefaultContainer(name);
+                if (defaultContainer) options.set(name, defaultContainer);
+            }
+        }
+
+        const visited = new Set<string>();
+        for (const { className, path } of queue) {
+            if (visited.has(className)) continue;
+            visited.add(className);
+            for (const ref of getClassReferences(className, this.allClasses)) {
+                if (!ref.containment || ref.upperBound === 0) continue;
+                for (const childClass of concrete) {
+                    if (!isSubtypeOf(childClass, ref.type, this.allClasses)) continue;
+                    if (eligible(childClass) && !options.has(childClass)) {
+                        options.set(childClass, {
+                            referenceName: ref.name,
+                            path: selectedClass && path.steps.length === 0 ? undefined : path
+                        });
+                    } else if (!visibleSet.has(childClass) && !visited.has(childClass)) {
+                        queue.push({ className: childClass, path: {
+                            rootClass: path.rootClass,
+                            steps: [...path.steps, { referenceName: ref.name, className: childClass }]
+                        } });
+                    }
+                }
+            }
+        }
+        if (selectedClass) {
+            for (const child of getCreatablePlacementChildren(selectedClass, this.allClasses)) {
+                if (visibleSet.has(child.className) && !this.usesBpmnPlacement(child.className) && !options.has(child.className)) {
+                    options.set(child.className, {});
+                }
+            }
+        }
+        return options;
     }
 
     private async switchMode(mode: 'metamodel' | 'instance'): Promise<void> {
@@ -193,20 +336,40 @@ export class EcoreToolbar {
 
         let containerInstanceId: string | undefined;
         let containmentReferenceName: string | undefined;
+        let placementReferenceName: string | undefined;
+        let placementTargetId: string | undefined;
+        let defaultContainerPath: CreationContainerPath | undefined;
 
-        if (this.selectedContainerInstanceId && this.selectedContainerClassName) {
+        const graphicalOption = this.graphicalCreationClasses || this.usesBpmnMetamodel
+            ? this.getGraphicalCreationOptions().get(selectedClass) : undefined;
+        if ((this.graphicalCreationClasses || this.usesBpmnMetamodel) && !graphicalOption) return;
+        if (this.usesBpmnPlacement(selectedClass)) {
+            containerInstanceId = this.selectedContainerInstanceId ?? undefined;
+        } else if (graphicalOption?.referenceName) {
+            containerInstanceId = this.selectedContainerInstanceId ?? undefined;
+            containmentReferenceName = graphicalOption.referenceName;
+            defaultContainerPath = graphicalOption.path;
+        } else if (this.selectedContainerInstanceId && this.selectedContainerClassName) {
             const containmentRefName = getContainmentReferenceName(this.selectedContainerClassName, selectedClass, this.allClasses);
-            if (!containmentRefName) {
-                alert(`Cannot create '${selectedClass}' as a child of '${this.selectedContainerClassName}'. No containment reference found.`);
-                return;
+            if (containmentRefName) {
+                containerInstanceId = this.selectedContainerInstanceId;
+                containmentReferenceName = containmentRefName;
+            } else {
+                const placementRefs = getRequiredPlacementReferences(selectedClass, this.allClasses)
+                    .filter(ref => ref.type === this.selectedContainerClassName
+                        || isSubtypeOf(this.selectedContainerClassName!, ref.type, this.allClasses));
+                if (placementRefs.length !== 1) {
+                    alert(`Cannot place '${selectedClass}' on '${this.selectedContainerClassName}'. No single required placement reference was found.`);
+                    return;
+                }
+                placementReferenceName = placementRefs[0].name;
+                placementTargetId = this.selectedContainerInstanceId;
             }
-            containerInstanceId = this.selectedContainerInstanceId;
-            containmentReferenceName = containmentRefName;
         } else {
-            const requirements = getContainmentRequirements(selectedClass, this.allClasses);
-            const isRootClass = requirements.length === 0;
-
-            if (isRootClass) {
+            const container = this.getDefaultContainer(selectedClass);
+            if (container) {
+                defaultContainerPath = container.path;
+                containmentReferenceName = container.referenceName;
             }
         }
 
@@ -239,7 +402,11 @@ export class EcoreToolbar {
                 selectedClass,
                 { x, y },
                 containerInstanceId,
-                containmentReferenceName
+                containmentReferenceName,
+                placementReferenceName,
+                placementTargetId,
+                defaultContainerPath,
+                this.graphicalCreationClasses ? [...this.graphicalCreationClasses] : undefined
             );
             await this.actionDispatcher.dispatch(action);
             this.createdInstances.add(selectedClass);
@@ -321,6 +488,9 @@ export class EcoreToolbar {
     }
 
     private renderInstancePalette(classNames: string[], isInstanceMode: boolean): void {
+        if (isInstanceMode && this.currentMode !== 'instance') {
+            return;
+        }
         const paletteBody = document.querySelector('.tool-palette .palette-body') as HTMLElement | null;
 
         if (!paletteBody) {
@@ -343,6 +513,7 @@ export class EcoreToolbar {
             this.paletteOriginalContent = paletteBody.innerHTML;
         }
 
+        classNames = classNames.filter(className => this.canCreateGraphically(className));
         paletteBody.innerHTML = '';
 
         if (!this.instancePaletteContainer) {
@@ -408,7 +579,9 @@ export class EcoreToolbar {
             const empty = document.createElement('div');
             empty.classList.add('tool-button');
             empty.style.opacity = '0.6';
-            empty.textContent = 'No creatable classes available';
+            empty.textContent = this.graphicalCreationClasses?.size === 0
+                ? 'Select a graphical model to add instances'
+                : 'No creatable classes available';
             container.appendChild(empty);
         } else {
             const list = document.createElement('div');
@@ -431,6 +604,9 @@ export class EcoreToolbar {
     }
 
     private async handleInstancePaletteClick(className: string): Promise<void> {
+        if (!this.canCreateGraphically(className)) {
+            return;
+        }
         const mapping = this.getSourceTargetMapping(className);
         if (mapping?.sourceReferenceName && mapping?.targetReferenceName) {
             await this.handleSourceTargetClassClick(className, mapping);
