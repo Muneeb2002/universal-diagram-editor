@@ -22,7 +22,7 @@ import {
 } from '@eclipse-glsp/sprotty';
 import { ChangeBoundsOperation } from '@eclipse-glsp/client';
 import { SetCompositeComponentAction } from './composite-component-actions';
-import { getVisualSize, resizeLinkedComponents } from './composite-resize';
+import { getCompositeSize, getVisualSize, growComponent, resizeLinkedComponents } from './composite-resize';
 import type { ComponentBounds, ResizableComponent } from './composite-resize';
 import type { EcoreInstanceNode } from './metamodel-diagram-module';
 
@@ -196,14 +196,8 @@ export class EcoreInstanceNodeView extends RectangularNodeView {
         const shapeConfig = this.getShapeConfig(node);
         const cssShapeClass = cssClasses.find((cls: string) => cls.startsWith('shape-'));
 
-        const customSize = (node as any).customSize || (shapeConfig ? { width: shapeConfig.width, height: shapeConfig.height } : undefined);
-        // VBox layout can temporarily replace a new node's bounds with its label bounds. GLSP's
-        // resize feedback and the server both maintain prefWidth/prefHeight, so those values are
-        // the stable source for defaults as well as interactive and persisted resizing.
-        const preferredWidth = Number((node as any).layoutOptions?.prefWidth);
-        const preferredHeight = Number((node as any).layoutOptions?.prefHeight);
-        const nodeWidth = preferredWidth > 0 ? preferredWidth : (Math.max(0, node.size.width) || customSize?.width || 0);
-        const nodeHeight = preferredHeight > 0 ? preferredHeight : (Math.max(0, node.size.height) || customSize?.height || 0);
+        const customSize = (node as any).customSize ?? shapeConfig ?? { width: 0, height: 0 };
+        const { width: nodeWidth, height: nodeHeight } = getCompositeSize(node, customSize);
 
         let shapeType = shapeConfig?.type;
         if (!shapeType && cssShapeClass) {
@@ -428,7 +422,7 @@ export class EcoreInstanceNodeView extends RectangularNodeView {
         height: number,
         shapeConfig?: NodeShapeConfig
     ): VNode {
-        const components = shapeConfig?.components ?? [];
+        const components = shapeConfig?.components?.map(component => growComponent(component, shapeConfig, { width, height })) ?? [];
         const componentNode = { ...node, selected: false, hoverFeedback: false } as Readonly<GNode & Hoverable & Selectable>;
         const background = <rect x="0" y="0" width={width} height={height} fill="none" stroke="none" pointer-events="none" />;
 
@@ -437,27 +431,12 @@ export class EcoreInstanceNodeView extends RectangularNodeView {
                 {background}
                 {components.map((component, componentIndex) => {
                     const rotation = component.rotation ?? 0;
-                    const quarterTurn = Math.abs(Math.round(rotation / 90)) % 2 === 1;
-                    const baseVisualWidth = quarterTurn ? component.height : component.width;
-                    const baseVisualHeight = quarterTurn ? component.width : component.height;
-                    const baseCenterX = component.x + component.width / 2;
-                    const baseCenterY = component.y + component.height / 2;
-                    const visualLeft = baseCenterX - baseVisualWidth / 2;
-                    const visualTop = baseCenterY - baseVisualHeight / 2;
-                    // A composite's outer instance bounds may come from an older saved model.
-                    // Keep each component at its own configured or persisted bounds instead of
-                    // subtracting the outer size difference from the component's dimensions.
-                    const visualWidth = baseVisualWidth;
-                    const visualHeight = baseVisualHeight;
-                    const centerX = visualLeft + visualWidth / 2;
-                    const centerY = visualTop + visualHeight / 2;
-                    const componentWidth = quarterTurn ? visualHeight : visualWidth;
-                    const componentHeight = quarterTurn ? visualWidth : visualHeight;
-                    const x = centerX - componentWidth / 2;
-                    const y = centerY - componentHeight / 2;
-                    const child = this.renderComponent(componentNode, component, componentWidth, componentHeight);
+                    const { width: visualWidth, height: visualHeight } = getVisualSize(component);
+                    const centerX = component.x + component.width / 2;
+                    const centerY = component.y + component.height / 2;
+                    const child = this.renderComponent(componentNode, component, component.width, component.height);
                     const componentGroup = (
-                        <g transform={`translate(${x} ${y}) rotate(${rotation} ${componentWidth / 2} ${componentHeight / 2})`}>
+                        <g transform={`translate(${component.x} ${component.y}) rotate(${rotation} ${component.width / 2} ${component.height / 2})`}>
                             {child}
                         </g>
                     );
@@ -543,11 +522,15 @@ export class EcoreInstanceNodeView extends RectangularNodeView {
         event.preventDefault();
         event.stopPropagation();
         // The preview updates the live components, so keep the drag origin separate.
-        const components = this.getShapeConfig(node)?.components?.map(component => ({ ...component }));
-        if (!components?.[componentIndex]) return;
+        const config = this.getShapeConfig(node);
+        const components = config?.components?.map(component => ({ ...component }));
+        const component = components?.[componentIndex];
+        if (!config || !components || !component) return;
         const dimension = direction === 'left' || direction === 'right' ? 'width' : 'height';
         const fromStart = direction === 'left' || direction === 'top';
-        const initialSize = getVisualSize(components[componentIndex])[dimension];
+        const compositeSize = getCompositeSize(node, config);
+        const initialSize = getVisualSize(growComponent(component, config, compositeSize))[dimension];
+        const compositeSizeChange = compositeSize[dimension] - config[dimension];
         const coordinate = dimension === 'width' ? 'clientX' : 'clientY';
         const origin = event[coordinate];
         const rootZoom = Math.max(0.01, Number((node.root as any).zoom) || 1);
@@ -555,8 +538,8 @@ export class EcoreInstanceNodeView extends RectangularNodeView {
 
         const onMouseMove = (moveEvent: MouseEvent): void => {
             const delta = (moveEvent[coordinate] - origin) / rootZoom;
-            const size = Math.max(1, initialSize + (fromStart ? -delta : delta));
-            latest = resizeLinkedComponents(components, componentIndex, dimension, size, fromStart);
+            const size = initialSize + (fromStart ? -delta : delta);
+            latest = resizeLinkedComponents(components, componentIndex, dimension, size, fromStart, compositeSizeChange);
             this.actionDispatcher.dispatch(SetCompositeComponentAction.create(node.id, componentIndex, latest));
         };
 

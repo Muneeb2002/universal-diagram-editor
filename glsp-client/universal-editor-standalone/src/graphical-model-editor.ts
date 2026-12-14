@@ -4,13 +4,13 @@
 import { GLSPActionDispatcher } from '@eclipse-glsp/client';
 import { createSaveGraphicalModelAction } from './ecore-client-actions';
 import { parseGraphicalModel, serializeGraphicalEcore } from './graphical-model-format';
-import { getVisualSize, isQuarterTurn, resizeGroupProperty, resizeLinkedComponents, ResizeDimension, ResizeLinks } from './composite-resize';
+import { getVisualSize, isQuarterTurn, resizeGroupProperty, resizeLinkedComponents, CompositeGrowth, ResizeDimension, ResizeLinks } from './composite-resize';
 
 export const SUPPORTED_SHAPE_TYPES = ['rectangle', 'circle', 'line', 'arrow', 'custom-svg', 'composite'] as const;
 export type SupportedShapeType = typeof SUPPORTED_SHAPE_TYPES[number];
 export type ChildBindingMode = 'none' | 'inside' | 'on' | 'both';
 
-export interface GraphicalElement extends ResizeLinks {
+export interface GraphicalElement extends ResizeLinks, CompositeGrowth {
     id: string;
     name: string;
     type: string; 
@@ -1302,6 +1302,7 @@ export class GraphicalModelEditor {
                             <div style="margin-top: 8px;">
                                 ${this.renderResizeLink(index, 'width')}
                                 ${this.renderResizeLink(index, 'height')}
+                                ${this.renderComponentGrowthSelect(component, index)}
                                 ${this.renderChildBindingSelect(component, index)}
                             </div>
                         </div>
@@ -1359,6 +1360,19 @@ export class GraphicalModelEditor {
         return `<label style="display: block; margin-bottom: 8px; font-size: 11px; font-weight: 500; color: #555;">Match ${dimension} with
             <select data-resize-link="${dimension}" data-component-index="${index}" style="box-sizing: border-box; width: 100%; margin-top: 4px; padding: 6px; border: 1px solid #ccc; border-radius: 3px; font-size: 12px;">
                 <option value="">None</option>
+            </select>
+        </label>`;
+    }
+
+    private renderComponentGrowthSelect(component: GraphicalElement, index: number): string {
+        const width = component.growWidthWithComposite === true;
+        const height = component.growHeightWithComposite === true;
+        return `<label style="display: block; margin-bottom: 8px; font-size: 11px; font-weight: 500; color: #555;">Grow with composite
+            <select data-component-growth data-component-index="${index}" style="box-sizing: border-box; width: 100%; margin-top: 4px; padding: 6px; border: 1px solid #ccc; border-radius: 3px; font-size: 12px;">
+                <option value="none" ${!width && !height ? 'selected' : ''}>None</option>
+                <option value="width" ${width && !height ? 'selected' : ''}>Width</option>
+                <option value="height" ${!width && height ? 'selected' : ''}>Height</option>
+                <option value="both" ${width && height ? 'selected' : ''}>Width and height</option>
             </select>
         </label>`;
     }
@@ -1468,6 +1482,14 @@ export class GraphicalModelEditor {
                 const property = direction === 'horizontal' ? 'resizeHorizontal' : 'resizeVertical';
                 component[property] = component[property] === false;
                 updateToggleButton(button, component[property] !== false);
+            });
+        });
+
+        this.propertiesPanel.querySelectorAll<HTMLSelectElement>('select[data-component-growth]').forEach(select => {
+            const component = components[Number(select.dataset.componentIndex)];
+            select.addEventListener('change', () => {
+                component.growWidthWithComposite = select.value === 'width' || select.value === 'both' || undefined;
+                component.growHeightWithComposite = select.value === 'height' || select.value === 'both' || undefined;
             });
         });
 
@@ -1896,6 +1918,8 @@ export class GraphicalModelEditor {
             resizeVertical: typeof raw?.resizeVertical === 'boolean' ? raw.resizeVertical : true,
             widthResizeGroup: typeof raw?.widthResizeGroup === 'string' ? raw.widthResizeGroup || undefined : undefined,
             heightResizeGroup: typeof raw?.heightResizeGroup === 'string' ? raw.heightResizeGroup || undefined : undefined,
+            growWidthWithComposite: raw?.growWidthWithComposite === true || undefined,
+            growHeightWithComposite: raw?.growHeightWithComposite === true || undefined,
             childBinding,
             laneLayout: raw?.laneLayout === 'stack' ? 'stack' : undefined,
             laneLayoutBand: typeof raw?.laneLayoutBand === 'string' ? raw.laneLayoutBand : undefined,

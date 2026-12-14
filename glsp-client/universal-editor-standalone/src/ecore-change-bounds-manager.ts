@@ -16,16 +16,13 @@ import {
     isBoundsAware
 } from '@eclipse-glsp/client';
 import { inject, injectable, optional } from 'inversify';
+import { getCompositeSize, growComponent } from './composite-resize';
+import type { ResizableComponent } from './composite-resize';
 
 type ChildBindingMode = 'none' | 'inside' | 'on' | 'both';
 
-interface BindingShape {
+interface BindingShape extends ResizableComponent {
     type: string;
-    x: number;
-    y: number;
-    width: number;
-    height: number;
-    rotation?: number;
     childBinding?: ChildBindingMode;
     components?: BindingShape[];
 }
@@ -61,9 +58,10 @@ export class EcoreChangeBoundsManager extends ChangeBoundsManager {
         const parentHeight = Number(parent.bounds?.height) || config.height;
         const targets: BindingShape[] = [];
         if (config.type === 'composite') {
+            const size = getCompositeSize(parent, config);
             (config.components ?? []).forEach(component => {
                 if (this.getEffectiveChildBinding(component, true) !== 'none') {
-                    targets.push(component);
+                    targets.push(growComponent(component, config, size));
                 }
             });
         } else if (this.getEffectiveChildBinding(config, false) !== 'none') {

@@ -2,6 +2,7 @@
  * @author Abigail Sotomayor <s205720@dtu.dk>
  */
 import { injectable } from 'inversify';
+import type { EcoreInstance } from './instance-model-types';
 
 export interface ShapeConfig {
     type: string;
@@ -30,6 +31,60 @@ export interface ShapeComponent extends ShapeConfig {
     rotation?: number;
     widthResizeGroup?: string;
     heightResizeGroup?: string;
+    growWidthWithComposite?: boolean;
+    growHeightWithComposite?: boolean;
+}
+
+export function resolveShapeComponents(
+    config: ShapeConfig,
+    componentBounds: EcoreInstance['componentBounds'],
+    stackedSize?: { width: number; height: number }
+): ShapeComponent[] | undefined {
+    return config.components?.map((original, index) => {
+        const component = { ...original, ...componentBounds?.[String(index)] };
+        if (!stackedSize || (original.rotation ?? 0) % 360 !== 0) return component;
+
+        const isBand = !!config.laneLayoutBand && original.id === config.laneLayoutBand;
+        // Fit full-span frames and name bands to the stacked instance for rendering and child binding.
+        if (isBand) component.growWidthWithComposite = undefined;
+        if (!isBand && original.x === 0 && original.width === config.width) {
+            component.x = 0;
+            component.width = stackedSize.width;
+            component.resizeHorizontal = false;
+            component.growWidthWithComposite = undefined;
+        }
+        if (isBand || (original.y === 0 && original.height === config.height)) {
+            component.y = 0;
+            component.height = stackedSize.height;
+            component.resizeVertical = false;
+            component.growHeightWithComposite = undefined;
+        }
+        return component;
+    });
+}
+
+export function growShapeComponent(
+    component: ShapeComponent,
+    defaultSize: Pick<ShapeConfig, 'width' | 'height'>,
+    size: Pick<ShapeConfig, 'width' | 'height'>
+): ShapeComponent {
+    if (!component.growWidthWithComposite && !component.growHeightWithComposite) return component;
+
+    // Growth is along the displayed axes, including for a vertical line stored as a rotated horizontal segment.
+    const rotated = Math.abs(Math.round((component.rotation ?? 0) / 90)) % 2 === 1;
+    const visualWidth = rotated ? component.height : component.width;
+    const visualHeight = rotated ? component.width : component.height;
+    const widthDelta = component.growWidthWithComposite ? Math.max(1 - visualWidth, size.width - defaultSize.width) : 0;
+    const heightDelta = component.growHeightWithComposite ? Math.max(1 - visualHeight, size.height - defaultSize.height) : 0;
+    const localWidthDelta = rotated ? heightDelta : widthDelta;
+    const localHeightDelta = rotated ? widthDelta : heightDelta;
+    return {
+        ...component,
+        x: component.x + (widthDelta - localWidthDelta) / 2,
+        y: component.y + (heightDelta - localHeightDelta) / 2,
+        width: component.width + localWidthDelta,
+        height: component.height + localHeightDelta
+    };
 }
 
 export interface ShapeMapping {

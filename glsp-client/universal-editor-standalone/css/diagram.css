@@ -6,3 +6,45 @@
 .sprotty-projection-bar {
     display: none;
 }
+
+.instance-zoom-controls:not([hidden]) {
+    position: fixed;
+    inset-inline-end: 16px;
+    bottom: calc(var(--bottom-panel-height, 0px) + 16px);
+    z-index: 20;
+    display: grid;
+    overflow: hidden;
+    background: white;
+    border: 1px solid #c5c9cc;
+    border-radius: 6px;
+    box-shadow: 0 2px 6px #0002;
+}
+
+.instance-zoom-controls button {
+    min-width: 46px;
+    height: 36px;
+    padding: 0 6px;
+    border: 0;
+    background: white;
+    color: #24292f;
+    cursor: pointer;
+    font: 600 12px Arial, sans-serif;
+}
+
+.instance-zoom-controls button + button {
+    border-top: 1px solid #dfe1e3;
+}
+
+.instance-zoom-controls button[data-instance-zoom="in"],
+.instance-zoom-controls button[data-instance-zoom="out"] {
+    font-size: 21px;
+}
+
+.instance-zoom-controls button:hover {
+    background: #edf5fb;
+}
+
+.instance-zoom-controls button:focus-visible {
+    outline: 2px solid #007acc;
+    outline-offset: -2px;
+}

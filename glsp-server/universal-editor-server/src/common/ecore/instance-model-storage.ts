@@ -5,7 +5,7 @@ import { injectable, inject } from 'inversify';
 import { EcoreInstance, InstanceModel, InstanceFactory } from './instance-model-types';
 import { MetamodelRegistry } from './metamodel-registry';
 import { isEAttribute, isEReference } from './ecore-types';
-import { ShapeConfig, ShapeMappingStorage } from './shape-mapping-storage';
+import { growShapeComponent, resolveShapeComponents, ShapeConfig, ShapeMappingStorage } from './shape-mapping-storage';
 import type { CreationContainerPath } from './ecore-actions';
 import * as path from 'path';
 import * as fs from 'fs';
@@ -811,13 +811,11 @@ export class InstanceModelStorage {
         const targets: Array<ShapeConfig & { x: number; y: number; rotation?: number }> = [];
 
         if (mapping?.type === 'composite') {
-            mapping.components?.forEach((component, index) => {
-                const configured = {
-                    ...component,
-                    ...(target.componentBounds?.[String(index)] ?? {})
-                };
-                if (this.getEffectiveChildBinding(configured, true) !== 'none') {
-                    targets.push(configured);
+            const targetSize = { width: targetWidth, height: targetHeight };
+            const stackedSize = this.getStackedBpmnPool(target) ? targetSize : undefined;
+            resolveShapeComponents(mapping, target.componentBounds, stackedSize)?.forEach(component => {
+                if (this.getEffectiveChildBinding(component, true) !== 'none') {
+                    targets.push(growShapeComponent(component, mapping, targetSize));
                 }
             });
         } else if (mapping) {

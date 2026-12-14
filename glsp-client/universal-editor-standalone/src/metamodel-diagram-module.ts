@@ -39,6 +39,7 @@ import { MultiplicityInputAction, BidirectionalMultiplicityInputAction } from '.
 import { ClassPropertiesResponseHandler } from './handlers/class-properties-response-handler';
 import { ZoomIndependentResizeHandleView } from './zoom-independent-resize-handle-view';
 import { SetCompositeComponentCommand } from './composite-component-actions';
+import { InstanceZoomCommand } from './instance-zoom-command';
 
 export class EcoreClassNode extends GNode {
     static readonly TYPE = 'ecore:class';
@@ -128,6 +129,7 @@ export const metamodelDiagramModule = new FeatureModule(
         configureActionHandler(context, 'classPropertiesResponse', ClassPropertiesResponseHandler);
         configureActionHandler(context, 'instancesOverviewResponse', InstancesOverviewResponseHandler);
         configureCommand(context, SetCompositeComponentCommand);
+        configureCommand(context, InstanceZoomCommand);
     },
     { featureId: Symbol('metamodelDiagram') }
 );

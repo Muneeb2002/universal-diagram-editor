@@ -17,7 +17,7 @@ import {
 import { EcoreModel, isEClass, isEDataType, isEEnum, isEAttribute, isEReference } from './ecore-types';
 import { MetamodelRegistry } from './metamodel-registry';
 import { InstanceModelStorage } from './instance-model-storage';
-import { ShapeMappingStorage, ShapeMapping } from './shape-mapping-storage';
+import { resolveShapeComponents, ShapeMappingStorage, ShapeMapping } from './shape-mapping-storage';
 import { EcoreInstance } from './instance-model-types';
 
 @injectable()
@@ -655,26 +655,6 @@ export class DynamicEcoreGModelFactory implements GModelFactory {
             shapeMapping = this.shapeMappingStorage.getMapping(instance.eClassName);
         }
 
-        if (shapeMapping) {
-            node.cssClasses = node.cssClasses.filter(cls => cls !== 'fill-none');
-            this.applyShapeMapping(node, shapeMapping, instance.componentBounds);
-            const appliedShapeConfig = (node as any).shapeConfig;
-            if (appliedShapeConfig && appliedShapeConfig.filled !== false) {
-                node.cssClasses = node.cssClasses.filter(cls => cls !== 'fill-none');
-            }
-        } else {
-            // TODO: change default visual configuration
-            this.applyVisualConfiguration(node, {
-                className: '',
-                shape: 'rectangle',
-                color: 'black',
-                filled: false,
-                showAttributes: true,
-                showReferences: false
-            });
-        }
-
-
         if (instance.position) {
             node.position = { x: instance.position.x, y: instance.position.y };
         } else {
@@ -704,15 +684,22 @@ export class DynamicEcoreGModelFactory implements GModelFactory {
         }
 
         const stackedPool = this.instanceStorage.getStackedBpmnPool(instance);
-        if (stackedPool) {
-            const isLane = stackedPool !== instance;
-            if (isLane) {
-                (node as GNode & { stackedBpmnLane?: boolean }).stackedBpmnLane = true;
-                node.resizeLocations = [GResizeLocation.Bottom];
-            }
-            if (shapeMapping?.shapeConfig.components) {
-                this.fitStackedShape(node, shapeMapping);
-            }
+        if (shapeMapping) {
+            this.applyShapeMapping(node, shapeMapping, instance.componentBounds, stackedPool ? node.size : undefined);
+        } else {
+            // TODO: change default visual configuration
+            this.applyVisualConfiguration(node, {
+                className: '',
+                shape: 'rectangle',
+                color: 'black',
+                filled: false,
+                showAttributes: true,
+                showReferences: false
+            });
+        }
+        if (stackedPool && stackedPool !== instance) {
+            (node as GNode & { stackedBpmnLane?: boolean }).stackedBpmnLane = true;
+            node.resizeLocations = [GResizeLocation.Bottom];
         }
 
         // The client-side vbox layouter otherwise recomputes a newly created node from its
@@ -749,32 +736,11 @@ export class DynamicEcoreGModelFactory implements GModelFactory {
         return node;
     }
 
-    private fitStackedShape(node: GNode, mapping: ShapeMapping): void {
-        const config = mapping.shapeConfig;
-        const rendered = (node as GNode & { shapeConfig?: ShapeMapping['shapeConfig'] }).shapeConfig;
-        rendered?.components?.forEach((component, index) => {
-            const original = config.components?.[index];
-            if (!original) return;
-            const unrotated = (original.rotation ?? 0) % 360 === 0;
-            const isBand = !!config.laneLayoutBand && original.id === config.laneLayoutBand;
-            // Stretch the mapped outer frame and full-height name band with the instance bounds.
-            if (!isBand && unrotated && original.x === 0 && original.width === config.width) {
-                component.x = 0;
-                component.width = node.size.width;
-                component.resizeHorizontal = false;
-            }
-            if (unrotated && (isBand || (original.y === 0 && original.height === config.height))) {
-                component.y = 0;
-                component.height = node.size.height;
-                component.resizeVertical = false;
-            }
-        });
-    }
-
     private applyShapeMapping(
         node: GNode,
         mapping: ShapeMapping,
-        componentBounds?: Record<string, { x: number; y: number; width: number; height: number }>
+        componentBounds: EcoreInstance['componentBounds'],
+        stackedSize?: GNode['size']
     ): void {
         const config = mapping.shapeConfig;
         if (!config) {
@@ -813,10 +779,7 @@ export class DynamicEcoreGModelFactory implements GModelFactory {
             lineThickness: config.lineThickness,
             lineStyle: config.lineStyle,
             svgContent: config.svgContent,
-            components: config.components?.map((component, index) => ({
-                ...component,
-                ...(componentBounds?.[String(index)] ?? {})
-            }))
+            components: resolveShapeComponents(config, componentBounds, stackedSize)
         };
 
         Object.defineProperty(node, 'shapeConfig', {

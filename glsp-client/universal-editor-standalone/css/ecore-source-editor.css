@@ -1,4 +1,4 @@
-body.ecore-source-mode :is(#sprotty, #class-properties-panel, #instance-management-panel, .tool-palette, .minimize-palette-button) {
+body.ecore-source-mode :is(#sprotty, #class-properties-panel, #instance-management-panel, .instance-zoom-controls, .tool-palette, .minimize-palette-button) {
     visibility: hidden;
 }
 

@@ -9,7 +9,7 @@ const COMPONENT = 'urn:universal-diagram-editor:component';
 const TEXT_FIELDS = ['id', 'name', 'type', 'color', 'fillColor', 'lineStyle', 'arrowType', 'childBinding', 'svgContent',
     'widthResizeGroup', 'heightResizeGroup', 'laneLayout', 'laneLayoutBand'] as const;
 const NUMBER_FIELDS = ['x', 'y', 'width', 'height', 'lineThickness', 'rotation'] as const;
-const BOOLEAN_FIELDS = ['filled', 'resizeHorizontal', 'resizeVertical'] as const;
+const BOOLEAN_FIELDS = ['filled', 'resizeHorizontal', 'resizeVertical', 'growWidthWithComposite', 'growHeightWithComposite'] as const;
 
 export interface GraphicalModelData {
     shapes?: unknown;

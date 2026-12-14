@@ -19,7 +19,7 @@ import {
     EditorContextService
 } from '@eclipse-glsp/client';
 import { LocalRequestBoundsAction } from '@eclipse-glsp/client/lib/features/bounds/local-bounds';
-import type { GModelRoot } from '@eclipse-glsp/sprotty';
+import type { GModelRoot, ViewerOptions } from '@eclipse-glsp/sprotty';
 import { Container } from 'inversify';
 import { MessageConnection } from 'vscode-jsonrpc';
 import createContainer from './di.config';
@@ -45,6 +45,7 @@ import { EnableDefaultToolsAction } from '@eclipse-glsp/client';
 import { GraphicalModelEditor } from './graphical-model-editor';
 import { ShapeMappingDialog } from './ui/dialogs/shape-mapping-dialog';
 import { InstanceManagementPanel } from './instance-management-panel';
+import { InstanceZoomAction, InstanceZoomCommand } from './instance-zoom-command';
 
 let editorContextServiceRef: EditorContextService | undefined;
 let lastKnownModelRoot: GModelRoot | undefined;
@@ -67,6 +68,7 @@ const id = 'ecore';
 const diagramType = 'ecore-diagram';
 
 const clientId = 'sprotty';
+const instanceZoomControls = document.getElementById('instance-zoom-controls')!;
 
 const protocol = GLSP_SERVER_PROTOCOL || (window.location.protocol === 'https:' ? 'wss' : 'ws');
 const webSocketUrl = `${protocol}://${host}:${port}/${id}`;
@@ -92,6 +94,18 @@ let paletteObserver: MutationObserver | undefined;
 document.addEventListener('DOMContentLoaded', () => {
     leftSidebar.attach();
     setupContainerShortcuts();
+});
+
+instanceZoomControls.addEventListener('click', event => {
+    const button = (event.target as Element).closest<HTMLButtonElement>('button[data-instance-zoom]');
+    const direction = button?.dataset.instanceZoom;
+    if (direction === 'in' || direction === 'out' || direction === 'reset') {
+        const canvas = document.getElementById(clientId);
+        if (!canvas) return;
+        const center = { x: canvas.clientWidth / 2, y: canvas.clientHeight / 2 };
+        const action: InstanceZoomAction = { kind: InstanceZoomCommand.KIND, direction, center };
+        void actionDispatcher.dispatch(action);
+    }
 });
 
 function getToolPaletteElement(): HTMLElement | null {
@@ -369,6 +383,8 @@ function setupCustomActionHandling(): void {
     window.showEPackageCreationDialog = showEPackageCreationDialog;
 
     const originalDispatch = actionDispatcher.dispatch.bind(actionDispatcher);
+    const viewerOptions = container.get<ViewerOptions>(TYPES.ViewerOptions);
+    const defaultZoomLimits = viewerOptions.zoomLimits;
     const originalDispatchAll = (actionDispatcher as any).dispatchAll?.bind(actionDispatcher);
 
     if (originalDispatchAll) {
@@ -400,6 +416,11 @@ function setupCustomActionHandling(): void {
         else if (action.kind === 'switchMode') {
             const mode = action.mode as 'metamodel' | 'instance';
             (window as any).currentViewMode = mode;
+            instanceZoomControls.hidden = mode !== 'instance';
+            // Use a finite numeric limit so the viewport always has a valid SVG scale.
+            viewerOptions.zoomLimits = mode === 'instance'
+                ? { ...defaultZoomLimits, max: Number.MAX_SAFE_INTEGER }
+                : defaultZoomLimits;
 
             if (mode === 'instance') {
                 forwardSelectionToClassProperties(null);
