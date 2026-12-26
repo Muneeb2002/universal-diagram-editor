@@ -4,13 +4,26 @@
 import { injectable } from 'inversify';
 import type { EcoreInstance } from './instance-model-types';
 
+export type ChildBindingMode = 'none' | 'inside' | 'on' | 'both';
+
+export interface ChildBindingRule {
+    childClass: string;
+    mode: ChildBindingMode;
+    componentId?: string;
+    componentIndex?: number;
+}
+
+export function appliesToComponent(rule: ChildBindingRule, component: ShapeComponent, index: number): boolean {
+    return rule.componentId !== undefined ? rule.componentId === component.id : rule.componentIndex === index;
+}
+
 export interface ShapeConfig {
     type: string;
     width: number;
     height: number;
     resizeHorizontal?: boolean;
     resizeVertical?: boolean;
-    childBinding?: 'none' | 'inside' | 'on' | 'both';
+    childBinding?: ChildBindingMode;
     laneLayout?: 'stack';
     laneLayoutBand?: string;
     color: string;
@@ -92,6 +105,7 @@ export interface ShapeMapping {
     shapeId: string;
     shapeName: string;
     shapeConfig: ShapeConfig;
+    childBindings?: ChildBindingRule[];
     enumAttribute?: string;
     enumValue?: string;
     sourceReferenceName?: string;
@@ -139,6 +153,23 @@ export class ShapeMappingStorage {
         }
         const baseMappingKey = this.getMappingKey(className);
         return this.mappings.get(baseMappingKey);
+    }
+
+    public getChildBindings(mapping: ShapeMapping): ChildBindingRule[] | undefined {
+        if (!mapping.enumAttribute) return mapping.childBindings;
+
+        const defaults = this.getMapping(mapping.className)?.childBindings;
+        if (!defaults?.length) return mapping.childBindings;
+        const rules = new Map((mapping.childBindings ?? []).map(rule => [rule.childClass, rule]));
+        for (const rule of defaults) {
+            if (rules.has(rule.childClass)) continue;
+            const config = mapping.shapeConfig;
+            const hasMatchingPart = config.type === 'composite'
+                ? config.components?.some((part, index) => appliesToComponent(rule, part, index))
+                : rule.componentId === undefined && rule.componentIndex === undefined;
+            if (rule.mode === 'none' || hasMatchingPart) rules.set(rule.childClass, rule);
+        }
+        return [...rules.values()];
     }
 
     public clear(): void {

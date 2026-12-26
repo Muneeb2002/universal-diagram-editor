@@ -1,0 +1,37 @@
+services:
+  glsp:
+    image: ${GLSP_IMAGE:-universal-diagram-editor-glsp:local}
+    build:
+      context: .
+      target: glsp
+    init: true
+    read_only: true
+    restart: unless-stopped
+    volumes:
+      - models:/opt/editor/samples
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8081/healthz').then(response => process.exit(response.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+
+  web:
+    image: ${WEB_IMAGE:-universal-diagram-editor-web:local}
+    build:
+      context: .
+      target: web
+    depends_on:
+      glsp:
+        condition: service_healthy
+        restart: true
+    restart: unless-stopped
+    ports:
+      - "${EDITOR_BIND_ADDRESS:-127.0.0.1}:${EDITOR_PORT:-3000}:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/app/"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  models:

@@ -76,6 +76,39 @@ After building the client, open the app in a browser:
   ```
   Then open **http://localhost:3000/app/** in a browser.
 
+## Docker deployment
+
+With Docker and Docker Compose installed, run this from the repository root.
+
+```sh
+docker compose up -d --build --wait
+```
+
+Open [http://localhost:3000/app/](http://localhost:3000/app/). The web container serves the editor and proxies its `/ecore` WebSocket to the GLSP container. The browser uses the page's host and port, so the same images work behind HTTPS without a rebuild.
+
+The Compose stack listens on loopback by default. To put the editor on a website, route the site's HTTPS reverse proxy to `127.0.0.1:3000` and forward WebSocket upgrades along with HTTP traffic. For a path such as `/editor/`, link to `/editor/app/` and strip `/editor` when proxying requests. Apply the website's access controls to both the page and its WebSocket endpoint. The GLSP server accepts model saves from connected editor sessions and has no built-in sign-in.
+
+The `models` Docker volume starts with the repository samples and keeps server-side saves when containers are replaced. Set `EDITOR_PORT` in a local `.env` file if port 3000 is already in use.
+
+```sh
+docker compose logs -f
+docker compose down
+```
+
+To publish the images, set `WEB_IMAGE` and `GLSP_IMAGE` in `.env` to your registry image names, including a version tag. Sign in to the registry and run the following commands.
+
+```sh
+docker compose build
+docker compose push
+```
+
+On the deployment host, use the same `compose.yaml` and image names.
+
+```sh
+docker compose pull
+docker compose up -d --no-build --wait
+```
+
 ## Development
 
 Run the complete development environment from the repository root:

@@ -4,13 +4,21 @@
 import { injectable, inject } from 'inversify';
 import { EcoreInstance, InstanceModel, InstanceFactory } from './instance-model-types';
 import { MetamodelRegistry } from './metamodel-registry';
-import { isEAttribute, isEReference } from './ecore-types';
-import { growShapeComponent, resolveShapeComponents, ShapeConfig, ShapeMappingStorage } from './shape-mapping-storage';
+import { isEAttribute, isEEnum, isEReference } from './ecore-types';
+import {
+    appliesToComponent, ChildBindingMode, ChildBindingRule, growShapeComponent, resolveShapeComponents,
+    ShapeConfig, ShapeMapping, ShapeMappingStorage
+} from './shape-mapping-storage';
 import type { CreationContainerPath } from './ecore-actions';
 import * as path from 'path';
 import * as fs from 'fs';
 
 const BPMN_COMMON_PACKAGE = 'http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common';
+
+interface PlacementBinding {
+    config: ShapeConfig;
+    rule?: ChildBindingRule;
+}
 
 /**
  * Storage and management for Ecore instance models.
@@ -463,6 +471,7 @@ export class InstanceModelStorage {
         let width = 1;
         let height = 24;
         for (const child of this.getDiagramChildren(lane.id)) {
+            if (!this.childContributesToContainerSize(lane, child)) continue;
             const size = child.size ?? this.getMappedSize(child);
             width = Math.max(width, (child.position?.x ?? 0) + size.width);
             height = Math.max(height, (child.position?.y ?? 0) + size.height);
@@ -643,26 +652,29 @@ export class InstanceModelStorage {
                 ? { ...instance.position }
                 : { x: 0, y: 0 };
 
+        const container = this.getDiagramParent(instanceId);
+        const containerBinding = container && this.getPlacementBinding(container, instance.eClassName);
         const placement = this.getSingleRequiredPlacement(instance);
-        if (placement) {
-            position = this.constrainToPlacementTarget(position, size, placement.target);
+        if (placement && placement.target.id !== container?.id && !containerBinding?.rule) {
+            position = this.constrainToPlacementTarget(position, size, placement.target,
+                this.getPlacementBinding(placement.target, instance.eClassName));
         }
 
-        const container = this.getDiagramParent(instanceId);
         if (container && !(instance.eClassName === 'Lane' && this.getStackedBpmnPool(instance))) {
-            const containerSize = this.getMappedSize(container);
-            const width = container.size?.width ?? containerSize.width;
-            const height = container.size?.height ?? containerSize.height;
-            size.width = Math.min(size.width, width);
-            size.height = Math.min(size.height, height);
-            // Child coordinates are local to their visible container. For a composite with a
-            // line (for example a lifeline), use that line as the placement path. Other shapes
-            // fall back to their rectangular bounds.
-            position = this.constrainToPlacementTarget(position, size, container, { x: 0, y: 0 });
+            if (containerBinding?.rule?.mode !== 'none') {
+                const containerSize = this.getMappedSize(container);
+                const width = container.size?.width ?? containerSize.width;
+                const height = container.size?.height ?? containerSize.height;
+                size.width = Math.min(size.width, width);
+                size.height = Math.min(size.height, height);
+            }
+            // Child coordinates are local to their visible container.
+            position = this.constrainToPlacementTarget(position, size, container, containerBinding, { x: 0, y: 0 });
         }
 
         const children = this.getDiagramChildren(instanceId);
         for (const child of children) {
+            if (!this.childContributesToContainerSize(instance, child)) continue;
             const childSize = this.getMappedSize(child);
             const width = child.size?.width ?? childSize.width;
             const height = child.size?.height ?? childSize.height;
@@ -738,6 +750,7 @@ export class InstanceModelStorage {
         let child = instance;
         let parent = this.getDiagramParent(child.id);
         while (parent && !visited.has(parent.id)) {
+            if (!this.childContributesToContainerSize(parent, child)) break;
             visited.add(parent.id);
             const childSize = child.size ?? this.getMappedSize(child);
             const parentSize = parent.size ?? this.getMappedSize(parent);
@@ -773,8 +786,27 @@ export class InstanceModelStorage {
         return [...ids].map(id => this.getInstance(id)).filter((child): child is EcoreInstance => !!child);
     }
 
+    getInstanceShapeMapping(instance: EcoreInstance): ShapeMapping | undefined {
+        const base = this.shapeMappingStorage.getMapping(instance.eClassName);
+        if (!instance.attributes?.size) return base;
+
+        const eClass = this.metamodelRegistry.findEClass(instance.eClassName);
+        const features = eClass?.get ? eClass.get('eStructuralFeatures') : eClass?.eStructuralFeatures;
+        const attributes = features?.filter(isEAttribute) ?? [];
+        for (const feature of attributes) {
+            if (!isEEnum(feature.eType ?? feature.get?.('eType'))) continue;
+            const name = feature.name ?? feature.get?.('name');
+            const value = instance.attributes.get(name);
+            if (name && value !== undefined && value !== null) {
+                const mapping = this.shapeMappingStorage.getMapping(instance.eClassName, name, String(value));
+                if (mapping) return mapping;
+            }
+        }
+        return base;
+    }
+
     private getMappedSize(instance: EcoreInstance): { width: number; height: number } {
-        const config = this.shapeMappingStorage.getMapping(instance.eClassName)?.shapeConfig;
+        const config = this.getInstanceShapeMapping(instance)?.shapeConfig;
         return {
             width: Math.max(1, config?.width ?? 120),
             height: Math.max(1, config?.height ?? 60)
@@ -798,13 +830,31 @@ export class InstanceModelStorage {
         return target ? { target } : undefined;
     }
 
+    private getPlacementBinding(target: EcoreInstance, childClass: string): PlacementBinding | undefined {
+        const mapping = this.getInstanceShapeMapping(target);
+        if (!mapping) return undefined;
+        return {
+            config: mapping.shapeConfig,
+            rule: this.shapeMappingStorage.getChildBindings(mapping)?.find(rule => rule.childClass === childClass)
+        };
+    }
+
+    private childContributesToContainerSize(parent: EcoreInstance, child: EcoreInstance): boolean {
+        const mode = this.getPlacementBinding(parent, child.eClassName)?.rule?.mode;
+        // Edge-bound children can straddle the border of the shape they track.
+        return mode === undefined || mode === 'inside';
+    }
+
     private constrainToPlacementTarget(
         position: { x: number; y: number },
         size: { width: number; height: number },
         target: EcoreInstance,
+        binding: PlacementBinding | undefined,
         targetOrigin: { x: number; y: number } = target.position ?? { x: 0, y: 0 }
     ): { x: number; y: number } {
-        const mapping = this.shapeMappingStorage.getMapping(target.eClassName)?.shapeConfig;
+        const mapping = binding?.config;
+        const rule = binding?.rule;
+        if (rule?.mode === 'none') return position;
         const targetDefaultSize = this.getMappedSize(target);
         const targetWidth = target.size?.width ?? targetDefaultSize.width;
         const targetHeight = target.size?.height ?? targetDefaultSize.height;
@@ -813,13 +863,13 @@ export class InstanceModelStorage {
         if (mapping?.type === 'composite') {
             const targetSize = { width: targetWidth, height: targetHeight };
             const stackedSize = this.getStackedBpmnPool(target) ? targetSize : undefined;
-            resolveShapeComponents(mapping, target.componentBounds, stackedSize)?.forEach(component => {
-                if (this.getEffectiveChildBinding(component, true) !== 'none') {
+            resolveShapeComponents(mapping, target.componentBounds, stackedSize)?.forEach((component, index) => {
+                if (!rule || appliesToComponent(rule, component, index)) {
                     targets.push(growShapeComponent(component, mapping, targetSize));
                 }
             });
         } else if (mapping) {
-            if (this.getEffectiveChildBinding(mapping, false) !== 'none') {
+            if (!rule || (rule.componentId === undefined && rule.componentIndex === undefined)) {
                 targets.push({ ...mapping, x: 0, y: 0, width: targetWidth, height: targetHeight, rotation: 0 });
             }
         } else {
@@ -832,7 +882,7 @@ export class InstanceModelStorage {
 
         const candidates: Array<{ x: number; y: number }> = [];
         for (const bindingTarget of targets) {
-            const mode = this.getEffectiveChildBinding(bindingTarget, mapping?.type === 'composite');
+            const mode = this.getEffectiveChildBinding(bindingTarget, mapping?.type === 'composite', rule?.mode);
             if (mode === 'inside' || mode === 'both') {
                 candidates.push(this.constrainInsideShape(position, size, bindingTarget, targetOrigin));
             }
@@ -847,15 +897,14 @@ export class InstanceModelStorage {
         );
     }
 
-    private getEffectiveChildBinding(config: Pick<ShapeConfig, 'type' | 'childBinding'>, isSubcomponent: boolean): 'none' | 'inside' | 'on' | 'both' {
+    private getEffectiveChildBinding(
+        config: Pick<ShapeConfig, 'type' | 'childBinding'>, isSubcomponent: boolean, override?: ChildBindingMode
+    ): ChildBindingMode {
+        const mode = override ?? config.childBinding;
         if (config.type === 'line') {
-            return config.childBinding === 'none' ? 'none' : 'on';
+            return mode === 'none' ? 'none' : 'on';
         }
-        if (config.childBinding === 'none' || config.childBinding === 'inside' ||
-            config.childBinding === 'on' || config.childBinding === 'both') {
-            return config.childBinding;
-        }
-        return isSubcomponent ? 'none' : 'inside';
+        return mode ?? (isSubcomponent ? 'none' : 'inside');
     }
 
     private constrainInsideShape(
@@ -920,13 +969,15 @@ export class InstanceModelStorage {
             const halfHeight = shape.height / 2;
             const boundedX = Math.min(Math.max(local.x, center.x - halfWidth), center.x + halfWidth);
             const boundedY = Math.min(Math.max(local.y, center.y - halfHeight), center.y + halfHeight);
-            const distances = [
-                { distance: Math.abs(local.x - (center.x - halfWidth)), point: { x: center.x - halfWidth, y: boundedY } },
-                { distance: Math.abs(local.x - (center.x + halfWidth)), point: { x: center.x + halfWidth, y: boundedY } },
-                { distance: Math.abs(local.y - (center.y - halfHeight)), point: { x: boundedX, y: center.y - halfHeight } },
-                { distance: Math.abs(local.y - (center.y + halfHeight)), point: { x: boundedX, y: center.y + halfHeight } }
+            const edges = [
+                { x: center.x - halfWidth, y: boundedY },
+                { x: center.x + halfWidth, y: boundedY },
+                { x: boundedX, y: center.y - halfHeight },
+                { x: boundedX, y: center.y + halfHeight }
             ];
-            edgePoint = distances.reduce((closest, candidate) => candidate.distance < closest.distance ? candidate : closest).point;
+            edgePoint = edges.reduce((closest, candidate) =>
+                this.distanceSquared(candidate, local) < this.distanceSquared(closest, local) ? candidate : closest
+            );
         }
 
         const world = this.rotatePoint(edgePoint, center, shape.rotation ?? 0);

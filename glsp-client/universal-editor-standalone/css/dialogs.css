@@ -32,6 +32,75 @@
     font-weight: 600;
 }
 
+.graphical-class-selection-dialog {
+    box-sizing: border-box;
+    width: min(460px, calc(100vw - 32px));
+    min-width: 0;
+    border: 1px solid #dcdfe4;
+}
+
+.graphical-class-section:not([hidden]) {
+    display: grid;
+    gap: 6px;
+    margin-top: 18px;
+    font-size: 12px;
+    color: #444;
+    overflow-wrap: anywhere;
+}
+
+.graphical-class-section h2 {
+    margin: 0;
+    font-size: inherit;
+}
+
+.graphical-class-section button {
+    padding: 8px 12px;
+    border: 1px solid #dcdfe4;
+    border-radius: 4px;
+    background: #f8f9fb;
+    font: inherit;
+    cursor: pointer;
+}
+
+.graphical-class-selection-dialog::backdrop {
+    background: #0006;
+}
+
+.graphical-class-checklist {
+    max-height: min(48vh, 360px);
+    overflow: auto;
+    margin-top: 10px;
+    padding: 4px;
+    border: 1px solid #dcdfe4;
+    border-radius: 4px;
+    font-size: 13px;
+}
+
+.graphical-class-checklist label:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 8px;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+}
+
+.graphical-class-checklist label:hover,
+.graphical-class-checklist label:focus-within {
+    background: #eef5fb;
+}
+
+.graphical-class-checklist p {
+    margin: 8px;
+}
+
+.graphical-class-count {
+    margin-inline-end: auto;
+    align-self: center;
+    font-size: 12px;
+    color: #555;
+}
+
 .dialog-section {
     margin-bottom: 20px;
     padding: 16px;
@@ -184,4 +253,41 @@
 
 .dialog-multiplicity-guide strong {
     color: #333;
+}
+
+.mapping-child-bindings {
+    margin-top: 10px;
+    padding: 8px 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    color: #333;
+    font-size: 13px;
+}
+
+.mapping-child-bindings summary {
+    cursor: pointer;
+    font-weight: 500;
+}
+
+.mapping-child-bindings > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.mapping-child-bindings label {
+    flex: 1 1 150px;
+    min-width: 0;
+}
+
+.mapping-child-bindings select {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    margin-top: 4px;
+    padding: 6px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font: inherit;
 }

@@ -9,6 +9,7 @@ export interface EcoreUploadFile {
 interface XmlElement {
     name: string;
     namespace: string;
+    offset: number;
     attributes: Record<string, string>;
     children: XmlElement[];
 }
@@ -16,6 +17,17 @@ interface XmlElement {
 const ECORE_NS = 'http://www.eclipse.org/emf/2002/Ecore';
 const XMI_NS = 'http://www.omg.org/XMI';
 const XSI_NS = 'http://www.w3.org/2001/XMLSchema-instance';
+
+export class EcoreImportError extends Error {
+    constructor(
+        readonly filename: string,
+        readonly detail: string,
+        readonly offset?: number,
+        fragment = ''
+    ) {
+        super(`${filename}${fragment ? '#' + fragment : ''}: ${detail}`);
+    }
+}
 
 function parseXml({ filename, content }: EcoreUploadFile): XmlElement {
     type SaxAttribute = { name: string; local: string; uri: string; value: string };
@@ -35,7 +47,7 @@ function parseXml({ filename, content }: EcoreUploadFile): XmlElement {
                 attributes[attribute.name] = attribute.value;
             }
         }
-        const element = { name: tag.local, namespace: tag.uri, attributes, children: [] };
+        const element = { name: tag.local, namespace: tag.uri, offset: parser.startTagPosition - 1, attributes, children: [] };
         const parent = stack[stack.length - 1];
         if (parent) {
             parent.children.push(element);
@@ -55,7 +67,9 @@ function parseXml({ filename, content }: EcoreUploadFile): XmlElement {
         }
         return root;
     } catch (error) {
-        throw new Error(`${filename}: ${error instanceof Error ? error.message : String(error)}`);
+        const message = error instanceof Error ? error.message : String(error);
+        const detail = message.replace(/\nLine: \d+\nColumn: \d+\nChar: [\s\S]*$/, '');
+        throw new EcoreImportError(filename, detail, Math.max(0, parser.position - 1));
     }
 }
 
@@ -69,18 +83,19 @@ type PendingLink = { resource: Resource; fragment: string; element: XmlElement; 
 function required(element: XmlElement, attribute: string, filename: string): string {
     const value = element.attributes[attribute];
     if (!value?.trim()) {
-        throw new Error(`${filename}: ${element.name} is missing '${attribute}'`);
+        throw new EcoreImportError(filename, `${element.name} is missing '${attribute}'`, element.offset);
     }
     return value;
 }
 
-function integer(value: string | undefined, fallback: number): number {
+function integer(element: XmlElement, attribute: string, fallback: number, filename: string): number {
+    const value = element.attributes[attribute];
     if (value === undefined) {
         return fallback;
     }
     const result = Number(value);
     if (!/^-?\d+$/.test(value) || !Number.isSafeInteger(result)) {
-        throw new Error(`Invalid Ecore integer '${value}'`);
+        throw new EcoreImportError(filename, `Invalid integer '${value}' for ${attribute}`, element.offset);
     }
     return result;
 }
@@ -107,7 +122,7 @@ export function importEcoreFiles(files: EcoreUploadFile[]): { model: EcoreModel;
         const name = required(element, 'name', filename);
         const nsURI = required(element, 'nsURI', filename);
         if (packagesByURI.has(nsURI)) {
-            throw new Error(`${filename}: Duplicate package namespace URI '${nsURI}'`);
+            throw new EcoreImportError(filename, `Duplicate package namespace URI '${nsURI}'`, element.offset);
         }
         packagesByURI.set(nsURI, { resource, fragment });
         const pkg = EPackage.create({ name, nsURI, nsPrefix: element.attributes.nsPrefix ?? name })!;
@@ -116,7 +131,7 @@ export function importEcoreFiles(files: EcoreUploadFile[]): { model: EcoreModel;
             if (child.name === 'eClassifiers') {
                 const classifierName = required(child, 'name', filename);
                 if (classifierNames.has(classifierName)) {
-                    throw new Error(`${filename}: Classifier name '${classifierName}' must be unique across the metamodel`);
+                    throw new EcoreImportError(filename, `Classifier name '${classifierName}' must be unique across the metamodel`, child.offset);
                 }
                 classifierNames.add(classifierName);
                 const classifier = createClassifier(child, resource, `${fragment}/${classifierName}`);
@@ -143,7 +158,7 @@ export function importEcoreFiles(files: EcoreUploadFile[]): { model: EcoreModel;
                     const featureFragment = `${fragment}/${featureName}`;
                     const object = createFeature(feature, resource.filename);
                     if (resource.objects.has(featureFragment)) {
-                        throw new Error(`${resource.filename}: Duplicate feature '${featureFragment}'`);
+                        throw new EcoreImportError(resource.filename, `Duplicate feature '${featureFragment}'`, feature.offset);
                     }
                     resource.objects.set(featureFragment, object);
                     classifier.get<{ add(object: EObject): void }>('eStructuralFeatures')!.add(object);
@@ -155,7 +170,7 @@ export function importEcoreFiles(files: EcoreUploadFile[]): { model: EcoreModel;
                 for (const child of element.children.filter(node => node.name === 'eLiterals')) {
                     const literalName = required(child, 'name', resource.filename);
                     const literal = EEnumLiteral.create({
-                        name: literalName, value: integer(child.attributes.value, 0), literal: child.attributes.literal ?? literalName
+                        name: literalName, value: integer(child, 'value', 0, resource.filename), literal: child.attributes.literal ?? literalName
                     })!;
                     classifier.get<{ add(object: EObject): void }>('eLiterals')!.add(literal);
                 }
@@ -166,7 +181,7 @@ export function importEcoreFiles(files: EcoreUploadFile[]): { model: EcoreModel;
                 })!;
                 break;
             default:
-                throw new Error(`${resource.filename}: Unsupported classifier type '${xsiType}' for '${name}'`);
+                throw new EcoreImportError(resource.filename, `Unsupported classifier type '${xsiType}' for '${name}'`, element.offset);
         }
         resource.objects.set(fragment, classifier);
         pending.push({ resource, fragment, element, object: classifier });
@@ -175,12 +190,12 @@ export function importEcoreFiles(files: EcoreUploadFile[]): { model: EcoreModel;
 
     for (const file of files) {
         if (resources.has(file.filename)) {
-            throw new Error(`Multiple uploaded files are named '${file.filename}'`);
+            throw new EcoreImportError(file.filename, 'Multiple uploaded files have this name');
         }
         const root = parseXml(file);
         const roots = root.name === 'XMI' && root.namespace === XMI_NS ? root.children : [root];
         if (roots.length !== 1 || roots[0].name !== 'EPackage' || roots[0].namespace !== ECORE_NS) {
-            throw new Error(`${file.filename}: Expected one Ecore EPackage root`);
+            throw new EcoreImportError(file.filename, 'Expected one Ecore EPackage root', root.offset);
         }
         const resource: Resource = { filename: file.filename, objects: new Map() };
         resources.set(file.filename, resource);
@@ -216,23 +231,25 @@ export function importEcoreFiles(files: EcoreUploadFile[]): { model: EcoreModel;
     const requireTarget = (link: PendingLink, uri: string, type: string): EObject => {
         const target = resolve(link.resource, uri);
         if (!target?.isKindOf(type)) {
-            throw new Error(`${link.resource.filename}#${link.fragment}: Cannot resolve '${uri}' as ${type}. Include its .ecore file in the upload.`);
+            throw new EcoreImportError(link.resource.filename, `Cannot resolve '${uri}' as ${type}. Check the reference and the loaded files.`,
+                link.element.offset, link.fragment);
         }
         return target;
     };
 
+    const inheritance = new Map<EObject, { link: PendingLink; parents: EObject[] }>();
     for (const link of pending) {
         const { resource, element, object } = link;
-        for (const uri of references(element, 'eSuperTypes')) {
-            const target = requireTarget(link, uri, 'EClass');
-            object.get<{ add(object: EObject): void }>('eSuperTypes')!.add(target);
+        if (object.isTypeOf('EClass')) {
+            const parents = references(element, 'eSuperTypes').map(uri => requireTarget(link, uri, 'EClass'));
+            inheritance.set(object, { link, parents });
         }
         if (!object.isKindOf('EStructuralFeature')) {
             continue;
         }
         const uri = references(element, 'eType')[0];
         if (!uri) {
-            throw new Error(`${resource.filename}#${link.fragment}: Missing or unsupported eType`);
+            throw new EcoreImportError(resource.filename, 'Missing or unsupported eType', element.offset, link.fragment);
         }
         // The BPMN sample excludes the optional Diagram Interchange package.
         if (link.fragment === '//Definitions/diagrams' && uri === 'BPMNDI.ecore#//BPMNDiagram' &&
@@ -245,6 +262,25 @@ export function importEcoreFiles(files: EcoreUploadFile[]): { model: EcoreModel;
         const type = object.isTypeOf('EReference') ? 'EClass' : 'EDataType';
         object.set('eType', requireTarget(link, uri, type));
     }
+
+    // Validate the inheritance graph before linking classes so inherited features can be computed safely.
+    const visiting = new Set<EObject>();
+    const linked = new Set<EObject>();
+    const linkParents = (object: EObject): void => {
+        const entry = inheritance.get(object);
+        if (!entry || linked.has(object)) return;
+        const { link, parents } = entry;
+        if (visiting.has(object)) {
+            throw new EcoreImportError(link.resource.filename, `Inheritance cycle involving '${object.get('name')}'`,
+                link.element.offset, link.fragment);
+        }
+        visiting.add(object);
+        parents.forEach(linkParents);
+        for (const parent of parents) object.get<{ add(object: EObject): void }>('eSuperTypes')!.add(parent);
+        visiting.delete(object);
+        linked.add(object);
+    };
+    inheritance.forEach((_entry, object) => linkParents(object));
 
     for (const link of pending) {
         const uri = references(link.element, 'eOpposite')[0];
@@ -261,8 +297,13 @@ export function importEcoreFiles(files: EcoreUploadFile[]): { model: EcoreModel;
 
 function createFeature(element: XmlElement, filename: string): EObject {
     const a = element.attributes;
+    const lowerBound = integer(element, 'lowerBound', 0, filename);
+    const upperBound = integer(element, 'upperBound', 1, filename);
+    if (lowerBound < 0 || (upperBound !== -1 && upperBound < lowerBound)) {
+        throw new EcoreImportError(filename, `Invalid multiplicity ${lowerBound}..${upperBound} for '${a.name}'`, element.offset);
+    }
     const properties = {
-        name: a.name, lowerBound: integer(a.lowerBound, 0), upperBound: integer(a.upperBound, 1),
+        name: a.name, lowerBound, upperBound,
         ordered: a.ordered !== 'false', unique: a.unique !== 'false',
         changeable: a.changeable !== 'false', volatile: a.volatile === 'true', transient: a.transient === 'true',
         unsettable: a.unsettable === 'true', derived: a.derived === 'true', defaultValueLiteral: a.defaultValueLiteral
@@ -273,6 +314,6 @@ function createFeature(element: XmlElement, filename: string): EObject {
         case 'EReference':
             return EReference.create({ ...properties, containment: a.containment === 'true', resolveProxies: a.resolveProxies !== 'false' })!;
         default:
-            throw new Error(`${filename}: Unsupported feature type '${a.xsiType}' for '${a.name}'`);
+            throw new EcoreImportError(filename, `Unsupported feature type '${a.xsiType}' for '${a.name}'`, element.offset);
     }
 }

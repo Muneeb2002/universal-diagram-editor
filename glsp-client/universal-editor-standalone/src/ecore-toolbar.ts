@@ -580,7 +580,7 @@ export class EcoreToolbar {
             empty.classList.add('tool-button');
             empty.style.opacity = '0.6';
             empty.textContent = this.graphicalCreationClasses?.size === 0
-                ? 'Select a graphical model to add instances'
+                ? 'Choose graphically represented classes to add instances'
                 : 'No creatable classes available';
             container.appendChild(empty);
         } else {

@@ -621,39 +621,7 @@ export class DynamicEcoreGModelFactory implements GModelFactory {
             configurable: true
         });
 
-        let shapeMapping: ShapeMapping | undefined;
-
-        if (instance.attributes && instance.attributes.size > 0) {
-            const eClass = this.metamodelRegistry.findEClass(instance.eClassName);
-            if (eClass) {
-                const structuralFeatures = this.getProp<any[]>(eClass, 'eStructuralFeatures') ?? [];
-                const attributes = structuralFeatures.filter(isEAttribute);
-
-                for (const attr of attributes) {
-                    const attrName = this.getProp<string>(attr, 'name');
-                    const eType = this.getProp<any>(attr, 'eType');
-
-                    if (attrName && eType && isEEnum(eType)) {
-                        const enumValue = instance.attributes.get(attrName);
-                        if (enumValue !== undefined && enumValue !== null) {
-                            const subMapping = this.shapeMappingStorage.getMapping(
-                                instance.eClassName,
-                                attrName,
-                                String(enumValue)
-                            );
-                            if (subMapping) {
-                                shapeMapping = subMapping;
-                                break;
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        if (!shapeMapping) {
-            shapeMapping = this.shapeMappingStorage.getMapping(instance.eClassName);
-        }
+        const shapeMapping = this.instanceStorage.getInstanceShapeMapping(instance);
 
         if (instance.position) {
             node.position = { x: instance.position.x, y: instance.position.y };
@@ -773,6 +741,7 @@ export class DynamicEcoreGModelFactory implements GModelFactory {
             resizeHorizontal: config.resizeHorizontal !== false,
             resizeVertical: config.resizeVertical !== false,
             childBinding: config.childBinding,
+            childBindings: this.shapeMappingStorage.getChildBindings(mapping),
             color: config.color,
             fillColor: config.fillColor,
             filled: config.filled,

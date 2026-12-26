@@ -92,7 +92,8 @@ module.exports = {
         new webpack.DefinePlugin({
             GLSP_SERVER_HOST: JSON.stringify(process.env.GLSP_SERVER_HOST || 'localhost'),
             GLSP_SERVER_PORT: JSON.stringify(process.env.GLSP_SERVER_PORT || '8081'),
-            GLSP_SERVER_PROTOCOL: JSON.stringify(process.env.GLSP_SERVER_PROTOCOL || '')
+            GLSP_SERVER_PROTOCOL: JSON.stringify(process.env.GLSP_SERVER_PROTOCOL || ''),
+            GLSP_SERVER_SAME_ORIGIN: JSON.stringify(process.env.GLSP_SERVER_SAME_ORIGIN === 'true')
         })
     ]
 };

@@ -1,6 +1,6 @@
 /**
  * Keeps contained instance nodes on the graphical component regions selected by
- * the shape designer while the client is showing drag feedback. The server
+ * the metamodel mapping while the client is showing drag feedback. The server
  * applies the same rules to the completed operation.
  */
 import {
@@ -18,12 +18,14 @@ import {
 import { inject, injectable, optional } from 'inversify';
 import { getCompositeSize, growComponent } from './composite-resize';
 import type { ResizableComponent } from './composite-resize';
-
-type ChildBindingMode = 'none' | 'inside' | 'on' | 'both';
+import type { EcoreInstanceNode } from './metamodel-diagram-module';
+import { appliesToComponent, ChildBindingMode, ChildBindingRule } from './child-binding';
 
 interface BindingShape extends ResizableComponent {
+    id?: string;
     type: string;
     childBinding?: ChildBindingMode;
+    childBindings?: ChildBindingRule[];
     components?: BindingShape[];
 }
 
@@ -54,24 +56,27 @@ export class EcoreChangeBoundsManager extends ChangeBoundsManager {
             return snapped;
         }
 
+        const rule = config.childBindings?.find(binding => binding.childClass === (element as EcoreInstanceNode).eClassName);
+        if (rule?.mode === 'none') return snapped;
+
         const parentWidth = Number(parent.bounds?.width) || config.width;
         const parentHeight = Number(parent.bounds?.height) || config.height;
         const targets: BindingShape[] = [];
         if (config.type === 'composite') {
             const size = getCompositeSize(parent, config);
-            (config.components ?? []).forEach(component => {
-                if (this.getEffectiveChildBinding(component, true) !== 'none') {
+            (config.components ?? []).forEach((component, index) => {
+                if (!rule || appliesToComponent(rule, component, index)) {
                     targets.push(growComponent(component, config, size));
                 }
             });
-        } else if (this.getEffectiveChildBinding(config, false) !== 'none') {
+        } else if (!rule || (rule.componentId === undefined && rule.componentIndex === undefined)) {
             targets.push({ ...config, x: 0, y: 0, width: parentWidth, height: parentHeight, rotation: 0 });
         }
 
         const size = { width: element.bounds.width, height: element.bounds.height };
         const candidates: Point[] = [];
         for (const target of targets) {
-            const mode = this.getEffectiveChildBinding(target, config.type === 'composite');
+            const mode = this.getEffectiveChildBinding(target, config.type === 'composite', rule?.mode);
             if (mode === 'inside' || mode === 'both') {
                 candidates.push(this.constrainInsideShape(snapped, size, target));
             }
@@ -86,15 +91,14 @@ export class EcoreChangeBoundsManager extends ChangeBoundsManager {
         );
     }
 
-    private getEffectiveChildBinding(config: Pick<BindingShape, 'type' | 'childBinding'>, isSubcomponent: boolean): ChildBindingMode {
+    private getEffectiveChildBinding(
+        config: Pick<BindingShape, 'type' | 'childBinding'>, isSubcomponent: boolean, override?: ChildBindingMode
+    ): ChildBindingMode {
+        const mode = override ?? config.childBinding;
         if (config.type === 'line') {
-            return config.childBinding === 'none' ? 'none' : 'on';
+            return mode === 'none' ? 'none' : 'on';
         }
-        if (config.childBinding === 'none' || config.childBinding === 'inside' ||
-            config.childBinding === 'on' || config.childBinding === 'both') {
-            return config.childBinding;
-        }
-        return isSubcomponent ? 'none' : 'inside';
+        return mode ?? (isSubcomponent ? 'none' : 'inside');
     }
 
     private constrainInsideShape(position: Point, size: { width: number; height: number }, shape: BindingShape): Point {
@@ -149,13 +153,15 @@ export class EcoreChangeBoundsManager extends ChangeBoundsManager {
             const halfHeight = shape.height / 2;
             const boundedX = Math.min(Math.max(local.x, center.x - halfWidth), center.x + halfWidth);
             const boundedY = Math.min(Math.max(local.y, center.y - halfHeight), center.y + halfHeight);
-            const distances = [
-                { distance: Math.abs(local.x - (center.x - halfWidth)), point: { x: center.x - halfWidth, y: boundedY } },
-                { distance: Math.abs(local.x - (center.x + halfWidth)), point: { x: center.x + halfWidth, y: boundedY } },
-                { distance: Math.abs(local.y - (center.y - halfHeight)), point: { x: boundedX, y: center.y - halfHeight } },
-                { distance: Math.abs(local.y - (center.y + halfHeight)), point: { x: boundedX, y: center.y + halfHeight } }
+            const edges = [
+                { x: center.x - halfWidth, y: boundedY },
+                { x: center.x + halfWidth, y: boundedY },
+                { x: boundedX, y: center.y - halfHeight },
+                { x: boundedX, y: center.y + halfHeight }
             ];
-            edgePoint = distances.reduce((closest, candidate) => candidate.distance < closest.distance ? candidate : closest).point;
+            edgePoint = edges.reduce((closest, candidate) =>
+                this.distanceSquared(candidate, local) < this.distanceSquared(closest, local) ? candidate : closest
+            );
         }
 
         const world = this.rotatePoint(edgePoint, center, shape.rotation ?? 0);

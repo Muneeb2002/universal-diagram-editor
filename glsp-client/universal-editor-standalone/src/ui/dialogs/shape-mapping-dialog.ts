@@ -5,12 +5,14 @@ import { GLSPActionDispatcher } from '@eclipse-glsp/client';
 import { GraphicalElement } from '../../graphical-model-editor';
 import { createSaveShapeMappingsAction, createApplyShapeMappingsAction, createOpenClassPropertiesAction } from '../../ecore-client-actions';
 import { getContainmentRequirements } from '../../containment-utils';
+import { appliesToComponent, ChildBindingMode, ChildBindingRule } from '../../child-binding';
 
 export interface ShapeMapping {
     className: string;
     shapeId: string;
     shapeName: string;
     shapeConfig: Omit<GraphicalElement, 'id' | 'x' | 'y' | 'selected'>;
+    childBindings?: ChildBindingRule[];
     // Optional enum conditions for submappings
     enumAttribute?: string; // Name of the enum attribute (e.g., "Status")
     enumValue?: string; // Value of the enum literal (e.g., "Active", "Pending")
@@ -290,6 +292,7 @@ export class ShapeMappingDialog {
                             `}
                         </div>
                     </div>
+                    <div data-child-bindings></div>
                     <div class="arc-reference-mapping-container" data-class="${className}">${this.renderArcReferenceMapping(className, baseMapping, classInfoList)}</div>
                     <div class="source-target-pairs-wrapper" data-class="${className}">${this.renderSourceTargetPairsBlock(className, baseMapping, rootClassNames, classInfoList)}</div>
             `;
@@ -309,6 +312,7 @@ export class ShapeMappingDialog {
                     const subSelectedShapeId = subMapping ? subMapping.shapeId : '';
 
                     html += `
+                        <div data-conditional-mapping>
                         <div style="display: flex; align-items: center; gap: 15px; padding: 10px; background: #f8f9fa; border-radius: 4px;">
                             <div style="flex: 1;">
                                 <label style="display: block; margin-bottom: 5px; font-weight: 500; color: #555; font-size: 12px;">When ${attrName} = ${literal}:</label>
@@ -340,6 +344,8 @@ export class ShapeMappingDialog {
                                     </div>
                                 `}
                             </div>
+                        </div>
+                        <div data-child-bindings></div>
                         </div>
                     `;
                 }
@@ -584,31 +590,33 @@ export class ShapeMappingDialog {
         applyBtn?.addEventListener('click', () => this.applyMappings());
 
         // Handle shape selection changes
-        const shapeSelects = this.dialog!.querySelectorAll('.shape-select');
+        const shapeSelects = this.dialog!.querySelectorAll<HTMLSelectElement>('.shape-select');
         shapeSelects.forEach(select => {
-            select.addEventListener('change', (e) => {
-                const target = e.target as HTMLSelectElement;
-                const className = target.getAttribute('data-class')!;
-                const mappingType = target.getAttribute('data-mapping-type'); // 'base' or 'sub'
-                const enumAttr = target.getAttribute('data-enum-attr');
-                const enumValue = target.getAttribute('data-enum-value');
-                const shapeId = target.value;
+            const target = select;
+            const className = target.getAttribute('data-class')!;
+            const mappingType = target.getAttribute('data-mapping-type'); // 'base' or 'sub'
+            const enumAttr = target.getAttribute('data-enum-attr');
+            const enumValue = target.getAttribute('data-enum-value');
+            const mappingKey = mappingType === 'sub' && enumAttr && enumValue
+                ? this.getMappingKey(className, enumAttr, enumValue)
+                : this.getMappingKey(className);
+            const bindingEditor = target.closest(mappingType === 'sub' ? '[data-conditional-mapping]' : '.mapping-row')
+                ?.querySelector('[data-child-bindings]');
+            this.renderChildBindingEditor(bindingEditor, this.mappings.get(mappingKey));
 
-                // Determine the mapping key
-                const mappingKey = mappingType === 'sub' && enumAttr && enumValue
-                    ? this.getMappingKey(className, enumAttr, enumValue)
-                    : this.getMappingKey(className);
+            select.addEventListener('change', () => {
+                const shapeId = target.value;
 
                 if (shapeId) {
                     const shape = this.savedShapes.get(shapeId);
                     if (shape) {
-                        // Preserve existing sourceTargetPairs if they exist
                         const existingMapping = this.mappings.get(mappingKey);
                         const mapping: ShapeMapping = {
                             className,
                             shapeId: shape.id,
                             shapeName: shape.name,
                             shapeConfig: this.createShapeConfig(shape),
+                            childBindings: existingMapping?.childBindings,
                             enumAttribute: enumAttr || undefined,
                             enumValue: enumValue || undefined,
                             sourceReferenceName: existingMapping?.sourceReferenceName,
@@ -629,6 +637,7 @@ export class ShapeMappingDialog {
                         this.refreshSourceTargetPairs(className);
                     }
                 }
+                this.renderChildBindingEditor(bindingEditor, this.mappings.get(mappingKey));
                 this.updateMappingStatus(className, enumAttr, enumValue);
             });
         });
@@ -683,6 +692,99 @@ export class ShapeMappingDialog {
                 }
             });
         });
+    }
+
+    private renderChildBindingEditor(container: Element | null | undefined, mapping: ShapeMapping | undefined): void {
+        container?.replaceChildren();
+        if (!container || !mapping || mapping.shapeConfig.type === 'arrow') return;
+
+        const config = mapping.shapeConfig;
+        const components = config.type === 'composite' ? config.components ?? [] : undefined;
+        const details = document.createElement('details');
+        details.className = 'mapping-child-bindings';
+        const summary = document.createElement('summary');
+        const fields = document.createElement('div');
+        const childSelect = document.createElement('select');
+        const partSelect = document.createElement('select');
+        const modeSelect = document.createElement('select');
+        const label = (name: string, select: HTMLSelectElement): HTMLLabelElement => {
+            const field = document.createElement('label');
+            field.append(name, select);
+            fields.append(field);
+            return field;
+        };
+        label('Child class', childSelect);
+        const partLabel = label('Parent component', partSelect);
+        partLabel.hidden = !components;
+        label('Placement', modeSelect);
+        details.append(summary, fields);
+        container.append(details);
+
+        const rules = new Map((mapping.childBindings ?? []).map(rule => [rule.childClass, rule]));
+        const childClasses = [...new Set([...this.classNames, ...rules.keys()])].sort((a, b) => a.localeCompare(b));
+        const updateChildOptions = (selectedClass = ''): void => {
+            childSelect.replaceChildren(new Option('Select a child class', ''));
+            childClasses.forEach(childClass => {
+                childSelect.add(new Option(rules.has(childClass) ? `${childClass} (configured)` : childClass, childClass));
+            });
+            childSelect.value = selectedClass;
+            summary.textContent = rules.size ? `Physically bind children (${rules.size})` : 'Physically bind children';
+        };
+        const updateModes = (value: string): void => {
+            const part = partSelect.value === '' ? undefined : components?.[Number(partSelect.value)];
+            const line = (components ? part?.type : config.type) === 'line';
+            const hasPart = !components || (partSelect.value !== '' && !!part);
+            modeSelect.replaceChildren(
+                new Option('Default placement', ''),
+                new Option('Unbound', 'none')
+            );
+            if (hasPart) {
+                if (!line) modeSelect.add(new Option('Inside', 'inside'));
+                modeSelect.add(new Option(line ? 'On line' : 'On edge', 'on'));
+                if (!line) modeSelect.add(new Option('Inside or on edge', 'both'));
+            }
+            modeSelect.value = line && value && value !== 'none' ? 'on' : value;
+            if (modeSelect.selectedIndex < 0) modeSelect.value = '';
+            modeSelect.disabled = !childSelect.value;
+        };
+        const selectChild = (): void => {
+            const rule = rules.get(childSelect.value);
+            const partIndex = components?.findIndex((component, index) => !!rule && appliesToComponent(rule, component, index)) ?? -1;
+            partSelect.replaceChildren(new Option('Select a component', ''));
+            components?.forEach((component, index) =>
+                partSelect.add(new Option(component.name || `Component ${index + 1}`, String(index)))
+            );
+            partSelect.value = partIndex >= 0 ? String(partIndex) : '';
+            partSelect.disabled = !childSelect.value;
+            updateModes(rule?.mode ?? '');
+        };
+        const updateRule = (): void => {
+            const childClass = childSelect.value;
+            const mode = modeSelect.value as ChildBindingMode | '';
+            if (mode) {
+                const componentIndex = Number(partSelect.value);
+                const component = components?.[componentIndex];
+                const rule: ChildBindingRule = { childClass, mode };
+                if (components && partSelect.value && mode !== 'none') {
+                    if (component?.id) rule.componentId = component.id;
+                    else rule.componentIndex = componentIndex;
+                }
+                rules.set(childClass, rule);
+            } else {
+                rules.delete(childClass);
+            }
+            mapping.childBindings = [...rules.values()];
+            updateChildOptions(childClass);
+        };
+        childSelect.addEventListener('change', selectChild);
+        partSelect.addEventListener('change', () => {
+            const mode = rules.get(childSelect.value)?.mode ?? '';
+            updateModes(mode);
+            if (mode && mode !== 'none') updateRule();
+        });
+        modeSelect.addEventListener('change', updateRule);
+        updateChildOptions();
+        selectChild();
     }
 
     private refreshSourceTargetPairs(className: string): void {
@@ -1084,6 +1186,13 @@ export class ShapeMappingDialog {
 
     public getMappings(): Map<string, ShapeMapping> {
         return this.mappings;
+    }
+
+    public async applyGraphicalClassSelection(): Promise<void> {
+        if (!this.scope) return;
+        // Keep stored mappings available when a class is unchecked and later selected again.
+        this.loadMappings(false);
+        await this.syncMappingsWithServer();
     }
 
     public adoptProjectMappings(mappings: ShapeMapping[], shapes: Map<string, GraphicalElement>, classNames: string[]): void {

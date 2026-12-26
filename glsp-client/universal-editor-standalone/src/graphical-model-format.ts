@@ -102,6 +102,19 @@ export function parseGraphicalModel(content: string): GraphicalModelData {
     return { mappableClasses, creationContainers, shapes };
 }
 
+export function updateGraphicalClassSelection(content: string, classNames: string[]): string {
+    if (!content.trimStart().startsWith('<')) {
+        return JSON.stringify({ ...JSON.parse(content), mappableClasses: classNames }, null, 2);
+    }
+
+    const xml = new DOMParser().parseFromString(content, 'application/xml');
+    const [model] = annotations(xml.documentElement, MODEL);
+    const selection = model && childrenOf(model, 'details').find(entry => entry.getAttribute('key') === 'mappableClasses');
+    if (!selection) throw new Error('The graphical Ecore file is missing its class selection.');
+    selection.setAttribute('value', classNames.join(' '));
+    return new XMLSerializer().serializeToString(xml);
+}
+
 // Format: RootClass/containmentReference:ChildClass, with whitespace between paths.
 export function readCreationContainerPaths(value: unknown): CreationContainerPath[] {
     if (value === undefined) return [];

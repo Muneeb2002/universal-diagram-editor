@@ -1,12 +1,27 @@
 import { Compartment, EditorState } from '@codemirror/state';
 import { xml } from '@codemirror/lang-xml';
+import { lintGutter, setDiagnostics } from '@codemirror/lint';
 import { basicSetup, EditorView } from 'codemirror';
 import { renderEcoreModel } from './ecore-model-view';
+import type { EcoreModelElement } from './ecore-model-view';
+import { modelAttributeChanges, showEcoreModelProperties } from './ecore-model-properties';
 import '../css/ecore-source-editor.css';
 
 export interface EcoreSourceFile {
     filename: string;
     content: string;
+}
+
+interface EcoreSourceError {
+    message: string;
+    filename?: string;
+    line?: number;
+    column?: number;
+}
+
+export interface EcoreSourceValidation {
+    warnings: string[];
+    error?: EcoreSourceError;
 }
 
 export class EcoreSourceEditor {
@@ -15,25 +30,38 @@ export class EcoreSourceEditor {
     private readonly filename = document.createElement('h2');
     private readonly editorHost = document.createElement('div');
     private readonly modelHost = document.createElement('section');
+    private readonly viewSwitch = document.createElement('div');
+    private readonly modelMenu = document.createElement('div');
+    private readonly editModelButton = document.createElement('button');
     private readonly modelViews = new Map<number, { source: string; outline: HTMLElement }>();
     private readonly editor: EditorView;
     private readonly editability = new Compartment();
     private readonly status = document.createElement('div');
+    private readonly validationSummary = document.createElement('div');
+    private readonly validationDetails = document.createElement('ul');
     private readonly applyButton = document.createElement('button');
     private readonly downloadButton = document.createElement('button');
     private files: EcoreSourceFile[] = [];
     private selectedIndex = 0;
     private applying = false;
     private view: 'xml' | 'model' = 'xml';
+    private validation?: EcoreSourceValidation;
+    private validationTimer?: number;
+    private validationRevision = 0;
+    private propertiesDialog?: HTMLDialogElement;
 
-    constructor(onApply: () => void, private readonly onEdit: () => void) {
+    constructor(
+        onApply: () => void,
+        private readonly onEdit: () => void,
+        private readonly onValidate: (files: EcoreSourceFile[]) => Promise<EcoreSourceValidation>
+    ) {
         this.root.className = 'ecore-source-editor';
         this.root.setAttribute('aria-label', 'Ecore source editor');
         this.root.hidden = true;
         this.root.innerHTML = '<header class="ecore-source-header"><h1>Ecore Source</h1></header>';
 
         const header = this.root.querySelector('header')!;
-        const viewSwitch = document.createElement('div');
+        const viewSwitch = this.viewSwitch;
         viewSwitch.className = 'ecore-view-switch';
         viewSwitch.dataset.view = this.view;
         viewSwitch.setAttribute('role', 'group');
@@ -45,7 +73,6 @@ export class EcoreSourceEditor {
         viewSwitch.addEventListener('change', event => {
             if (event.target instanceof HTMLInputElement) {
                 this.setView(event.target.value === 'model' ? 'model' : 'xml');
-                viewSwitch.dataset.view = this.view;
             }
         });
         this.downloadButton.type = 'button';
@@ -55,7 +82,11 @@ export class EcoreSourceEditor {
         this.applyButton.textContent = 'Apply Ecore files';
         this.applyButton.className = 'ecore-source-apply';
         this.applyButton.addEventListener('click', onApply);
-        header.append(viewSwitch, this.downloadButton, this.applyButton);
+        const validateButton = document.createElement('button');
+        validateButton.type = 'button';
+        validateButton.textContent = 'Validate';
+        validateButton.addEventListener('click', () => this.scheduleValidation(0));
+        header.append(viewSwitch, this.downloadButton, validateButton, this.applyButton);
 
         const content = document.createElement('div');
         content.className = 'ecore-source-content';
@@ -84,7 +115,20 @@ export class EcoreSourceEditor {
 
         this.status.className = 'ecore-source-status';
         this.status.setAttribute('role', 'status');
-        this.root.append(content, this.status);
+        const footer = document.createElement('footer');
+        footer.className = 'ecore-source-footer';
+        const validationPanel = document.createElement('section');
+        validationPanel.className = 'ecore-source-validation';
+        validationPanel.setAttribute('aria-label', 'Ecore validation');
+        this.validationSummary.setAttribute('role', 'status');
+        validationPanel.append(this.validationSummary, this.validationDetails);
+        footer.append(validationPanel, this.status);
+        this.modelMenu.className = 'ecore-model-context-menu';
+        this.modelMenu.setAttribute('popover', 'auto');
+        this.editModelButton.type = 'button';
+        this.editModelButton.textContent = 'Edit properties';
+        this.modelMenu.append(this.editModelButton);
+        this.root.append(content, footer, this.modelMenu);
     }
 
     attach(): void {
@@ -92,6 +136,7 @@ export class EcoreSourceEditor {
     }
 
     loadFiles(files: EcoreSourceFile[]): void {
+        this.validation = undefined;
         this.files = files.map(file => ({ ...file })).sort((left, right) => left.filename.localeCompare(right.filename));
         this.modelViews.clear();
         this.fileList.replaceChildren();
@@ -104,6 +149,7 @@ export class EcoreSourceEditor {
             this.fileList.append(button);
         });
         this.selectFile(0);
+        if (!this.root.hidden) this.scheduleValidation();
     }
 
     getFiles(): EcoreSourceFile[] {
@@ -111,13 +157,20 @@ export class EcoreSourceEditor {
     }
 
     setVisible(visible: boolean): void {
+        const changed = this.root.hidden === visible;
         this.root.hidden = !visible;
+        if (!visible) this.closeModelEditing();
         document.body.classList.toggle('ecore-source-mode', visible);
         if (visible && this.view === 'xml') this.editor.requestMeasure();
+        if (changed) {
+            if (visible) this.scheduleValidation();
+            else this.cancelValidation();
+        }
     }
 
     setApplying(applying: boolean): void {
         this.applying = applying;
+        if (applying) this.closeModelEditing();
         this.applyButton.disabled = applying;
         this.editor.dispatch({ effects: this.editability.reconfigure(this.editabilityExtensions()) });
     }
@@ -128,11 +181,13 @@ export class EcoreSourceEditor {
     }
 
     private selectFile(index: number): void {
+        this.closeModelEditing();
         const file = this.files[index];
         this.selectedIndex = index;
         this.filename.textContent = file?.filename ?? '';
         this.downloadButton.disabled = !file;
         this.editor.setState(this.createEditorState(file?.content ?? ''));
+        this.showXmlDiagnostic();
         this.editor.scrollDOM.scrollTo(0, 0);
         if (this.view === 'model') {
             this.updateModelView();
@@ -148,7 +203,10 @@ export class EcoreSourceEditor {
     }
 
     private setView(view: 'xml' | 'model'): void {
+        if (view === 'xml') this.closeModelEditing();
         this.view = view;
+        this.viewSwitch.dataset.view = view;
+        this.viewSwitch.querySelector<HTMLInputElement>(`input[value="${view}"]`)!.checked = true;
         this.editorHost.hidden = view === 'model';
         this.modelHost.hidden = view === 'xml';
         if (view === 'model') {
@@ -158,7 +216,7 @@ export class EcoreSourceEditor {
         }
     }
 
-    private updateModelView(): void {
+    private updateModelView(preserveExpansion = false): void {
         const file = this.files[this.selectedIndex];
         if (!file) {
             this.modelHost.replaceChildren();
@@ -166,10 +224,57 @@ export class EcoreSourceEditor {
         }
         let entry = this.modelViews.get(this.selectedIndex);
         if (!entry || entry.source !== file.content) {
-            entry = { source: file.content, outline: renderEcoreModel(file.content) };
+            const outline = renderEcoreModel(file.content, (row, item, x, y) => this.openModelMenu(row, item, x, y));
+            if (preserveExpansion && entry) {
+                const expansion = new Map(Array.from(entry.outline.querySelectorAll('details')).map(details =>
+                    [details.firstElementChild?.getAttribute('data-ecore-element'), details.open]));
+                outline.querySelectorAll('details').forEach(details => {
+                    const open = expansion.get(details.firstElementChild?.getAttribute('data-ecore-element'));
+                    if (open !== undefined) details.open = open;
+                });
+            }
+            entry = { source: file.content, outline };
             this.modelViews.set(this.selectedIndex, entry);
         }
         if (this.modelHost.firstChild !== entry.outline) this.modelHost.replaceChildren(entry.outline);
+    }
+
+    private openModelMenu(row: HTMLElement, item: EcoreModelElement, x: number, y: number): void {
+        if (this.applying) return;
+        const file = this.files[this.selectedIndex];
+        const source = file.content;
+        this.editModelButton.onclick = () => {
+            this.modelMenu.hidePopover();
+            if (this.applying || this.files[this.selectedIndex] !== file || file.content !== source) return;
+            const rowId = row.dataset.ecoreElement;
+            const dialog = showEcoreModelProperties(item, this.root, edits => {
+                if (this.applying || this.files[this.selectedIndex] !== file || file.content !== source) return;
+                try {
+                    const changes = modelAttributeChanges(this.editor.state.doc.toString(), edits);
+                    if (!changes.length) return;
+                    this.editor.dispatch({ changes, userEvent: 'input' });
+                    this.updateModelView(true);
+                } catch (error) {
+                    this.setStatus(error instanceof Error ? error.message : String(error), true);
+                }
+            });
+            this.propertiesDialog = dialog;
+            dialog.addEventListener('close', () => {
+                if (this.propertiesDialog === dialog) this.propertiesDialog = undefined;
+                if (this.files[this.selectedIndex] === file && this.view === 'model' && !this.root.hidden) {
+                    this.modelHost.querySelector<HTMLElement>(`[data-ecore-element="${rowId}"]`)?.focus({ preventScroll: true });
+                }
+            }, { once: true });
+        };
+        this.modelMenu.showPopover();
+        this.modelMenu.style.left = `${Math.max(0, Math.min(x, window.innerWidth - this.modelMenu.offsetWidth))}px`;
+        this.modelMenu.style.top = `${Math.max(0, Math.min(y, window.innerHeight - this.modelMenu.offsetHeight))}px`;
+        this.editModelButton.focus();
+    }
+
+    private closeModelEditing(): void {
+        if (this.modelMenu.matches(':popover-open')) this.modelMenu.hidePopover();
+        this.propertiesDialog?.close();
     }
 
     private createEditorState(doc: string): EditorState {
@@ -178,6 +283,7 @@ export class EcoreSourceEditor {
             extensions: [
                 basicSetup,
                 xml(),
+                lintGutter(),
                 this.editability.of(this.editabilityExtensions()),
                 EditorView.contentAttributes.of({ 'aria-labelledby': this.filename.id, spellcheck: 'false' }),
                 EditorView.updateListener.of(update => {
@@ -185,6 +291,7 @@ export class EcoreSourceEditor {
                     if (update.docChanged && file) {
                         file.content = update.state.doc.toString();
                         this.onEdit();
+                        this.scheduleValidation();
                     }
                 })
             ]
@@ -193,6 +300,86 @@ export class EcoreSourceEditor {
 
     private editabilityExtensions() {
         return [EditorState.readOnly.of(this.applying), EditorView.editable.of(!this.applying)];
+    }
+
+    private cancelValidation(): void {
+        this.validationRevision++;
+        window.clearTimeout(this.validationTimer);
+    }
+
+    private scheduleValidation(delay = 450): void {
+        this.cancelValidation();
+        if (this.root.hidden || !this.files.length) return;
+        const revision = this.validationRevision;
+        this.validationSummary.textContent = 'Checking Ecore files…';
+        this.validationSummary.removeAttribute('data-severity');
+        this.validationDetails.replaceChildren();
+        this.validationTimer = window.setTimeout(() => { void this.validate(revision); }, delay);
+    }
+
+    private async validate(revision: number): Promise<void> {
+        let result: EcoreSourceValidation;
+        try {
+            result = await this.onValidate(this.getFiles());
+        } catch (error) {
+            if (revision !== this.validationRevision) return;
+            this.validation = undefined;
+            this.showXmlDiagnostic();
+            this.validationSummary.textContent = error instanceof Error ? error.message : String(error);
+            return;
+        }
+        if (revision !== this.validationRevision) return;
+        this.validation = result;
+        this.showXmlDiagnostic();
+        const { error, warnings } = result;
+        this.validationSummary.textContent = error ? 'Ecore validation found an error'
+            : warnings.length ? 'Ecore validation passed with warnings' : 'Ecore validation passed';
+        this.validationSummary.dataset.severity = error ? 'error' : warnings.length ? 'warning' : 'success';
+        this.validationDetails.replaceChildren();
+        if (error) {
+            const item = document.createElement('li');
+            if (error.filename) {
+                const link = document.createElement('button');
+                link.type = 'button';
+                link.textContent = error.line ? `${error.filename}:${error.line}:${error.column ?? 1}` : error.filename;
+                link.title = 'Open this location in XML';
+                link.addEventListener('click', () => this.openDiagnostic(error));
+                item.append(link, ' ');
+            }
+            item.append(error.message);
+            this.validationDetails.append(item);
+        }
+        for (const warning of warnings) {
+            const item = document.createElement('li');
+            item.textContent = warning;
+            this.validationDetails.append(item);
+        }
+    }
+
+    private openDiagnostic(error: EcoreSourceError): void {
+        const index = this.files.findIndex(file => file.filename === error.filename);
+        if (index < 0) return;
+        if (index !== this.selectedIndex) this.selectFile(index);
+        this.setView('xml');
+        const { from } = this.diagnosticRange(error);
+        this.editor.dispatch({ selection: { anchor: from }, effects: EditorView.scrollIntoView(from, { y: 'center' }) });
+        this.editor.focus();
+    }
+
+    private diagnosticRange(error: EcoreSourceError): { from: number; to: number } {
+        const doc = this.editor.state.doc;
+        const line = doc.line(Math.min(error.line ?? 1, doc.lines));
+        const from = Math.min(line.from + (error.column ?? 1) - 1, Math.max(line.from, line.to - 1));
+        return { from, to: line.to };
+    }
+
+    private showXmlDiagnostic(): void {
+        const error = this.validation?.error;
+        const file = this.files[this.selectedIndex];
+        const diagnostics = error && file && error.filename === file.filename
+            ? [{ ...this.diagnosticRange(error), severity: 'error' as const, message: error.message }]
+            : [];
+        this.editor.dispatch(setDiagnostics(this.editor.state, diagnostics));
     }
 
     private downloadFile(): void {

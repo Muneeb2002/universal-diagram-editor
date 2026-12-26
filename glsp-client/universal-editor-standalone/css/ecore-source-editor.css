@@ -196,8 +196,45 @@ summary.ecore-model-row {
     border-radius: 4px;
 }
 
-summary.ecore-model-row:hover {
+.ecore-model-row:hover,
+.ecore-model-row:focus-visible {
     background: #eef5fb;
+}
+
+.ecore-model-context-menu {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    padding: 4px;
+    border: 1px solid #dcdfe4;
+    border-radius: 6px;
+    background: white;
+    box-shadow: 0 2px 8px #15263826;
+}
+
+.ecore-model-context-menu button {
+    border-color: transparent;
+}
+
+.ecore-model-context-menu button:hover,
+.ecore-model-context-menu button:focus-visible {
+    background: #eef5fb;
+}
+
+.ecore-model-properties {
+    box-sizing: border-box;
+    width: min(460px, calc(100vw - 32px));
+    min-width: 0;
+    max-height: calc(100vh - 32px);
+    border: 1px solid #dcdfe4;
+}
+
+.ecore-model-properties::backdrop {
+    background: #0006;
+}
+
+.ecore-model-property {
+    display: block;
 }
 
 .ecore-model-children {
@@ -215,19 +252,44 @@ summary.ecore-model-row:hover {
     color: #4e5b6a;
 }
 
-.ecore-source-status {
+.ecore-source-footer {
     max-height: 25vh;
     overflow: auto;
-    padding: 8px 12px;
     border-top: 1px solid #dcdfe4;
     font-size: 12px;
-    white-space: pre-wrap;
     overflow-wrap: anywhere;
 }
+
+.ecore-source-status,
+.ecore-source-validation {
+    padding: 8px 12px;
+}
+
+.ecore-source-status { white-space: pre-wrap; }
+.ecore-source-status:empty,
+.ecore-source-validation ul:empty { display: none; }
 
 .ecore-source-status.ecore-source-error {
     background: #fff0ee;
     color: #94281f;
+}
+
+.ecore-source-validation {
+    background: #f6f8fa;
+}
+
+.ecore-source-validation [data-severity="error"] { color: #94281f; }
+.ecore-source-validation [data-severity="warning"] { color: #765200; }
+.ecore-source-validation [data-severity="success"] { color: #24633b; }
+.ecore-source-validation ul { margin: 4px 0 0; padding-inline-start: 1.5em; }
+.ecore-source-validation li + li { margin-top: 4px; }
+.ecore-source-validation li > button {
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: #005b9d;
+    font: inherit;
+    text-decoration: underline;
 }
 
 @media (max-width: 680px) {

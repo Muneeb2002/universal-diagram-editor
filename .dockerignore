@@ -1,0 +1,14 @@
+.git
+.github
+**/.env
+**/.env.*
+**/node_modules
+**/*.tsbuildinfo
+**/*.log
+glsp-client/packages/*/lib
+glsp-server/packages/*/lib
+glsp-client/universal-editor-standalone/lib
+glsp-client/universal-editor-standalone/app/bundle.js*
+glsp-client/universal-editor-standalone/app/*.ttf
+glsp-server/universal-editor-server/lib
+glsp-server/universal-editor-server-bundled/wf-glsp-server-*.js*

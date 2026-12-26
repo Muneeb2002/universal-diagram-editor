@@ -1,9 +1,15 @@
 const ECORE_NS = 'http://www.eclipse.org/emf/2002/Ecore';
+const XMI_NS = 'http://www.omg.org/XMI';
 const XSI_NS = 'http://www.w3.org/2001/XMLSchema-instance';
 
-interface ModelItem {
-    keyword: string;
+export interface EcoreModelElement {
+    element: Element;
+    kind: string;
     name: string;
+}
+
+interface ModelItem extends EcoreModelElement {
+    keyword: string;
     detail?: string;
     children?: ModelItem[];
     expanded?: boolean;
@@ -31,7 +37,9 @@ function readableReference(reference: string): string {
 
 function typedReference(element: Element, attribute: string): string {
     // Ecore may prefix a reference with its metaclass, as in "ecore:EDataType URI".
-    const value = element.getAttribute(attribute)?.trim().split(/\s+/).at(-1);
+    const reference = element.getAttribute(attribute) ??
+        Array.from(element.children).find(child => child.localName === attribute)?.getAttribute('href');
+    const value = reference?.trim().split(/\s+/).at(-1);
     return value ? readableReference(value) : '';
 }
 
@@ -58,7 +66,7 @@ function multiplicity(element: Element): string {
 function toModelItem(element: Element): ModelItem | undefined {
     const kind = element.getAttributeNS(XSI_NS, 'type')?.split(':').at(-1) ??
         elementKinds[element.localName] ?? (element.namespaceURI === ECORE_NS ? element.localName : undefined);
-    const name = element.getAttribute('name') || '(unnamed)';
+    const target = { element, kind: kind ?? '', name: element.getAttribute('name') || '(unnamed)' };
     const children = (): ModelItem[] => Array.from(element.children).flatMap(child => {
         const item = toModelItem(child);
         return item ? [item] : [];
@@ -66,26 +74,27 @@ function toModelItem(element: Element): ModelItem | undefined {
 
     switch (kind) {
         case 'EPackage':
-            return { keyword: 'package', name, children: children(), expanded: true };
+            return { ...target, keyword: 'package', children: children(), expanded: true };
         case 'EClass': {
             const genericSupers = Array.from(element.children).filter(child => child.localName === 'eGenericSuperTypes');
-            const parents = genericSupers.length
-                ? genericSupers.map(genericType)
-                : (element.getAttribute('eSuperTypes') ?? '').split(/\s+/)
-                    .filter(reference => reference && !reference.endsWith(':EClass')).map(readableReference);
+            const superTypes = element.getAttribute('eSuperTypes')?.split(/\s+/) ??
+                Array.from(element.children).filter(child => child.localName === 'eSuperTypes')
+                    .map(child => child.getAttribute('href') ?? '');
+            const parents = genericSupers.length ? genericSupers.map(genericType)
+                : superTypes.filter(reference => reference && !reference.endsWith(':EClass')).map(readableReference);
             const keyword = element.getAttribute('interface') === 'true'
                 ? 'interface' : element.getAttribute('abstract') === 'true' ? 'abstract class' : 'class';
-            return { keyword, name, detail: parents.length ? `extends ${parents.join(', ')}` : undefined, children: children() };
+            return { ...target, keyword, detail: parents.length ? `extends ${parents.join(', ')}` : undefined, children: children() };
         }
         case 'EEnum':
-            return { keyword: 'enum', name, children: children() };
+            return { ...target, keyword: 'enum', children: children() };
         case 'EDataType':
-            return { keyword: 'datatype', name, detail: element.getAttribute('instanceClassName') ?? undefined, children: children() };
+            return { ...target, keyword: 'datatype', detail: element.getAttribute('instanceClassName') ?? undefined, children: children() };
         case 'EEnumLiteral': {
             const value = element.getAttribute('value');
             const literal = element.getAttribute('literal');
-            const detail = [value === null ? '' : `= ${value}`, literal && literal !== name ? JSON.stringify(literal) : ''].filter(Boolean).join(' ');
-            return { keyword: 'literal', name, detail };
+            const detail = [value === null ? '' : `= ${value}`, literal && literal !== target.name ? JSON.stringify(literal) : ''].filter(Boolean).join(' ');
+            return { ...target, keyword: 'literal', detail };
         }
         case 'EAttribute':
         case 'EReference':
@@ -101,34 +110,49 @@ function toModelItem(element: Element): ModelItem | undefined {
                 opposite ? `opposite ${opposite}` : '',
                 defaultValue !== null ? `= ${JSON.stringify(defaultValue)}` : ''
             ].filter(Boolean).join(' ');
-            return { keyword, name, detail };
+            return { ...target, keyword, detail };
         }
         case 'EOperation': {
             const returnType = typeOf(element);
             return {
-                keyword: 'operation', name: `${name}()`,
+                ...target, keyword: 'operation',
                 detail: returnType ? `: ${returnType} ${multiplicity(element)}` : undefined, children: children()
             };
         }
         case 'ETypeParameter': {
             const bounds = Array.from(element.children).filter(child => child.localName === 'eBounds').map(genericType);
-            return { keyword: 'type parameter', name, detail: bounds.length ? `extends ${bounds.join(' & ')}` : undefined };
+            return { ...target, keyword: 'type parameter', detail: bounds.length ? `extends ${bounds.join(' & ')}` : undefined };
         }
         default:
             return undefined;
     }
 }
 
-function renderItem(item: ModelItem): HTMLElement {
+type OpenModelMenu = (row: HTMLElement, item: EcoreModelElement, x: number, y: number) => void;
+
+function renderItem(item: ModelItem, indexes: Map<Element, number>, openMenu: OpenModelMenu): HTMLElement {
     const hasChildren = !!item.children?.length;
-    const row = document.createElement(hasChildren ? 'summary' : 'div');
+    const row: HTMLElement = document.createElement(hasChildren ? 'summary' : 'div');
     row.className = 'ecore-model-row';
     const keyword = document.createElement('span');
     keyword.className = 'ecore-model-keyword';
     keyword.textContent = item.keyword;
     const name = document.createElement('strong');
-    name.textContent = item.name;
+    name.textContent = item.kind === 'EOperation' ? `${item.name}()` : item.name;
     row.append(keyword, ' ', name);
+    row.tabIndex = 0;
+    row.dataset.ecoreElement = String(indexes.get(item.element));
+    row.addEventListener('contextmenu', event => {
+        event.preventDefault();
+        event.stopPropagation();
+        openMenu(row, item, event.clientX, event.clientY);
+    });
+    row.addEventListener('keydown', event => {
+        if (event.key !== 'ContextMenu' && !(event.shiftKey && event.key === 'F10')) return;
+        event.preventDefault();
+        const { left, bottom } = row.getBoundingClientRect();
+        openMenu(row, item, left, bottom);
+    });
     if (item.detail) {
         const detail = document.createElement('span');
         detail.className = 'ecore-model-detail';
@@ -141,24 +165,29 @@ function renderItem(item: ModelItem): HTMLElement {
     details.open = !!item.expanded;
     const contents = document.createElement('div');
     contents.className = 'ecore-model-children';
-    contents.append(...item.children.map(renderItem));
+    contents.append(...item.children.map(child => renderItem(child, indexes, openMenu)));
     details.append(row, contents);
     return details;
 }
 
-export function renderEcoreModel(source: string): HTMLElement {
+export function renderEcoreModel(source: string, openMenu: OpenModelMenu): HTMLElement {
     const xml = new DOMParser().parseFromString(source, 'application/xml');
     const root = xml.documentElement;
+    const packageElement = root.namespaceURI === XMI_NS && root.localName === 'XMI' && root.children.length === 1
+        ? root.firstElementChild! : root;
     const view = document.createElement('div');
     if (xml.doctype || xml.getElementsByTagNameNS('*', 'parsererror').length) {
         view.className = 'ecore-model-message';
         view.textContent = 'The file needs well-formed Ecore XML. Switch to XML to revise it.';
-    } else if (root.localName !== 'EPackage' || root.namespaceURI !== ECORE_NS) {
+    } else if (packageElement.localName !== 'EPackage' || packageElement.namespaceURI !== ECORE_NS) {
         view.className = 'ecore-model-message';
         view.textContent = 'No Ecore package found in this file.';
     } else {
-        const model = toModelItem(root);
-        if (model) view.append(renderItem(model));
+        const model = toModelItem(packageElement);
+        if (model) {
+            const indexes = new Map(Array.from(xml.getElementsByTagName('*')).map((element, index) => [element, index]));
+            view.append(renderItem(model, indexes, openMenu));
+        }
     }
     return view;
 }

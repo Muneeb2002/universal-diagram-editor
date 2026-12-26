@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@codemirror/lang-xml": "^6.1.0",
+    "@codemirror/lint": "^6.0.0",
     "@codemirror/state": "^6.7.6",
     "@eclipse-glsp/client": "2.6.0-next",
     "codemirror": "^6.0.2",

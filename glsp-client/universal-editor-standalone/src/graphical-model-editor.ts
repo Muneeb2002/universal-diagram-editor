@@ -5,10 +5,10 @@ import { GLSPActionDispatcher } from '@eclipse-glsp/client';
 import { createSaveGraphicalModelAction } from './ecore-client-actions';
 import { parseGraphicalModel, serializeGraphicalEcore } from './graphical-model-format';
 import { getVisualSize, isQuarterTurn, resizeGroupProperty, resizeLinkedComponents, CompositeGrowth, ResizeDimension, ResizeLinks } from './composite-resize';
+import type { ChildBindingMode } from './child-binding';
 
 export const SUPPORTED_SHAPE_TYPES = ['rectangle', 'circle', 'line', 'arrow', 'custom-svg', 'composite'] as const;
 export type SupportedShapeType = typeof SUPPORTED_SHAPE_TYPES[number];
-export type ChildBindingMode = 'none' | 'inside' | 'on' | 'both';
 
 export interface GraphicalElement extends ResizeLinks, CompositeGrowth {
     id: string;
@@ -33,6 +33,30 @@ export interface GraphicalElement extends ResizeLinks, CompositeGrowth {
     components?: GraphicalElement[];
     rotation?: number;
     selected?: boolean;
+}
+
+function defaultGraphicalElement(id: string, name: string, type: string, x: number, y: number): GraphicalElement {
+    return {
+        id, name, type, x, y,
+        width: type === 'line' ? 120 : 100,
+        height: type === 'line' ? 8 : 80,
+        resizeHorizontal: true,
+        resizeVertical: true,
+        color: '#333333',
+        fillColor: '#E3F2FD',
+        filled: false,
+        lineThickness: 2,
+        lineStyle: 'solid',
+        arrowType: type === 'arrow' ? 'filled-triangle' : undefined,
+        rotation: 0
+    };
+}
+
+export function createStarterGraphicalShapes(): GraphicalElement[] {
+    return [
+        defaultGraphicalElement('element_1', 'Rectangle', 'rectangle', 20, 20),
+        { ...defaultGraphicalElement('element_2', 'Arrow', 'arrow', 150, 20), height: 20 }
+    ];
 }
 
 export class GraphicalModelEditor {
@@ -508,26 +532,11 @@ export class GraphicalModelEditor {
 
     private createElement(type: string, x: number, y: number, svgContent?: string, width?: number, height?: number): void {
         const normalizedType = SUPPORTED_SHAPE_TYPES.includes(type as any) ? type : 'rectangle';
-        const isLine = normalizedType === 'line';
-        const element: GraphicalElement = {
-            id: `element_${this.nextElementId++}`,
-            name: `Element ${this.nextElementId - 1}`,
-            type: normalizedType,
-            x,
-            y,
-            width: width ?? (isLine ? 120 : 100),
-            height: height ?? (isLine ? 8 : 80),
-            resizeHorizontal: true,
-            resizeVertical: true,
-            color: '#333333',
-            fillColor: '#E3F2FD',
-            filled: false,
-            lineThickness: 2,
-            lineStyle: 'solid',
-            arrowType: normalizedType === 'arrow' ? 'filled-triangle' : undefined,
-            svgContent: normalizedType === 'custom-svg' ? svgContent : undefined,
-            rotation: 0
-        };
+        const index = this.nextElementId++;
+        const element = defaultGraphicalElement(`element_${index}`, `Element ${index}`, normalizedType, x, y);
+        element.width = width ?? element.width;
+        element.height = height ?? element.height;
+        if (normalizedType === 'custom-svg') element.svgContent = svgContent;
 
         this.elements.set(element.id, element);
         this.renderElement(element);
@@ -1063,7 +1072,6 @@ export class GraphicalModelEditor {
                     <label style="display: block; margin-bottom: 5px; font-weight: 500; color: #555;">Shape Type:</label>
                     <input type="text" value="${element.type === 'custom-svg' ? 'Custom SVG' : element.type}" disabled style="width: 100%; padding: 6px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; background: #f5f5f5;">
                 </div>
-                ${element.type !== 'composite' ? this.renderChildBindingSelect(element) : ''}
                 <label style="display: block; font-size: 12px; color: #555;">Lane layout
                     <select id="propLaneLayout" style="box-sizing: border-box; width: 100%; margin-top: 4px; padding: 6px;">
                         <option value="">Free placement</option>
@@ -1158,7 +1166,6 @@ export class GraphicalModelEditor {
 
         // Setup property change listeners
         const nameInput = this.propertiesPanel.querySelector('#propName') as HTMLInputElement;
-        const childBindingSelect = this.propertiesPanel.querySelector('#propChildBinding') as HTMLSelectElement | null;
         const laneLayout = this.propertiesPanel.querySelector<HTMLSelectElement>('#propLaneLayout')!;
         const bandLabel = this.propertiesPanel.querySelector<HTMLLabelElement>('#propLaneLayoutBandLabel')!;
         const band = this.propertiesPanel.querySelector<HTMLSelectElement>('#propLaneLayoutBand')!;
@@ -1241,13 +1248,6 @@ export class GraphicalModelEditor {
         if (arrowTypeSelect) {
             arrowTypeSelect.addEventListener('change', updateElement);
         }
-        if (childBindingSelect) {
-            childBindingSelect.addEventListener('change', () => {
-                if (!this.selectedElement) return;
-                this.selectedElement.childBinding = childBindingSelect.value as ChildBindingMode;
-            });
-        }
-
         this.setupCompositePropertyListeners(element, widthInput, heightInput);
 
         deleteBtn.addEventListener('click', () => {
@@ -1303,45 +1303,12 @@ export class GraphicalModelEditor {
                                 ${this.renderResizeLink(index, 'width')}
                                 ${this.renderResizeLink(index, 'height')}
                                 ${this.renderComponentGrowthSelect(component, index)}
-                                ${this.renderChildBindingSelect(component, index)}
                             </div>
                         </div>
                     `;}).join('')}
                 </div>
             </div>
         `;
-    }
-
-    private renderChildBindingSelect(element: GraphicalElement, componentIndex?: number): string {
-        const effective = this.getEffectiveChildBinding(element, componentIndex !== undefined);
-        const id = componentIndex === undefined ? 'id="propChildBinding"' : '';
-        const data = componentIndex === undefined ? '' : `data-component-binding data-component-index="${componentIndex}"`;
-        const lineOptions = `
-            <option value="none" ${effective === 'none' ? 'selected' : ''}>Disabled</option>
-            <option value="on" ${effective === 'on' ? 'selected' : ''}>On line</option>
-        `;
-        const shapeOptions = `
-            <option value="none" ${effective === 'none' ? 'selected' : ''}>Disabled</option>
-            <option value="inside" ${effective === 'inside' ? 'selected' : ''}>Inside</option>
-            <option value="on" ${effective === 'on' ? 'selected' : ''}>On edge</option>
-            <option value="both" ${effective === 'both' ? 'selected' : ''}>Inside or on edge</option>
-        `;
-        return `<label style="display: block; font-size: 11px; font-weight: 500; color: #555;">Physically bind children
-            <select ${id} ${data} style="box-sizing: border-box; width: 100%; margin-top: 4px; padding: 6px; border: 1px solid #ccc; border-radius: 3px; font-size: 12px;">
-                ${element.type === 'line' ? lineOptions : shapeOptions}
-            </select>
-        </label>`;
-    }
-
-    private getEffectiveChildBinding(element: GraphicalElement, isSubcomponent: boolean): ChildBindingMode {
-        if (element.type === 'line') {
-            return element.childBinding === 'none' ? 'none' : 'on';
-        }
-        if (element.childBinding === 'none' || element.childBinding === 'inside' ||
-            element.childBinding === 'on' || element.childBinding === 'both') {
-            return element.childBinding;
-        }
-        return isSubcomponent ? 'none' : 'inside';
     }
 
     private renderComponentNumberInput(index: number, property: string, label: string, value: number, min: number): string {
@@ -1490,15 +1457,6 @@ export class GraphicalModelEditor {
             select.addEventListener('change', () => {
                 component.growWidthWithComposite = select.value === 'width' || select.value === 'both' || undefined;
                 component.growHeightWithComposite = select.value === 'height' || select.value === 'both' || undefined;
-            });
-        });
-
-        this.propertiesPanel.querySelectorAll<HTMLSelectElement>('select[data-component-binding]').forEach(select => {
-            select.addEventListener('change', () => {
-                const index = Number(select.dataset.componentIndex);
-                const component = element.components?.[index];
-                if (!component) return;
-                component.childBinding = select.value as ChildBindingMode;
             });
         });
 

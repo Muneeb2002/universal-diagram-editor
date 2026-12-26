@@ -5,10 +5,11 @@ import { GLSPActionDispatcher } from '@eclipse-glsp/client';
 import { createSaveMetamodelAction, createSwitchModeAction, CreationContainerPath, SaveInstanceAction, LoadInstanceAction, LoadMetamodelResponse } from './ecore-client-actions';
 import { RequestAction, ResponseAction } from '@eclipse-glsp/protocol';
 import { CreateMetamodelDialog } from './ui/dialogs/create-metamodel-dialog';
-import { EcoreSourceEditor, EcoreSourceFile } from './ecore-source-editor';
-import type { GraphicalElement } from './graphical-model-editor';
+import { chooseGraphicallyRepresentedClasses } from './ui/dialogs/graphically-represented-classes-dialog';
+import { EcoreSourceEditor, EcoreSourceFile, EcoreSourceValidation } from './ecore-source-editor';
+import { createStarterGraphicalShapes, GraphicalElement } from './graphical-model-editor';
 import type { EcoreToolbar } from './ecore-toolbar';
-import { parseGraphicalModel, readCreationContainerPaths } from './graphical-model-format';
+import { parseGraphicalModel, readCreationContainerPaths, serializeGraphicalEcore, updateGraphicalClassSelection } from './graphical-model-format';
 import { downloadEditorProjectZip, ProjectFile, readEditorProjectZip, readProjectMappings } from './editor-project-zip';
 import type { ShapeMapping } from './ui/dialogs/shape-mapping-dialog';
 
@@ -38,6 +39,15 @@ interface RequestEditorProject extends RequestAction<EditorProjectResponse> {
     includeEcoreSources: boolean;
 }
 
+interface EcoreSourceValidationResponse extends ResponseAction, EcoreSourceValidation {
+    kind: 'validateEcoreSourceResponse';
+}
+
+interface ValidateEcoreSourceRequest extends RequestAction<EcoreSourceValidationResponse> {
+    kind: 'validateEcoreSource';
+    files: EcoreSourceFile[];
+}
+
 export class LeftSidebar {
     private sidebar: HTMLDivElement;
     private actionDispatcher: GLSPActionDispatcher | null = null;
@@ -59,8 +69,8 @@ export class LeftSidebar {
     private saveInstanceButton: HTMLButtonElement | null = null;
     private loadInstanceButton: HTMLButtonElement | null = null;
     private mapShapesBtn: HTMLButtonElement | null = null;
-    private readonly selectGraphicalModelButton = document.createElement('button');
-    private readonly selectedGraphicalModelLabel = document.createElement('div');
+    private readonly graphicalClassSection = document.createElement('section');
+    private readonly graphicalClassStatus = document.createElement('div');
     private readonly importProjectButton = document.createElement('button');
     private readonly downloadProjectButton = document.createElement('button');
     private readonly projectStatus = document.createElement('div');
@@ -74,7 +84,8 @@ export class LeftSidebar {
     private createMetamodelDialog: CreateMetamodelDialog;
     private readonly ecoreSourceEditor = new EcoreSourceEditor(
         () => { void this.applyEcoreSource(); },
-        () => this.queueEcoreDraftSave()
+        () => this.queueEcoreDraftSave(),
+        files => this.validateEcoreSource(files)
     );
     private ecoreSourceName?: string;
     private ecoreGraphicalModel?: SelectedGraphicalModel;
@@ -108,14 +119,7 @@ export class LeftSidebar {
             overflow-x: hidden;
         `;
 
-        const metamodelLabel = document.createElement('div');
-        metamodelLabel.textContent = 'Ecore model:';
-        metamodelLabel.style.cssText = 'font-weight: 600; font-size: 12px; margin-top: 4px; margin-bottom: 6px; color:#444;';
-        this.sidebar.appendChild(metamodelLabel);
-
-        const loadBtn = document.createElement('button');
-        loadBtn.textContent = 'Load Ecore model';
-        loadBtn.style.cssText = `
+        const fileButtonStyle = `
             width: 100%;
             padding: 8px 12px;
             background: #007acc;
@@ -125,18 +129,14 @@ export class LeftSidebar {
             cursor: pointer;
             font-size: 12px;
         `;
-        loadBtn.title = 'Select one JSON metamodel or all related .ecore files together';
-        loadBtn.addEventListener('click', () => this.selectMetamodelFiles());
-        this.sidebar.appendChild(loadBtn);
-
         this.importProjectButton.type = 'button';
         this.importProjectButton.textContent = 'Import project ZIP';
-        this.importProjectButton.style.cssText = loadBtn.style.cssText;
+        this.importProjectButton.style.cssText = fileButtonStyle;
         this.importProjectButton.disabled = true;
         this.importProjectButton.addEventListener('click', () => this.selectProjectZip());
         this.downloadProjectButton.type = 'button';
         this.downloadProjectButton.textContent = 'Download project ZIP';
-        this.downloadProjectButton.style.cssText = loadBtn.style.cssText;
+        this.downloadProjectButton.style.cssText = fileButtonStyle;
         this.downloadProjectButton.disabled = true;
         this.downloadProjectButton.addEventListener('click', () => {
             void this.transferProject('Preparing project ZIP…', () => this.downloadProject());
@@ -145,6 +145,17 @@ export class LeftSidebar {
         this.projectStatus.style.cssText = 'font-size: 12px; line-height: 1.4; overflow-wrap: anywhere;';
         this.projectStatus.hidden = true;
         this.sidebar.append(this.importProjectButton, this.downloadProjectButton, this.projectStatus);
+
+        const metamodelLabel = document.createElement('div');
+        metamodelLabel.textContent = 'Ecore model:';
+        metamodelLabel.style.cssText = 'font-weight: 600; font-size: 12px; margin-top: 4px; margin-bottom: 6px; color:#444;';
+
+        const loadBtn = document.createElement('button');
+        loadBtn.textContent = 'Load Ecore model';
+        loadBtn.style.cssText = fileButtonStyle;
+        loadBtn.title = 'Select one JSON metamodel or all related .ecore files together';
+        loadBtn.addEventListener('click', () => this.selectMetamodelFiles());
+        this.sidebar.append(metamodelLabel, loadBtn);
 
         const saveMetamodelBtn = document.createElement('button');
         saveMetamodelBtn.textContent = 'Save Ecore model';
@@ -265,19 +276,28 @@ export class LeftSidebar {
         this.sidebar.appendChild(this.savedGraphicalModelsContainer);
         this.renderSavedGraphicalModels();
 
+        this.graphicalClassSection.className = 'graphical-class-section';
+        this.graphicalClassSection.setAttribute('aria-labelledby', 'graphical-class-section-title');
+        const graphicalClassHeading = document.createElement('h2');
+        graphicalClassHeading.id = 'graphical-class-section-title';
+        graphicalClassHeading.textContent = 'Graphically Represented Classes';
+        const uploadSelection = document.createElement('button');
+        uploadSelection.type = 'button';
+        uploadSelection.textContent = 'Upload Class Selection';
+        uploadSelection.addEventListener('click', () => this.uploadGraphicalClassSelection());
+        const createSelection = document.createElement('button');
+        createSelection.type = 'button';
+        createSelection.textContent = 'Create Class Selection';
+        createSelection.addEventListener('click', () => { void this.createGraphicalClassSelection(); });
+        this.graphicalClassStatus.setAttribute('role', 'status');
+        this.graphicalClassSection.append(graphicalClassHeading, uploadSelection, createSelection, this.graphicalClassStatus);
+        this.sidebar.append(this.graphicalClassSection);
+
         // Mapping Model Section
         this.mappingModelLabel = document.createElement('div');
         this.mappingModelLabel.textContent = 'Mapping Model:';
         this.mappingModelLabel.style.cssText = 'font-weight: 600; font-size: 12px; margin-top: 18px; margin-bottom: 6px; color:#444; display: none;';
         this.sidebar.appendChild(this.mappingModelLabel);
-
-        this.selectGraphicalModelButton.type = 'button';
-        this.selectGraphicalModelButton.textContent = 'Select Graphical Model';
-        this.selectGraphicalModelButton.style.cssText = 'padding: 8px 12px; border: 1px solid #dcdfe4; border-radius: 4px; background: #f8f9fb; cursor: pointer; font-size: 12px;';
-        this.selectGraphicalModelButton.addEventListener('click', () => this.selectEcoreGraphicalModel());
-        this.selectedGraphicalModelLabel.style.cssText = 'font-size: 12px; color: #444; overflow-wrap: anywhere;';
-        this.selectedGraphicalModelLabel.setAttribute('role', 'status');
-        this.sidebar.append(this.selectGraphicalModelButton, this.selectedGraphicalModelLabel);
 
         this.mapShapesBtn = document.createElement('button');
         this.mapShapesBtn.textContent = 'Create Mapping Model';
@@ -484,6 +504,7 @@ export class LeftSidebar {
                 }
             }
             this.ecoreSourceEditor.loadFiles(files);
+            this.ecoreSourceEditor.setVisible(true);
             this.setMode('metamodel');
             this.metamodelLoadedInSession = false;
             this.setVisualConfigurationAvailable(false);
@@ -659,6 +680,20 @@ export class LeftSidebar {
         return 'Downloaded diagram-project.zip.';
     }
 
+    private async validateEcoreSource(files: EcoreSourceFile[]): Promise<EcoreSourceValidation> {
+        if (!this.actionDispatcher) throw new Error('Connect to the editor server to validate Ecore files.');
+        const request: ValidateEcoreSourceRequest = {
+            kind: 'validateEcoreSource',
+            requestId: RequestAction.generateRequestId(),
+            files
+        };
+        const result = await this.actionDispatcher.requestUntil(request, 15000);
+        if (result?.kind !== 'validateEcoreSourceResponse') {
+            throw new Error('The server did not return an Ecore validation result.');
+        }
+        return result;
+    }
+
     private async applyEcoreSource(): Promise<void> {
         if (!this.ecoreSourceName || this.metamodelUploadPending) {
             return;
@@ -804,9 +839,8 @@ export class LeftSidebar {
     private readEcoreGraphicalModel(file: GraphicalModelFile): SelectedGraphicalModel {
         const data = parseGraphicalModel(file.content);
         const names: unknown = data?.mappableClasses;
-        if (!Array.isArray(names) || names.length === 0 ||
-            names.some(name => typeof name !== 'string' || name.trim() === '')) {
-            throw new Error('The graphical model must contain a non-empty mappableClasses list of metamodel class names.');
+        if (!Array.isArray(names) || names.some(name => typeof name !== 'string' || name.trim() === '')) {
+            throw new Error('The graphical model must contain a mappableClasses list of metamodel class names.');
         }
         if (!Array.isArray(data.shapes) || data.shapes.length === 0) {
             throw new Error('The graphical model must contain a non-empty shapes list.');
@@ -831,7 +865,7 @@ export class LeftSidebar {
         };
     }
 
-    private selectEcoreGraphicalModel(): void {
+    private uploadGraphicalClassSelection(): void {
         const workspace = this.ecoreSourceName;
         if (!workspace || !this.metamodelLoadedInSession || this.metamodelUploadPending) {
             return;
@@ -845,21 +879,45 @@ export class LeftSidebar {
             try {
                 const content = await file.text();
                 if (this.ecoreSourceName !== workspace || this.metamodelUploadPending) return;
-                const graphicalModel = this.readEcoreGraphicalModel({ name: file.name, content });
-                const concrete = new Set(this.getConcreteMappingClasses());
-                const unavailable = graphicalModel.classNames.filter(name => !concrete.has(name));
-                if (unavailable.length) {
-                    throw new Error(`These classes are missing or cannot be instantiated: ${unavailable.join(', ')}.`);
-                }
-                this.ecoreGraphicalModel = graphicalModel;
-                this.cancelEcoreDraftSave();
-                this.addLoadedMetamodel(this.createEcoreDraft(workspace));
-                this.updateCreateMappingModelButtonState();
+                await this.activateGraphicalClassSelection(workspace, { name: file.name, content });
             } catch (error) {
-                alert(`Error selecting graphical model: ${error instanceof Error ? error.message : String(error)}`);
+                alert(`Could not upload class selection. ${error instanceof Error ? error.message : String(error)}`);
             }
         });
         input.click();
+    }
+
+    private async createGraphicalClassSelection(): Promise<void> {
+        const workspace = this.ecoreSourceName;
+        if (!workspace || !this.metamodelLoadedInSession || this.metamodelUploadPending) return;
+        const current = this.ecoreGraphicalModel;
+        const classes = this.getConcreteMappingClasses().sort((left, right) => left.localeCompare(right));
+        const selected = await chooseGraphicallyRepresentedClasses(classes, current?.classNames ?? []);
+        if (!selected || this.ecoreSourceName !== workspace || this.metamodelUploadPending || this.ecoreGraphicalModel !== current) return;
+        try {
+            const name = current?.name ?? 'graphically-represented-classes.ecore';
+            const content = current
+                ? updateGraphicalClassSelection(current.content, selected)
+                : serializeGraphicalEcore(createStarterGraphicalShapes(), selected, name);
+            await this.activateGraphicalClassSelection(workspace, { name, content });
+        } catch (error) {
+            alert(`Could not save class selection. ${error instanceof Error ? error.message : String(error)}`);
+        }
+    }
+
+    private async activateGraphicalClassSelection(workspace: string, file: GraphicalModelFile): Promise<void> {
+        const model = this.readEcoreGraphicalModel(file);
+        const concrete = new Set(this.getConcreteMappingClasses());
+        const unavailable = model.classNames.filter(name => !concrete.has(name));
+        if (unavailable.length) {
+            throw new Error(`These classes are missing or cannot be instantiated: ${unavailable.join(', ')}.`);
+        }
+        this.ecoreGraphicalModel = model;
+        this.cancelEcoreDraftSave();
+        this.addLoadedMetamodel(this.createEcoreDraft(workspace));
+        this.updateCreateMappingModelButtonState();
+        await window.globalShapeMappingDialog?.applyGraphicalClassSelection();
+        this.updateEditMappingButtonVisibility();
     }
 
 
@@ -1340,11 +1398,10 @@ export class LeftSidebar {
             shouldShow ? model?.creationContainers : undefined
         );
         const mappingReady = shouldShow && (!ecoreMode || classNames.length > 0);
-        this.selectGraphicalModelButton.hidden = !shouldShow || !ecoreMode;
-        this.selectedGraphicalModelLabel.hidden = this.selectGraphicalModelButton.hidden;
-        this.selectedGraphicalModelLabel.textContent = model
+        this.graphicalClassSection.hidden = !shouldShow || !ecoreMode;
+        this.graphicalClassStatus.textContent = model
             ? `${model.name} · ${classNames.length} of ${model.classNames.length} classes available`
-            : 'Select a graphical model to choose which classes appear in mappings.';
+            : 'Choose which classes appear in mappings and the instance palette.';
         window.globalShapeMappingDialog?.setGraphicalModelScope(
             shouldShow && this.ecoreSourceName && model
                 ? {
@@ -1418,7 +1475,7 @@ export class LeftSidebar {
             const model = this.ecoreGraphicalModel;
             const classNames = this.getScopedMappingClasses();
             if (!this.metamodelLoadedInSession || !model || classNames.length === 0) {
-                alert('Apply the Ecore files and select a graphical model with matching classes first.');
+                alert('Apply the Ecore files and choose at least one graphically represented class first.');
                 return undefined;
             }
             return { classNames, shapes: model.shapes };

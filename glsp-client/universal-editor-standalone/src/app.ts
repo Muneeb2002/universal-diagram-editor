@@ -6,6 +6,7 @@ import 'reflect-metadata';
 declare const GLSP_SERVER_HOST: string;
 declare const GLSP_SERVER_PORT: string;
 declare const GLSP_SERVER_PROTOCOL: string;
+declare const GLSP_SERVER_SAME_ORIGIN: boolean;
 
 import {
     BaseJsonrpcGLSPClient,
@@ -71,7 +72,9 @@ const clientId = 'sprotty';
 const instanceZoomControls = document.getElementById('instance-zoom-controls')!;
 
 const protocol = GLSP_SERVER_PROTOCOL || (window.location.protocol === 'https:' ? 'wss' : 'ws');
-const webSocketUrl = `${protocol}://${host}:${port}/${id}`;
+const webSocketUrl = GLSP_SERVER_SAME_ORIGIN
+    ? new URL(`../${id}`, `${protocol}://${window.location.host}${window.location.pathname}`).href
+    : `${protocol}://${host}:${port}/${id}`;
 
 let glspClient: GLSPClient;
 let container: Container;

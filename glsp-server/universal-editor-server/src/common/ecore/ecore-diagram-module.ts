@@ -22,6 +22,7 @@ import { EcoreToolPaletteItemProvider } from './ecore-tool-palette-item-provider
 import { InstanceModelStorage } from './instance-model-storage';
 import { ShapeMappingStorage } from './shape-mapping-storage';
 import { LoadMetamodelActionHandler } from './handlers/load-metamodel-action-handler';
+import { ValidateEcoreSourceActionHandler } from './handlers/validate-ecore-source-action-handler';
 import { MetamodelRegistry } from './metamodel-registry';
 import { SwitchModeActionHandler } from './handlers/switch-mode-action-handler';
 import { EditMetamodelActionHandler } from './handlers/edit-metamodel-action-handler';
@@ -89,6 +90,7 @@ export class EcoreDiagramModule extends GModelDiagramModule {
     protected override configureActionHandlers(binding: InstanceMultiBinding<ActionHandlerConstructor>): void {
         super.configureActionHandlers(binding);
         binding.add(LoadMetamodelActionHandler);
+        binding.add(ValidateEcoreSourceActionHandler);
         binding.add(LoadMetamodelResponseHandler);
         binding.add(SwitchModeActionHandler);
         binding.add(CreateInstanceActionHandler);
