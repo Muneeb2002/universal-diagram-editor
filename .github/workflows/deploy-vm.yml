@@ -1,0 +1,33 @@
+name: Deploy editor to VM
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: universal-editor-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, linux, universal-editor]
+    env:
+      COMPOSE_PROJECT_NAME: universal-diagram-editor
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Build images
+        run: docker compose build
+
+      - name: Deploy and wait for healthy containers
+        run: docker compose up -d --no-build --wait --wait-timeout 120
+
+      - name: Check the editor page
+        run: curl -fsS -o /dev/null http://127.0.0.1:3000/app/
