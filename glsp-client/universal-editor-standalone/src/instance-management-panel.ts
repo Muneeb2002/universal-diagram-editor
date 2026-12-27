@@ -120,7 +120,7 @@ export class InstanceManagementPanel {
         this.root.style.cssText = `
             position: fixed;
             bottom: 0;
-            left: 240px;
+            left: var(--left-sidebar-width, 0px);
             right: 0;
             height: var(--bottom-panel-height);
             box-sizing: border-box;

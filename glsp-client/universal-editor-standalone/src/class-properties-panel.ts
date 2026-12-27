@@ -102,7 +102,7 @@ export class ClassPropertiesPanel {
         this.root.id = 'class-properties-panel';
         this.root.style.cssText = `
             position: fixed;
-            left: calc(var(--left-sidebar-width, 0px) + 24px);
+            left: var(--left-sidebar-width, 0px);
             right: 0;
             bottom: 0;
             height: 300px;

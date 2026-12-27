@@ -7,7 +7,8 @@ import { GModelRoot, GModelElement } from '@eclipse-glsp/server';
 import { DeleteElementOperation, Operation, GModelRootSchema, MessageAction, UpdateModelAction } from '@eclipse-glsp/protocol';
 import { DeleteEdgeAction } from '../ecore-actions';
 import { InstanceModelStorage } from '../instance-model-storage';
-import { AbstractRecordingCommand } from '@eclipse-glsp/server';
+import { AbstractRecordingCommand, CompoundCommand } from '@eclipse-glsp/server';
+import { DIAGRAM_TEXT_TYPE } from '../diagram-text';
 
 /**
  * Custom delete operation handler that intercepts edge deletions in metamodel context
@@ -45,6 +46,20 @@ export class EcoreDeleteOperationHandler extends GModelOperationHandler {
 
         const viewMode = this.modelState.get('viewMode') as string;
         const isInstanceMode = viewMode === 'instance';
+        if (isInstanceMode) {
+            const textIds = new Set(elementIds.filter(id => this.findElementById(currentModel, id)?.type === DIAGRAM_TEXT_TYPE));
+            if (textIds.size) {
+                const deleteText = this.commandOf(() => {
+                    const root = this.modelState.root;
+                    root.children = root.children.filter(node => !textIds.has(node.id) && !textIds.has(`sprotty_${node.id}`));
+                });
+                const otherIds = elementIds.filter(id => !textIds.has(id));
+                if (!otherIds.length) return deleteText;
+
+                return Promise.resolve(this.createCommand(DeleteElementOperation.create(otherIds))).then(other =>
+                    other ? new CompoundCommand(deleteText, other) : deleteText);
+            }
+        }
 
         const edgeIds: string[] = [];
         const instanceIds: string[] = [];

@@ -2,6 +2,7 @@
  * @author Abigail Sotomayor <s205720@dtu.dk>
  */
 import { GLSPActionDispatcher } from '@eclipse-glsp/client';
+import { TriggerNodeCreationAction } from '@eclipse-glsp/protocol';
 import { createSwitchModeAction, createCreateInstanceAction, createCreateInstanceReferenceAction, createRequestInstancesOverviewAction } from './ecore-client-actions';
 import {
     getContainmentRequirements,
@@ -14,6 +15,7 @@ import {
 } from './containment-utils';
 import { ClassInfo, CreationContainerPath, InstancesOverviewResponse, PackageInfo } from './ecore-client-actions';
 import type { ShapeMapping } from './ui/dialogs/shape-mapping-dialog';
+import { DIAGRAM_NOTE_LABEL_TYPE } from './diagram-text-label-view';
 
 const BPMN_COMMON_PACKAGE = 'http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common';
 
@@ -525,9 +527,24 @@ export class EcoreToolbar {
         container.innerHTML = '';
 
         const header = document.createElement('div');
-        header.textContent = 'Create Instance';
+        header.textContent = 'Add to diagram';
         header.style.cssText = 'font-weight: bold; padding: 6px 8px;';
         container.appendChild(header);
+
+        const textTool = document.createElement('button');
+        textTool.type = 'button';
+        textTool.className = 'tool-button instance-palette-item instance-text-tool';
+        textTool.textContent = 'Text';
+        textTool.title = 'Place a text note on the canvas. Drag to move it or double-click to edit.';
+        textTool.addEventListener('click', () => {
+            const type = 'ecore:diagram-text';
+            const template = {
+                type, id: 'diagram-text-preview', position: { x: 0, y: 0 }, size: { width: 60, height: 24 },
+                children: [{ type: DIAGRAM_NOTE_LABEL_TYPE, id: 'diagram-text-preview_label', text: 'Text', position: { x: 6, y: 4 } }]
+            };
+            void this.actionDispatcher?.dispatch(TriggerNodeCreationAction.create(type, { ghostElement: { template } }));
+        });
+        container.appendChild(textTool);
 
         if (this.selectedContainerInstanceId && this.selectedContainerClassName) {
             if (!this.containerInfo) {

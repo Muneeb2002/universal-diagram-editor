@@ -8,6 +8,7 @@ import {
     GModelDiagramModule,
     GModelFactory,
     InstanceMultiBinding,
+    ModelState,
     OperationHandlerConstructor,
     SourceModelStorage,
     ToolPaletteItemProvider
@@ -17,6 +18,9 @@ import { CreateInstanceActionHandler } from './handlers/create-instance-action-h
 import { DynamicEcoreDiagramConfiguration } from './dynamic-ecore-diagram-configuration';
 import { DynamicEcoreGModelFactory } from './dynamic-ecore-gmodel-factory';
 import { EcoreModelStorage } from './ecore-model-storage';
+import { EcoreModelState } from './ecore-model-state';
+import { CreateDiagramTextOperationHandler } from './handlers/create-diagram-text-operation-handler';
+import { SetDiagramTextStyleOperationHandler } from './handlers/set-diagram-text-style-operation-handler';
 import { EcoreParser } from './ecore-parser';
 import { EcoreToolPaletteItemProvider } from './ecore-tool-palette-item-provider';
 import { InstanceModelStorage } from './instance-model-storage';
@@ -71,6 +75,10 @@ export class EcoreDiagramModule extends GModelDiagramModule {
         return DynamicEcoreDiagramConfiguration;
     }
 
+    protected override bindModelState(): BindingTarget<ModelState> {
+        return EcoreModelState;
+    }
+
     protected override bindGModelFactory(): BindingTarget<GModelFactory> {
         return DynamicEcoreGModelFactory;
     }
@@ -85,6 +93,8 @@ export class EcoreDiagramModule extends GModelDiagramModule {
 
         binding.add(EcoreDeleteOperationHandler);
         binding.add(EcoreChangeBoundsOperationHandler);
+        binding.add(CreateDiagramTextOperationHandler);
+        binding.add(SetDiagramTextStyleOperationHandler);
     }
 
     protected override configureActionHandlers(binding: InstanceMultiBinding<ActionHandlerConstructor>): void {

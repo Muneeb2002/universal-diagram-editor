@@ -1353,6 +1353,7 @@ export class ShapeMappingDialog {
             arrowType: shape.type === 'arrow'
                 ? (shape.arrowType ?? 'filled-triangle')
                 : undefined,
+            startMarker: shape.type === 'arrow' ? shape.startMarker : undefined,
             svgContent: shape.type === 'custom-svg' ? shape.svgContent : undefined,
             components: shape.type === 'composite' ? shape.components : undefined
         };

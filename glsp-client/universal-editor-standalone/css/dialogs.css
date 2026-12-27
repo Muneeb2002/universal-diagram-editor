@@ -39,29 +39,6 @@
     border: 1px solid #dcdfe4;
 }
 
-.graphical-class-section:not([hidden]) {
-    display: grid;
-    gap: 6px;
-    margin-top: 18px;
-    font-size: 12px;
-    color: #444;
-    overflow-wrap: anywhere;
-}
-
-.graphical-class-section h2 {
-    margin: 0;
-    font-size: inherit;
-}
-
-.graphical-class-section button {
-    padding: 8px 12px;
-    border: 1px solid #dcdfe4;
-    border-radius: 4px;
-    background: #f8f9fb;
-    font: inherit;
-    cursor: pointer;
-}
-
 .graphical-class-selection-dialog::backdrop {
     background: #0006;
 }

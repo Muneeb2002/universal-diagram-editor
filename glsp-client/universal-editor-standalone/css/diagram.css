@@ -7,6 +7,121 @@
     display: none;
 }
 
+.instance-text-tool {
+    width: 100%;
+    text-align: left;
+}
+
+.diagram-text {
+    cursor: move;
+}
+
+.diagram-text-area {
+    fill: transparent;
+    pointer-events: all;
+}
+
+.diagram-text.selected .diagram-text-area {
+    stroke: #17628e;
+    stroke-dasharray: 4 2;
+}
+
+.has-text-handles .diagram-text.selected .diagram-text-area {
+    stroke: none;
+}
+
+.diagram-text-handles {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 19;
+    pointer-events: none;
+}
+
+.diagram-text-outline,
+.diagram-text-rotation-stem {
+    fill: none;
+    stroke: #007acc;
+    stroke-width: 1;
+}
+
+.diagram-text-outline {
+    stroke-dasharray: 4 2;
+}
+
+.diagram-text-handles circle {
+    fill: white;
+    stroke: #007acc;
+    stroke-width: 1.5;
+    pointer-events: visiblePainted;
+    touch-action: none;
+}
+
+.diagram-text-handles [data-text-handle="top-left"],
+.diagram-text-handles [data-text-handle="bottom-right"] {
+    cursor: nwse-resize;
+}
+
+.diagram-text-handles [data-text-handle="top-right"],
+.diagram-text-handles [data-text-handle="bottom-left"] {
+    cursor: nesw-resize;
+}
+
+.diagram-text-handles [data-text-handle="rotate"] {
+    fill: #007acc;
+    cursor: grab;
+}
+
+.diagram-text-handles [data-text-handle="rotate"]:active {
+    cursor: grabbing;
+}
+
+.sprotty-label.instance-name {
+    cursor: move;
+}
+
+.sprotty-label.instance-name.selected {
+    fill: #17628e;
+}
+
+.diagram-text-controls:not([hidden]) {
+    position: fixed;
+    inset-block-start: 16px;
+    inset-inline-start: calc(var(--left-sidebar-width, 260px) + 16px);
+    z-index: 20;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 8px;
+    max-inline-size: calc(100vw - var(--left-sidebar-width, 260px) - 48px);
+    padding: 8px 10px;
+    color: #24292f;
+    background: white;
+    border: 1px solid #c5c9cc;
+    border-radius: 6px;
+    box-shadow: 0 2px 6px #0002;
+    font: 12px Arial, sans-serif;
+}
+
+.diagram-text-controls label {
+    display: grid;
+    gap: 4px;
+}
+
+.diagram-text-controls input {
+    inline-size: 80px;
+}
+
+.diagram-text-controls button {
+    padding: 4px 10px;
+    color: white;
+    background: #17628e;
+    border: 1px solid #17628e;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
 .instance-zoom-controls:not([hidden]) {
     position: fixed;
     inset-inline-end: 16px;

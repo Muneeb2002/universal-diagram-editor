@@ -8,6 +8,22 @@
 
     <body>
         <div id="sprotty"></div>
+        <svg id="diagram-text-handles" class="diagram-text-handles" aria-hidden="true">
+            <g visibility="hidden">
+                <polygon class="diagram-text-outline"></polygon>
+                <line class="diagram-text-rotation-stem"></line>
+                <circle data-text-handle="top-left" r="5"><title>Resize text</title></circle>
+                <circle data-text-handle="top-right" r="5"><title>Resize text</title></circle>
+                <circle data-text-handle="bottom-right" r="5"><title>Resize text</title></circle>
+                <circle data-text-handle="bottom-left" r="5"><title>Resize text</title></circle>
+                <circle data-text-handle="rotate" r="6"><title>Rotate text</title></circle>
+            </g>
+        </svg>
+        <form id="diagram-text-controls" class="diagram-text-controls" aria-label="Text appearance" hidden>
+            <label>Font size (px) <input name="fontSize" type="number" min="1" step="any" required></label>
+            <label>Rotation (°) <input name="rotation" type="number" step="any" required></label>
+            <button type="submit">Apply</button>
+        </form>
         <div id="instance-zoom-controls" class="instance-zoom-controls" role="group" aria-label="Diagram zoom" hidden>
             <button type="button" data-instance-zoom="in" aria-label="Zoom in" title="Zoom in">+</button>
             <button type="button" data-instance-zoom="reset" aria-label="Reset zoom and pan" title="Reset to 100% and return to origin">Reset</button>

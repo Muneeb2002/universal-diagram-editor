@@ -1,0 +1,410 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ecore:EPackage xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" name="bpmn_order_fulfilment" nsURI="urn:universal-diagram-editor:graphics:bpmn_order_fulfilment" nsPrefix="bpmn_order_fulfilment">
+  <eAnnotations source="urn:universal-diagram-editor:graphical-model">
+    <details key="mappableClasses" value="StartEvent IntermediateCatchEvent EndEvent ExclusiveGateway ParallelGateway InclusiveGateway EventBasedGateway ComplexGateway Task UserTask ServiceTask SendTask ReceiveTask Participant Lane SequenceFlow MessageFlow"/>
+    <details key="creationContainers" value="Definitions/rootElements:Process Definitions/rootElements:Collaboration Definitions/rootElements:Process/laneSets:LaneSet"/>
+  </eAnnotations>
+  <eClassifiers xsi:type="ecore:EClass" name="Message_start_event_1">
+    <eAnnotations source="urn:universal-diagram-editor:shape">
+      <details key="id" value="order-bpmn-StartEvent"/>
+      <details key="name" value="Message start event"/>
+      <details key="type" value="custom-svg"/>
+      <details key="color" value="#23282d"/>
+      <details key="fillColor" value="#ffffff"/>
+      <details key="lineStyle" value="solid"/>
+      <details key="svgContent" value="&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 46 46&quot;&gt;&lt;g fill=&quot;none&quot; stroke=&quot;#23282d&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;&gt;&lt;circle cx=&quot;23&quot; cy=&quot;23&quot; r=&quot;20&quot; fill=&quot;#ffffff&quot; stroke-width=&quot;1.45&quot;/&gt;&lt;rect x=&quot;13&quot; y=&quot;16&quot; width=&quot;20&quot; height=&quot;14&quot; stroke-width=&quot;1.25&quot;/&gt;&lt;path d=&quot;M13 16l10 7 10 -7&quot; stroke-width=&quot;1.15&quot;/&gt;&lt;/g&gt;&lt;/svg&gt;"/>
+      <details key="x" value="35"/>
+      <details key="y" value="35"/>
+      <details key="width" value="46"/>
+      <details key="height" value="46"/>
+      <details key="lineThickness" value="1.65"/>
+      <details key="filled" value="true"/>
+      <details key="resizeHorizontal" value="false"/>
+      <details key="resizeVertical" value="false"/>
+    </eAnnotations>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="Intermediate_timer_catch_event_2">
+    <eAnnotations source="urn:universal-diagram-editor:shape">
+      <details key="id" value="order-bpmn-IntermediateCatchEvent"/>
+      <details key="name" value="Intermediate timer catch event"/>
+      <details key="type" value="custom-svg"/>
+      <details key="color" value="#23282d"/>
+      <details key="fillColor" value="#ffffff"/>
+      <details key="lineStyle" value="solid"/>
+      <details key="svgContent" value="&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 46 46&quot;&gt;&lt;g fill=&quot;none&quot; stroke=&quot;#23282d&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;&gt;&lt;circle cx=&quot;23&quot; cy=&quot;23&quot; r=&quot;20&quot; fill=&quot;#ffffff&quot; stroke-width=&quot;1.4&quot;/&gt;&lt;circle cx=&quot;23&quot; cy=&quot;23&quot; r=&quot;16.5&quot; stroke-width=&quot;1.15&quot;/&gt;&lt;circle cx=&quot;23&quot; cy=&quot;23&quot; r=&quot;9&quot; stroke-width=&quot;1.25&quot;/&gt;&lt;path d=&quot;M23 17v6l4 2m-4-10v1m0 14v1m-8-8h1m14 0h1&quot; stroke-width=&quot;1.2&quot;/&gt;&lt;/g&gt;&lt;/svg&gt;"/>
+      <details key="x" value="230"/>
+      <details key="y" value="35"/>
+      <details key="width" value="46"/>
+      <details key="height" value="46"/>
+      <details key="lineThickness" value="1.65"/>
+      <details key="filled" value="true"/>
+      <details key="resizeHorizontal" value="false"/>
+      <details key="resizeVertical" value="false"/>
+    </eAnnotations>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="End_event_3">
+    <eAnnotations source="urn:universal-diagram-editor:shape">
+      <details key="id" value="order-bpmn-EndEvent"/>
+      <details key="name" value="End event"/>
+      <details key="type" value="custom-svg"/>
+      <details key="color" value="#23282d"/>
+      <details key="fillColor" value="#ffffff"/>
+      <details key="lineStyle" value="solid"/>
+      <details key="svgContent" value="&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 46 46&quot;&gt;&lt;g fill=&quot;none&quot; stroke=&quot;#23282d&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;&gt;&lt;circle cx=&quot;23&quot; cy=&quot;23&quot; r=&quot;20&quot; fill=&quot;#ffffff&quot; stroke-width=&quot;3.65&quot;/&gt;&lt;/g&gt;&lt;/svg&gt;"/>
+      <details key="x" value="425"/>
+      <details key="y" value="35"/>
+      <details key="width" value="46"/>
+      <details key="height" value="46"/>
+      <details key="lineThickness" value="1.65"/>
+      <details key="filled" value="true"/>
+      <details key="resizeHorizontal" value="false"/>
+      <details key="resizeVertical" value="false"/>
+    </eAnnotations>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="Exclusive_gateway_4">
+    <eAnnotations source="urn:universal-diagram-editor:shape">
+      <details key="id" value="order-bpmn-ExclusiveGateway"/>
+      <details key="name" value="Exclusive gateway"/>
+      <details key="type" value="custom-svg"/>
+      <details key="color" value="#23282d"/>
+      <details key="fillColor" value="#ffffff"/>
+      <details key="lineStyle" value="solid"/>
+      <details key="svgContent" value="&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 58 58&quot;&gt;&lt;g fill=&quot;none&quot; stroke=&quot;#23282d&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;&gt;&lt;path d=&quot;M29 2 56 29 29 56 2 29Z&quot; fill=&quot;#ffffff&quot; stroke-width=&quot;1.75&quot;/&gt;&lt;path d=&quot;m20 20 18 18m0-18L20 38&quot; stroke-width=&quot;3.3&quot;/&gt;&lt;/g&gt;&lt;/svg&gt;"/>
+      <details key="x" value="620"/>
+      <details key="y" value="35"/>
+      <details key="width" value="58"/>
+      <details key="height" value="58"/>
+      <details key="lineThickness" value="1.65"/>
+      <details key="filled" value="true"/>
+      <details key="resizeHorizontal" value="false"/>
+      <details key="resizeVertical" value="false"/>
+    </eAnnotations>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="Parallel_gateway_5">
+    <eAnnotations source="urn:universal-diagram-editor:shape">
+      <details key="id" value="order-bpmn-ParallelGateway"/>
+      <details key="name" value="Parallel gateway"/>
+      <details key="type" value="custom-svg"/>
+      <details key="color" value="#23282d"/>
+      <details key="fillColor" value="#ffffff"/>
+      <details key="lineStyle" value="solid"/>
+      <details key="svgContent" value="&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 58 58&quot;&gt;&lt;g fill=&quot;none&quot; stroke=&quot;#23282d&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;&gt;&lt;path d=&quot;M29 2 56 29 29 56 2 29Z&quot; fill=&quot;#ffffff&quot; stroke-width=&quot;1.75&quot;/&gt;&lt;path d=&quot;M29 17v24m-12-12h24&quot; stroke-width=&quot;3.5&quot;/&gt;&lt;/g&gt;&lt;/svg&gt;"/>
+      <details key="x" value="35"/>
+      <details key="y" value="139"/>
+      <details key="width" value="58"/>
+      <details key="height" value="58"/>
+      <details key="lineThickness" value="1.65"/>
+      <details key="filled" value="true"/>
+      <details key="resizeHorizontal" value="false"/>
+      <details key="resizeVertical" value="false"/>
+    </eAnnotations>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="Inclusive_gateway_6">
+    <eAnnotations source="urn:universal-diagram-editor:shape">
+      <details key="id" value="order-bpmn-InclusiveGateway"/>
+      <details key="name" value="Inclusive gateway"/>
+      <details key="type" value="custom-svg"/>
+      <details key="color" value="#23282d"/>
+      <details key="fillColor" value="#ffffff"/>
+      <details key="lineStyle" value="solid"/>
+      <details key="svgContent" value="&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 58 58&quot;&gt;&lt;g fill=&quot;none&quot; stroke=&quot;#23282d&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;&gt;&lt;path d=&quot;M29 2 56 29 29 56 2 29Z&quot; fill=&quot;#ffffff&quot; stroke-width=&quot;1.75&quot;/&gt;&lt;circle cx=&quot;29&quot; cy=&quot;29&quot; r=&quot;10.5&quot; stroke-width=&quot;2.7&quot;/&gt;&lt;/g&gt;&lt;/svg&gt;"/>
+      <details key="x" value="230"/>
+      <details key="y" value="139"/>
+      <details key="width" value="58"/>
+      <details key="height" value="58"/>
+      <details key="lineThickness" value="1.65"/>
+      <details key="filled" value="true"/>
+      <details key="resizeHorizontal" value="false"/>
+      <details key="resizeVertical" value="false"/>
+    </eAnnotations>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="Event_based_gateway_7">
+    <eAnnotations source="urn:universal-diagram-editor:shape">
+      <details key="id" value="order-bpmn-EventBasedGateway"/>
+      <details key="name" value="Event-based gateway"/>
+      <details key="type" value="custom-svg"/>
+      <details key="color" value="#23282d"/>
+      <details key="fillColor" value="#ffffff"/>
+      <details key="lineStyle" value="solid"/>
+      <details key="svgContent" value="&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 58 58&quot;&gt;&lt;g fill=&quot;none&quot; stroke=&quot;#23282d&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;&gt;&lt;path d=&quot;M29 2 56 29 29 56 2 29Z&quot; fill=&quot;#ffffff&quot; stroke-width=&quot;1.75&quot;/&gt;&lt;circle cx=&quot;29&quot; cy=&quot;29&quot; r=&quot;13&quot; stroke-width=&quot;1.4&quot;/&gt;&lt;circle cx=&quot;29&quot; cy=&quot;29&quot; r=&quot;10.8&quot; stroke-width=&quot;1.2&quot;/&gt;&lt;path d=&quot;M29 22l6.6 4.8-2.5 7.7h-8.2l-2.5-7.7Z&quot; stroke-width=&quot;1.25&quot;/&gt;&lt;/g&gt;&lt;/svg&gt;"/>
+      <details key="x" value="425"/>
+      <details key="y" value="139"/>
+      <details key="width" value="58"/>
+      <details key="height" value="58"/>
+      <details key="lineThickness" value="1.65"/>
+      <details key="filled" value="true"/>
+      <details key="resizeHorizontal" value="false"/>
+      <details key="resizeVertical" value="false"/>
+    </eAnnotations>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="Complex_gateway_8">
+    <eAnnotations source="urn:universal-diagram-editor:shape">
+      <details key="id" value="order-bpmn-ComplexGateway"/>
+      <details key="name" value="Complex gateway"/>
+      <details key="type" value="custom-svg"/>
+      <details key="color" value="#23282d"/>
+      <details key="fillColor" value="#ffffff"/>
+      <details key="lineStyle" value="solid"/>
+      <details key="svgContent" value="&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 58 58&quot;&gt;&lt;g fill=&quot;none&quot; stroke=&quot;#23282d&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;&gt;&lt;path d=&quot;M29 2 56 29 29 56 2 29Z&quot; fill=&quot;#ffffff&quot; stroke-width=&quot;1.75&quot;/&gt;&lt;path d=&quot;M29 17v24m-12-12h24m-21-9 18 18m0-18L20 38&quot; stroke-width=&quot;2.6&quot;/&gt;&lt;/g&gt;&lt;/svg&gt;"/>
+      <details key="x" value="620"/>
+      <details key="y" value="139"/>
+      <details key="width" value="58"/>
+      <details key="height" value="58"/>
+      <details key="lineThickness" value="1.65"/>
+      <details key="filled" value="true"/>
+      <details key="resizeHorizontal" value="false"/>
+      <details key="resizeVertical" value="false"/>
+    </eAnnotations>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="Task_9">
+    <eAnnotations source="urn:universal-diagram-editor:shape">
+      <details key="id" value="order-bpmn-Task"/>
+      <details key="name" value="Task"/>
+      <details key="type" value="custom-svg"/>
+      <details key="color" value="#23282d"/>
+      <details key="fillColor" value="#ffffff"/>
+      <details key="lineStyle" value="solid"/>
+      <details key="svgContent" value="&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 129 60&quot;&gt;&lt;g fill=&quot;none&quot; stroke=&quot;#23282d&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;&gt;&lt;rect x=&quot;1.5&quot; y=&quot;1.5&quot; width=&quot;126&quot; height=&quot;57&quot; rx=&quot;8&quot; fill=&quot;#ffffff&quot; stroke-width=&quot;1.7&quot;/&gt;&lt;/g&gt;&lt;/svg&gt;"/>
+      <details key="x" value="35"/>
+      <details key="y" value="243"/>
+      <details key="width" value="129"/>
+      <details key="height" value="60"/>
+      <details key="lineThickness" value="1.65"/>
+      <details key="filled" value="true"/>
+      <details key="resizeHorizontal" value="true"/>
+      <details key="resizeVertical" value="true"/>
+    </eAnnotations>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="User_task_10">
+    <eAnnotations source="urn:universal-diagram-editor:shape">
+      <details key="id" value="order-bpmn-UserTask"/>
+      <details key="name" value="User task"/>
+      <details key="type" value="custom-svg"/>
+      <details key="color" value="#23282d"/>
+      <details key="fillColor" value="#ffffff"/>
+      <details key="lineStyle" value="solid"/>
+      <details key="svgContent" value="&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 129 60&quot;&gt;&lt;g fill=&quot;none&quot; stroke=&quot;#23282d&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;&gt;&lt;rect x=&quot;1.5&quot; y=&quot;1.5&quot; width=&quot;126&quot; height=&quot;57&quot; rx=&quot;8&quot; fill=&quot;#ffffff&quot; stroke-width=&quot;1.7&quot;/&gt;&lt;circle cx=&quot;15&quot; cy=&quot;10&quot; r=&quot;3&quot; stroke-width=&quot;1.25&quot;/&gt;&lt;path d=&quot;M9 22v-3a6 6 0 0 1 12 0v3Z&quot; stroke-width=&quot;1.25&quot;/&gt;&lt;/g&gt;&lt;/svg&gt;"/>
+      <details key="x" value="230"/>
+      <details key="y" value="243"/>
+      <details key="width" value="129"/>
+      <details key="height" value="60"/>
+      <details key="lineThickness" value="1.65"/>
+      <details key="filled" value="true"/>
+      <details key="resizeHorizontal" value="true"/>
+      <details key="resizeVertical" value="true"/>
+    </eAnnotations>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="Service_task_11">
+    <eAnnotations source="urn:universal-diagram-editor:shape">
+      <details key="id" value="order-bpmn-ServiceTask"/>
+      <details key="name" value="Service task"/>
+      <details key="type" value="custom-svg"/>
+      <details key="color" value="#23282d"/>
+      <details key="fillColor" value="#ffffff"/>
+      <details key="lineStyle" value="solid"/>
+      <details key="svgContent" value="&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 129 60&quot;&gt;&lt;g fill=&quot;none&quot; stroke=&quot;#23282d&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;&gt;&lt;rect x=&quot;1.5&quot; y=&quot;1.5&quot; width=&quot;126&quot; height=&quot;57&quot; rx=&quot;8&quot; fill=&quot;#ffffff&quot; stroke-width=&quot;1.7&quot;/&gt;&lt;circle cx=&quot;15&quot; cy=&quot;15&quot; r=&quot;4&quot; stroke-width=&quot;1.4&quot;/&gt;&lt;path d=&quot;M15 7v4m0 8v4M7 15h4m8 0h4M9.5 9.5l2.8 2.8m5.4 5.4 2.8 2.8m0-11-2.8 2.8m-5.4 5.4-2.8 2.8&quot; stroke-width=&quot;1.55&quot;/&gt;&lt;/g&gt;&lt;/svg&gt;"/>
+      <details key="x" value="425"/>
+      <details key="y" value="243"/>
+      <details key="width" value="129"/>
+      <details key="height" value="60"/>
+      <details key="lineThickness" value="1.65"/>
+      <details key="filled" value="true"/>
+      <details key="resizeHorizontal" value="true"/>
+      <details key="resizeVertical" value="true"/>
+    </eAnnotations>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="Send_task_12">
+    <eAnnotations source="urn:universal-diagram-editor:shape">
+      <details key="id" value="order-bpmn-SendTask"/>
+      <details key="name" value="Send task"/>
+      <details key="type" value="custom-svg"/>
+      <details key="color" value="#23282d"/>
+      <details key="fillColor" value="#ffffff"/>
+      <details key="lineStyle" value="solid"/>
+      <details key="svgContent" value="&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 129 60&quot;&gt;&lt;g fill=&quot;none&quot; stroke=&quot;#23282d&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;&gt;&lt;rect x=&quot;1.5&quot; y=&quot;1.5&quot; width=&quot;126&quot; height=&quot;57&quot; rx=&quot;8&quot; fill=&quot;#ffffff&quot; stroke-width=&quot;1.7&quot;/&gt;&lt;rect x=&quot;8&quot; y=&quot;8&quot; width=&quot;17&quot; height=&quot;12&quot; stroke-width=&quot;1.25&quot; fill=&quot;#23282d&quot;/&gt;&lt;path d=&quot;M8 8l8.5 6 8.5 -6&quot; stroke-width=&quot;1.15&quot; stroke=&quot;#ffffff&quot;/&gt;&lt;/g&gt;&lt;/svg&gt;"/>
+      <details key="x" value="620"/>
+      <details key="y" value="243"/>
+      <details key="width" value="129"/>
+      <details key="height" value="60"/>
+      <details key="lineThickness" value="1.65"/>
+      <details key="filled" value="true"/>
+      <details key="resizeHorizontal" value="true"/>
+      <details key="resizeVertical" value="true"/>
+    </eAnnotations>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="Receive_task_13">
+    <eAnnotations source="urn:universal-diagram-editor:shape">
+      <details key="id" value="order-bpmn-ReceiveTask"/>
+      <details key="name" value="Receive task"/>
+      <details key="type" value="custom-svg"/>
+      <details key="color" value="#23282d"/>
+      <details key="fillColor" value="#ffffff"/>
+      <details key="lineStyle" value="solid"/>
+      <details key="svgContent" value="&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 129 60&quot;&gt;&lt;g fill=&quot;none&quot; stroke=&quot;#23282d&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;&gt;&lt;rect x=&quot;1.5&quot; y=&quot;1.5&quot; width=&quot;126&quot; height=&quot;57&quot; rx=&quot;8&quot; fill=&quot;#ffffff&quot; stroke-width=&quot;1.7&quot;/&gt;&lt;rect x=&quot;8&quot; y=&quot;8&quot; width=&quot;17&quot; height=&quot;12&quot; stroke-width=&quot;1.25&quot;/&gt;&lt;path d=&quot;M8 8l8.5 6 8.5 -6&quot; stroke-width=&quot;1.15&quot;/&gt;&lt;/g&gt;&lt;/svg&gt;"/>
+      <details key="x" value="35"/>
+      <details key="y" value="347"/>
+      <details key="width" value="129"/>
+      <details key="height" value="60"/>
+      <details key="lineThickness" value="1.65"/>
+      <details key="filled" value="true"/>
+      <details key="resizeHorizontal" value="true"/>
+      <details key="resizeVertical" value="true"/>
+    </eAnnotations>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="Participant_pool_14">
+    <eAnnotations source="urn:universal-diagram-editor:shape">
+      <details key="id" value="order-bpmn-Participant"/>
+      <details key="name" value="Participant pool"/>
+      <details key="type" value="composite"/>
+      <details key="color" value="#23282d"/>
+      <details key="fillColor" value="#ffffff"/>
+      <details key="lineStyle" value="solid"/>
+      <details key="laneLayout" value="stack"/>
+      <details key="laneLayoutBand" value="order-bpmn-Participant-band"/>
+      <details key="x" value="230"/>
+      <details key="y" value="347"/>
+      <details key="width" value="800"/>
+      <details key="height" value="170"/>
+      <details key="lineThickness" value="1.65"/>
+      <details key="filled" value="false"/>
+      <details key="resizeHorizontal" value="true"/>
+      <details key="resizeVertical" value="true"/>
+      <eAnnotations source="urn:universal-diagram-editor:component">
+        <details key="id" value="order-bpmn-Participant-frame"/>
+        <details key="name" value="Frame"/>
+        <details key="type" value="rectangle"/>
+        <details key="color" value="#23282d"/>
+        <details key="fillColor" value="#ffffff"/>
+        <details key="lineStyle" value="solid"/>
+        <details key="childBinding" value="inside"/>
+        <details key="heightResizeGroup" value="frame-height"/>
+        <details key="x" value="0"/>
+        <details key="y" value="0"/>
+        <details key="width" value="800"/>
+        <details key="height" value="170"/>
+        <details key="lineThickness" value="1.65"/>
+        <details key="filled" value="true"/>
+        <details key="resizeHorizontal" value="true"/>
+        <details key="resizeVertical" value="true"/>
+        <details key="growWidthWithComposite" value="true"/>
+        <details key="growHeightWithComposite" value="true"/>
+      </eAnnotations>
+      <eAnnotations source="urn:universal-diagram-editor:component">
+        <details key="id" value="order-bpmn-Participant-band"/>
+        <details key="name" value="Name band"/>
+        <details key="type" value="rectangle"/>
+        <details key="color" value="#23282d"/>
+        <details key="fillColor" value="#f0f3f5"/>
+        <details key="lineStyle" value="solid"/>
+        <details key="childBinding" value="none"/>
+        <details key="heightResizeGroup" value="frame-height"/>
+        <details key="x" value="0"/>
+        <details key="y" value="0"/>
+        <details key="width" value="35"/>
+        <details key="height" value="170"/>
+        <details key="lineThickness" value="1.65"/>
+        <details key="filled" value="true"/>
+        <details key="resizeHorizontal" value="false"/>
+        <details key="resizeVertical" value="true"/>
+        <details key="growHeightWithComposite" value="true"/>
+      </eAnnotations>
+    </eAnnotations>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="Lane_15">
+    <eAnnotations source="urn:universal-diagram-editor:shape">
+      <details key="id" value="order-bpmn-Lane"/>
+      <details key="name" value="Lane"/>
+      <details key="type" value="composite"/>
+      <details key="color" value="#23282d"/>
+      <details key="fillColor" value="#ffffff"/>
+      <details key="lineStyle" value="solid"/>
+      <details key="x" value="425"/>
+      <details key="y" value="347"/>
+      <details key="width" value="765"/>
+      <details key="height" value="140"/>
+      <details key="lineThickness" value="1.65"/>
+      <details key="filled" value="false"/>
+      <details key="resizeHorizontal" value="true"/>
+      <details key="resizeVertical" value="true"/>
+      <eAnnotations source="urn:universal-diagram-editor:component">
+        <details key="id" value="order-bpmn-Lane-frame"/>
+        <details key="name" value="Frame"/>
+        <details key="type" value="rectangle"/>
+        <details key="color" value="#23282d"/>
+        <details key="fillColor" value="#ffffff"/>
+        <details key="lineStyle" value="solid"/>
+        <details key="childBinding" value="inside"/>
+        <details key="heightResizeGroup" value="frame-height"/>
+        <details key="x" value="0"/>
+        <details key="y" value="0"/>
+        <details key="width" value="765"/>
+        <details key="height" value="140"/>
+        <details key="lineThickness" value="1.65"/>
+        <details key="filled" value="true"/>
+        <details key="resizeHorizontal" value="true"/>
+        <details key="resizeVertical" value="true"/>
+        <details key="growWidthWithComposite" value="true"/>
+        <details key="growHeightWithComposite" value="true"/>
+      </eAnnotations>
+      <eAnnotations source="urn:universal-diagram-editor:component">
+        <details key="id" value="order-bpmn-Lane-band"/>
+        <details key="name" value="Name band"/>
+        <details key="type" value="rectangle"/>
+        <details key="color" value="#23282d"/>
+        <details key="fillColor" value="#f0f3f5"/>
+        <details key="lineStyle" value="solid"/>
+        <details key="childBinding" value="none"/>
+        <details key="heightResizeGroup" value="frame-height"/>
+        <details key="x" value="0"/>
+        <details key="y" value="0"/>
+        <details key="width" value="80"/>
+        <details key="height" value="140"/>
+        <details key="lineThickness" value="1.65"/>
+        <details key="filled" value="true"/>
+        <details key="resizeHorizontal" value="false"/>
+        <details key="resizeVertical" value="true"/>
+        <details key="growHeightWithComposite" value="true"/>
+      </eAnnotations>
+    </eAnnotations>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="Sequence_flow_16">
+    <eAnnotations source="urn:universal-diagram-editor:shape">
+      <details key="id" value="order-bpmn-SequenceFlow"/>
+      <details key="name" value="Sequence flow"/>
+      <details key="type" value="arrow"/>
+      <details key="color" value="#23282d"/>
+      <details key="fillColor" value="#23282d"/>
+      <details key="lineStyle" value="solid"/>
+      <details key="arrowType" value="filled-triangle"/>
+      <details key="x" value="620"/>
+      <details key="y" value="347"/>
+      <details key="width" value="65"/>
+      <details key="height" value="27"/>
+      <details key="lineThickness" value="1.55"/>
+      <details key="filled" value="true"/>
+      <details key="resizeHorizontal" value="false"/>
+      <details key="resizeVertical" value="false"/>
+    </eAnnotations>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="Message_flow_17">
+    <eAnnotations source="urn:universal-diagram-editor:shape">
+      <details key="id" value="order-bpmn-MessageFlow"/>
+      <details key="name" value="Message flow"/>
+      <details key="type" value="arrow"/>
+      <details key="color" value="#23282d"/>
+      <details key="fillColor" value="#ffffff"/>
+      <details key="lineStyle" value="dashed"/>
+      <details key="arrowType" value="open-triangle"/>
+      <details key="startMarker" value="circle"/>
+      <details key="x" value="35"/>
+      <details key="y" value="451"/>
+      <details key="width" value="65"/>
+      <details key="height" value="27"/>
+      <details key="lineThickness" value="1.55"/>
+      <details key="filled" value="true"/>
+      <details key="resizeHorizontal" value="false"/>
+      <details key="resizeVertical" value="false"/>
+    </eAnnotations>
+  </eClassifiers>
+</ecore:EPackage>

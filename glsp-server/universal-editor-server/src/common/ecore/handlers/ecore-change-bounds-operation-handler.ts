@@ -3,12 +3,15 @@
  */
 import { injectable, inject } from 'inversify';
 import { GModelChangeBoundsOperationHandler, ModelState } from '@eclipse-glsp/server';
-import { ChangeBoundsOperation } from '@eclipse-glsp/protocol';
+import { ChangeBoundsOperation, Dimension, Point } from '@eclipse-glsp/protocol';
 import { Command } from '@eclipse-glsp/server';
-import { GNode } from '@eclipse-glsp/graph';
+import { GLabel, GNode } from '@eclipse-glsp/graph';
 import { InstanceModelStorage } from '../instance-model-storage';
 import { MetamodelRegistry } from '../metamodel-registry';
 import { DiagramPositionStorage } from '../diagram-position-storage';
+import { DIAGRAM_TEXT_TYPE } from '../diagram-text';
+import { EcoreModelState } from '../ecore-model-state';
+import { INSTANCE_NAME_LABEL_TYPE } from '../instance-model-types';
 
 @injectable()
 export class EcoreChangeBoundsOperationHandler extends GModelChangeBoundsOperationHandler {
@@ -158,27 +161,44 @@ export class EcoreChangeBoundsOperationHandler extends GModelChangeBoundsOperati
         }
     }
 
+    protected override changeElementBounds(elementId: string, newSize: Dimension, newPosition: Point | undefined): void {
+        const label = this.modelState.index.findByClass(elementId, GLabel);
+        if (label?.type === INSTANCE_NAME_LABEL_TYPE) {
+            if (newPosition && Number.isFinite(newPosition.x) && Number.isFinite(newPosition.y)) {
+                label.position = { ...newPosition };
+            }
+            return;
+        }
+        super.changeElementBounds(elementId, newSize, newPosition);
+    }
+
     protected updateGModelDirectly(operation: ChangeBoundsOperation): void {
         const index = this.modelState.index;
         if (!index) {
             return;
         }
 
+        let textMoved = false;
         for (const element of operation.newBounds) {
             try {
                 const node = index.findByClass(element.elementId, GNode);
                 if (node) {
                     if (element.newPosition) {
                         node.position = element.newPosition;
+                        if (node.type === DIAGRAM_TEXT_TYPE) textMoved = true;
                     }
                     if (element.newSize) {
                         node.size = element.newSize;
                     }
+                } else if (index.findByClass(element.elementId, GLabel)?.type === INSTANCE_NAME_LABEL_TYPE) {
+                    this.changeElementBounds(element.elementId, element.newSize, element.newPosition);
+                    textMoved = true;
                 }
             } catch (error) {
                 // Ignore individual node update errors
             }
         }
+        if (textMoved && this.modelState instanceof EcoreModelState) this.modelState.syncDiagramPresentation();
     }
 
     protected updateInstanceModelDirectly(operation: ChangeBoundsOperation): void {

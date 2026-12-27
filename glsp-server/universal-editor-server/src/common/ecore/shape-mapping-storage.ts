@@ -32,6 +32,7 @@ export interface ShapeConfig {
     lineThickness: number;
     lineStyle: 'solid' | 'dashed' | 'dotted';
     arrowType?: 'filled-triangle' | 'open-triangle' | 'open-arrow' | 'diamond' | 'none';
+    startMarker?: 'circle';
     svgContent?: string;
     components?: ShapeComponent[];
 }

@@ -171,7 +171,7 @@
 }
 
 .sprotty-label {
-    font-size: 12px !important;
+    font-size: var(--diagram-text-font-size, 12px) !important;
     font-family: Arial, sans-serif !important;
 }
 
@@ -266,9 +266,10 @@
 }
 
 /* Edge labels styling */
-.sprotty-edge>text {
-    fill: #333 !important;
-    font-size: 11px !important;
+.sprotty-edge>text,
+.sprotty-edge>.diagram-rotated-text>text {
+    fill: #333;
+    font-size: var(--diagram-text-font-size, 11px) !important;
     font-family: Arial, sans-serif !important;
 }
 

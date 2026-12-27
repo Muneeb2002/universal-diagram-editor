@@ -1,6 +1,13 @@
 /**
  * @author Abigail Sotomayor <s205720@dtu.dk>
  */
+import type { DiagramText } from './diagram-text';
+import type { DiagramTextStyle } from './diagram-text-style';
+
+export const INSTANCE_NAME_LABEL_TYPE = 'label:instance-name';
+export const DEFAULT_INSTANCE_NAME_POSITION = { x: 5, y: 5 };
+export const DEFAULT_ARC_NAME_OFFSET = { x: 0, y: 0 };
+
 export interface EcoreInstance {
     id: string;
     
@@ -13,6 +20,10 @@ export interface EcoreInstance {
     references: Map<string, string | string[]>;
     
     position?: { x: number; y: number };
+
+    /** Relative to the node's origin or the midpoint of the routed edge. */
+    nameLabelPosition?: { x: number; y: number };
+    nameLabelStyle?: DiagramTextStyle;
     
     size?: { width: number; height: number };
 
@@ -29,6 +40,8 @@ export interface InstanceModel {
     instances: Map<string, EcoreInstance>;
     
     rootInstances: Set<string>;
+
+    diagramTexts: DiagramText[];
 }
 
 export class InstanceFactory {

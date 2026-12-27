@@ -3,6 +3,7 @@
  */
 import { createMetamodelDiagramContainer } from './metamodel-diagram-module';
 import {
+    BringToFrontCommand,
     ConsoleLogger,
     EditMode,
     IDiagramOptions,
@@ -14,12 +15,29 @@ import {
     createDiagramOptionsModule,
     toolPaletteModule
 } from '@eclipse-glsp/client';
-import { Container } from 'inversify';
+import { ZOrderElement } from '@eclipse-glsp/sprotty';
+import { Container, injectable } from 'inversify';
 import { makeLoggerMiddleware } from 'inversify-logger-middleware';
 import '../css/diagram.css';
 import '../css/ecore-styles.css';
 import { getParameters } from './url-parameters';
 import { EcoreChangeBoundsManager } from './ecore-change-bounds-manager';
+
+@injectable()
+class DiagramBringToFrontCommand extends BringToFrontCommand {
+    protected override bringToFront(selection: ZOrderElement): void {
+        const { element } = selection;
+        const siblings = element.parent.children;
+        const firstNote = siblings.findIndex(child => child.type === 'ecore:diagram-text');
+        if (firstNote < 0 || element.type === 'ecore:diagram-text') {
+            super.bringToFront(selection);
+        } else if (this.shouldBringToFront(selection)) {
+            const index = siblings.indexOf(element);
+            element.parent.move(element, index < firstNote ? firstNote - 1 : firstNote);
+        }
+    }
+}
+
 export default function createContainer(options: IDiagramOptions): Container {
     const parameters = getParameters();
     if (parameters.readonly) {
@@ -36,6 +54,7 @@ export default function createContainer(options: IDiagramOptions): Container {
     bindOrRebind(container, TYPES.ILogger).to(ConsoleLogger).inSingletonScope();
     bindOrRebind(container, TYPES.LogLevel).toConstantValue(LogLevel.warn);
     bindOrRebind(container, TYPES.IChangeBoundsManager).to(EcoreChangeBoundsManager).inSingletonScope();
+    bindOrRebind(container, BringToFrontCommand).to(DiagramBringToFrontCommand);
     container.bind(TYPES.IMarqueeBehavior).toConstantValue({ entireEdge: true, entireElement: true });
     if (parameters.inversifyLog) {
         configureInversifyLogger(container);

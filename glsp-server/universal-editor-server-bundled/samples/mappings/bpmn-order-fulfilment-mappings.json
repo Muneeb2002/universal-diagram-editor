@@ -1,0 +1,419 @@
+{
+  "version": "1.0",
+  "mappings": [
+    {
+      "className": "StartEvent",
+      "shapeId": "order-bpmn-StartEvent",
+      "shapeName": "Message start event",
+      "shapeConfig": {
+        "name": "Message start event",
+        "type": "custom-svg",
+        "width": 46,
+        "height": 46,
+        "resizeHorizontal": false,
+        "resizeVertical": false,
+        "color": "#23282d",
+        "fillColor": "#ffffff",
+        "filled": true,
+        "lineThickness": 1.65,
+        "lineStyle": "solid",
+        "svgContent": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 46 46\"><g fill=\"none\" stroke=\"#23282d\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"23\" cy=\"23\" r=\"20\" fill=\"#ffffff\" stroke-width=\"1.45\"/><rect x=\"13\" y=\"16\" width=\"20\" height=\"14\" stroke-width=\"1.25\"/><path d=\"M13 16l10 7 10 -7\" stroke-width=\"1.15\"/></g></svg>"
+      }
+    },
+    {
+      "className": "IntermediateCatchEvent",
+      "shapeId": "order-bpmn-IntermediateCatchEvent",
+      "shapeName": "Intermediate timer catch event",
+      "shapeConfig": {
+        "name": "Intermediate timer catch event",
+        "type": "custom-svg",
+        "width": 46,
+        "height": 46,
+        "resizeHorizontal": false,
+        "resizeVertical": false,
+        "color": "#23282d",
+        "fillColor": "#ffffff",
+        "filled": true,
+        "lineThickness": 1.65,
+        "lineStyle": "solid",
+        "svgContent": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 46 46\"><g fill=\"none\" stroke=\"#23282d\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"23\" cy=\"23\" r=\"20\" fill=\"#ffffff\" stroke-width=\"1.4\"/><circle cx=\"23\" cy=\"23\" r=\"16.5\" stroke-width=\"1.15\"/><circle cx=\"23\" cy=\"23\" r=\"9\" stroke-width=\"1.25\"/><path d=\"M23 17v6l4 2m-4-10v1m0 14v1m-8-8h1m14 0h1\" stroke-width=\"1.2\"/></g></svg>"
+      }
+    },
+    {
+      "className": "EndEvent",
+      "shapeId": "order-bpmn-EndEvent",
+      "shapeName": "End event",
+      "shapeConfig": {
+        "name": "End event",
+        "type": "custom-svg",
+        "width": 46,
+        "height": 46,
+        "resizeHorizontal": false,
+        "resizeVertical": false,
+        "color": "#23282d",
+        "fillColor": "#ffffff",
+        "filled": true,
+        "lineThickness": 1.65,
+        "lineStyle": "solid",
+        "svgContent": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 46 46\"><g fill=\"none\" stroke=\"#23282d\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"23\" cy=\"23\" r=\"20\" fill=\"#ffffff\" stroke-width=\"3.65\"/></g></svg>"
+      }
+    },
+    {
+      "className": "ExclusiveGateway",
+      "shapeId": "order-bpmn-ExclusiveGateway",
+      "shapeName": "Exclusive gateway",
+      "shapeConfig": {
+        "name": "Exclusive gateway",
+        "type": "custom-svg",
+        "width": 58,
+        "height": 58,
+        "resizeHorizontal": false,
+        "resizeVertical": false,
+        "color": "#23282d",
+        "fillColor": "#ffffff",
+        "filled": true,
+        "lineThickness": 1.65,
+        "lineStyle": "solid",
+        "svgContent": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 58 58\"><g fill=\"none\" stroke=\"#23282d\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M29 2 56 29 29 56 2 29Z\" fill=\"#ffffff\" stroke-width=\"1.75\"/><path d=\"m20 20 18 18m0-18L20 38\" stroke-width=\"3.3\"/></g></svg>"
+      }
+    },
+    {
+      "className": "ParallelGateway",
+      "shapeId": "order-bpmn-ParallelGateway",
+      "shapeName": "Parallel gateway",
+      "shapeConfig": {
+        "name": "Parallel gateway",
+        "type": "custom-svg",
+        "width": 58,
+        "height": 58,
+        "resizeHorizontal": false,
+        "resizeVertical": false,
+        "color": "#23282d",
+        "fillColor": "#ffffff",
+        "filled": true,
+        "lineThickness": 1.65,
+        "lineStyle": "solid",
+        "svgContent": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 58 58\"><g fill=\"none\" stroke=\"#23282d\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M29 2 56 29 29 56 2 29Z\" fill=\"#ffffff\" stroke-width=\"1.75\"/><path d=\"M29 17v24m-12-12h24\" stroke-width=\"3.5\"/></g></svg>"
+      }
+    },
+    {
+      "className": "InclusiveGateway",
+      "shapeId": "order-bpmn-InclusiveGateway",
+      "shapeName": "Inclusive gateway",
+      "shapeConfig": {
+        "name": "Inclusive gateway",
+        "type": "custom-svg",
+        "width": 58,
+        "height": 58,
+        "resizeHorizontal": false,
+        "resizeVertical": false,
+        "color": "#23282d",
+        "fillColor": "#ffffff",
+        "filled": true,
+        "lineThickness": 1.65,
+        "lineStyle": "solid",
+        "svgContent": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 58 58\"><g fill=\"none\" stroke=\"#23282d\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M29 2 56 29 29 56 2 29Z\" fill=\"#ffffff\" stroke-width=\"1.75\"/><circle cx=\"29\" cy=\"29\" r=\"10.5\" stroke-width=\"2.7\"/></g></svg>"
+      }
+    },
+    {
+      "className": "EventBasedGateway",
+      "shapeId": "order-bpmn-EventBasedGateway",
+      "shapeName": "Event-based gateway",
+      "shapeConfig": {
+        "name": "Event-based gateway",
+        "type": "custom-svg",
+        "width": 58,
+        "height": 58,
+        "resizeHorizontal": false,
+        "resizeVertical": false,
+        "color": "#23282d",
+        "fillColor": "#ffffff",
+        "filled": true,
+        "lineThickness": 1.65,
+        "lineStyle": "solid",
+        "svgContent": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 58 58\"><g fill=\"none\" stroke=\"#23282d\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M29 2 56 29 29 56 2 29Z\" fill=\"#ffffff\" stroke-width=\"1.75\"/><circle cx=\"29\" cy=\"29\" r=\"13\" stroke-width=\"1.4\"/><circle cx=\"29\" cy=\"29\" r=\"10.8\" stroke-width=\"1.2\"/><path d=\"M29 22l6.6 4.8-2.5 7.7h-8.2l-2.5-7.7Z\" stroke-width=\"1.25\"/></g></svg>"
+      }
+    },
+    {
+      "className": "ComplexGateway",
+      "shapeId": "order-bpmn-ComplexGateway",
+      "shapeName": "Complex gateway",
+      "shapeConfig": {
+        "name": "Complex gateway",
+        "type": "custom-svg",
+        "width": 58,
+        "height": 58,
+        "resizeHorizontal": false,
+        "resizeVertical": false,
+        "color": "#23282d",
+        "fillColor": "#ffffff",
+        "filled": true,
+        "lineThickness": 1.65,
+        "lineStyle": "solid",
+        "svgContent": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 58 58\"><g fill=\"none\" stroke=\"#23282d\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M29 2 56 29 29 56 2 29Z\" fill=\"#ffffff\" stroke-width=\"1.75\"/><path d=\"M29 17v24m-12-12h24m-21-9 18 18m0-18L20 38\" stroke-width=\"2.6\"/></g></svg>"
+      }
+    },
+    {
+      "className": "Task",
+      "shapeId": "order-bpmn-Task",
+      "shapeName": "Task",
+      "shapeConfig": {
+        "name": "Task",
+        "type": "custom-svg",
+        "width": 129,
+        "height": 60,
+        "resizeHorizontal": true,
+        "resizeVertical": true,
+        "color": "#23282d",
+        "fillColor": "#ffffff",
+        "filled": true,
+        "lineThickness": 1.65,
+        "lineStyle": "solid",
+        "svgContent": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 129 60\"><g fill=\"none\" stroke=\"#23282d\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"1.5\" y=\"1.5\" width=\"126\" height=\"57\" rx=\"8\" fill=\"#ffffff\" stroke-width=\"1.7\"/></g></svg>"
+      }
+    },
+    {
+      "className": "UserTask",
+      "shapeId": "order-bpmn-UserTask",
+      "shapeName": "User task",
+      "shapeConfig": {
+        "name": "User task",
+        "type": "custom-svg",
+        "width": 129,
+        "height": 60,
+        "resizeHorizontal": true,
+        "resizeVertical": true,
+        "color": "#23282d",
+        "fillColor": "#ffffff",
+        "filled": true,
+        "lineThickness": 1.65,
+        "lineStyle": "solid",
+        "svgContent": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 129 60\"><g fill=\"none\" stroke=\"#23282d\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"1.5\" y=\"1.5\" width=\"126\" height=\"57\" rx=\"8\" fill=\"#ffffff\" stroke-width=\"1.7\"/><circle cx=\"15\" cy=\"10\" r=\"3\" stroke-width=\"1.25\"/><path d=\"M9 22v-3a6 6 0 0 1 12 0v3Z\" stroke-width=\"1.25\"/></g></svg>"
+      }
+    },
+    {
+      "className": "ServiceTask",
+      "shapeId": "order-bpmn-ServiceTask",
+      "shapeName": "Service task",
+      "shapeConfig": {
+        "name": "Service task",
+        "type": "custom-svg",
+        "width": 129,
+        "height": 60,
+        "resizeHorizontal": true,
+        "resizeVertical": true,
+        "color": "#23282d",
+        "fillColor": "#ffffff",
+        "filled": true,
+        "lineThickness": 1.65,
+        "lineStyle": "solid",
+        "svgContent": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 129 60\"><g fill=\"none\" stroke=\"#23282d\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"1.5\" y=\"1.5\" width=\"126\" height=\"57\" rx=\"8\" fill=\"#ffffff\" stroke-width=\"1.7\"/><circle cx=\"15\" cy=\"15\" r=\"4\" stroke-width=\"1.4\"/><path d=\"M15 7v4m0 8v4M7 15h4m8 0h4M9.5 9.5l2.8 2.8m5.4 5.4 2.8 2.8m0-11-2.8 2.8m-5.4 5.4-2.8 2.8\" stroke-width=\"1.55\"/></g></svg>"
+      }
+    },
+    {
+      "className": "SendTask",
+      "shapeId": "order-bpmn-SendTask",
+      "shapeName": "Send task",
+      "shapeConfig": {
+        "name": "Send task",
+        "type": "custom-svg",
+        "width": 129,
+        "height": 60,
+        "resizeHorizontal": true,
+        "resizeVertical": true,
+        "color": "#23282d",
+        "fillColor": "#ffffff",
+        "filled": true,
+        "lineThickness": 1.65,
+        "lineStyle": "solid",
+        "svgContent": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 129 60\"><g fill=\"none\" stroke=\"#23282d\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"1.5\" y=\"1.5\" width=\"126\" height=\"57\" rx=\"8\" fill=\"#ffffff\" stroke-width=\"1.7\"/><rect x=\"8\" y=\"8\" width=\"17\" height=\"12\" stroke-width=\"1.25\" fill=\"#23282d\"/><path d=\"M8 8l8.5 6 8.5 -6\" stroke-width=\"1.15\" stroke=\"#ffffff\"/></g></svg>"
+      }
+    },
+    {
+      "className": "ReceiveTask",
+      "shapeId": "order-bpmn-ReceiveTask",
+      "shapeName": "Receive task",
+      "shapeConfig": {
+        "name": "Receive task",
+        "type": "custom-svg",
+        "width": 129,
+        "height": 60,
+        "resizeHorizontal": true,
+        "resizeVertical": true,
+        "color": "#23282d",
+        "fillColor": "#ffffff",
+        "filled": true,
+        "lineThickness": 1.65,
+        "lineStyle": "solid",
+        "svgContent": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 129 60\"><g fill=\"none\" stroke=\"#23282d\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"1.5\" y=\"1.5\" width=\"126\" height=\"57\" rx=\"8\" fill=\"#ffffff\" stroke-width=\"1.7\"/><rect x=\"8\" y=\"8\" width=\"17\" height=\"12\" stroke-width=\"1.25\"/><path d=\"M8 8l8.5 6 8.5 -6\" stroke-width=\"1.15\"/></g></svg>"
+      }
+    },
+    {
+      "className": "Participant",
+      "shapeId": "order-bpmn-Participant",
+      "shapeName": "Participant pool",
+      "shapeConfig": {
+        "name": "Participant pool",
+        "type": "composite",
+        "width": 800,
+        "height": 170,
+        "resizeHorizontal": true,
+        "resizeVertical": true,
+        "color": "#23282d",
+        "fillColor": "#ffffff",
+        "filled": false,
+        "lineThickness": 1.65,
+        "lineStyle": "solid",
+        "laneLayout": "stack",
+        "laneLayoutBand": "order-bpmn-Participant-band",
+        "components": [
+          {
+            "id": "order-bpmn-Participant-frame",
+            "name": "Frame",
+            "type": "rectangle",
+            "x": 0,
+            "y": 0,
+            "width": 800,
+            "height": 170,
+            "resizeHorizontal": true,
+            "resizeVertical": true,
+            "color": "#23282d",
+            "fillColor": "#ffffff",
+            "filled": true,
+            "lineThickness": 1.65,
+            "lineStyle": "solid",
+            "childBinding": "inside",
+            "growWidthWithComposite": true,
+            "growHeightWithComposite": true,
+            "heightResizeGroup": "frame-height"
+          },
+          {
+            "id": "order-bpmn-Participant-band",
+            "name": "Name band",
+            "type": "rectangle",
+            "x": 0,
+            "y": 0,
+            "width": 35,
+            "height": 170,
+            "resizeHorizontal": false,
+            "resizeVertical": true,
+            "color": "#23282d",
+            "fillColor": "#f0f3f5",
+            "filled": true,
+            "lineThickness": 1.65,
+            "lineStyle": "solid",
+            "childBinding": "none",
+            "growHeightWithComposite": true,
+            "heightResizeGroup": "frame-height"
+          }
+        ]
+      }
+    },
+    {
+      "className": "Lane",
+      "shapeId": "order-bpmn-Lane",
+      "shapeName": "Lane",
+      "shapeConfig": {
+        "name": "Lane",
+        "type": "composite",
+        "width": 765,
+        "height": 140,
+        "resizeHorizontal": true,
+        "resizeVertical": true,
+        "color": "#23282d",
+        "fillColor": "#ffffff",
+        "filled": false,
+        "lineThickness": 1.65,
+        "lineStyle": "solid",
+        "components": [
+          {
+            "id": "order-bpmn-Lane-frame",
+            "name": "Frame",
+            "type": "rectangle",
+            "x": 0,
+            "y": 0,
+            "width": 765,
+            "height": 140,
+            "resizeHorizontal": true,
+            "resizeVertical": true,
+            "color": "#23282d",
+            "fillColor": "#ffffff",
+            "filled": true,
+            "lineThickness": 1.65,
+            "lineStyle": "solid",
+            "childBinding": "inside",
+            "growWidthWithComposite": true,
+            "growHeightWithComposite": true,
+            "heightResizeGroup": "frame-height"
+          },
+          {
+            "id": "order-bpmn-Lane-band",
+            "name": "Name band",
+            "type": "rectangle",
+            "x": 0,
+            "y": 0,
+            "width": 80,
+            "height": 140,
+            "resizeHorizontal": false,
+            "resizeVertical": true,
+            "color": "#23282d",
+            "fillColor": "#f0f3f5",
+            "filled": true,
+            "lineThickness": 1.65,
+            "lineStyle": "solid",
+            "childBinding": "none",
+            "growHeightWithComposite": true,
+            "heightResizeGroup": "frame-height"
+          }
+        ]
+      }
+    },
+    {
+      "className": "SequenceFlow",
+      "shapeId": "order-bpmn-SequenceFlow",
+      "shapeName": "Sequence flow",
+      "shapeConfig": {
+        "name": "Sequence flow",
+        "type": "arrow",
+        "width": 65,
+        "height": 27,
+        "resizeHorizontal": false,
+        "resizeVertical": false,
+        "color": "#23282d",
+        "fillColor": "#23282d",
+        "filled": true,
+        "lineThickness": 1.55,
+        "lineStyle": "solid",
+        "arrowType": "filled-triangle"
+      },
+      "sourceReferenceName": "sourceRef",
+      "targetReferenceName": "targetRef",
+      "sourceClass": "FlowNode",
+      "targetClass": "FlowNode"
+    },
+    {
+      "className": "MessageFlow",
+      "shapeId": "order-bpmn-MessageFlow",
+      "shapeName": "Message flow",
+      "shapeConfig": {
+        "name": "Message flow",
+        "type": "arrow",
+        "width": 65,
+        "height": 27,
+        "resizeHorizontal": false,
+        "resizeVertical": false,
+        "color": "#23282d",
+        "fillColor": "#ffffff",
+        "filled": true,
+        "lineThickness": 1.55,
+        "lineStyle": "dashed",
+        "arrowType": "open-triangle",
+        "startMarker": "circle"
+      },
+      "sourceReferenceName": "sourceRef",
+      "targetReferenceName": "targetRef",
+      "sourceClass": "InteractionNode",
+      "targetClass": "InteractionNode"
+    }
+  ]
+}

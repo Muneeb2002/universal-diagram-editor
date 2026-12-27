@@ -83,6 +83,14 @@ export class EcoreEdgeView extends PolylineEdgeView {
         const shapeStyle = type === 'edge:instance' ? this.getEdgeShapeStyle(edge) : {};
 
         if (segments.length >= 2) {
+            const config = (edge as GEdge & { shapeConfig?: { startMarker?: 'circle' } }).shapeConfig;
+            if (type === 'edge:instance' && config?.startMarker === 'circle') {
+                const start = segments[0];
+                additionals.push(<circle cx={start.x} cy={start.y} r={4}
+                    fill={shapeStyle.fill ?? '#fff'} stroke={shapeStyle.stroke ?? '#444'}
+                    stroke-width={shapeStyle.strokeWidth ?? 2} pointer-events="none" />);
+            }
+
             if (type !== 'edge:ecore-containment') {
                 const tail = segments[segments.length - 2];
                 const tip = segments[segments.length - 1];

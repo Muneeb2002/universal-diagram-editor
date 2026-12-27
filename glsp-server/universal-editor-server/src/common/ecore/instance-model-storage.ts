@@ -4,6 +4,8 @@
 import { injectable, inject } from 'inversify';
 import { EcoreInstance, InstanceModel, InstanceFactory } from './instance-model-types';
 import { MetamodelRegistry } from './metamodel-registry';
+import { isDiagramText } from './diagram-text';
+import { readDiagramTextStyle } from './diagram-text-style';
 import { isEAttribute, isEEnum, isEReference } from './ecore-types';
 import {
     appliesToComponent, ChildBindingMode, ChildBindingRule, growShapeComponent, resolveShapeComponents,
@@ -43,7 +45,8 @@ export class InstanceModelStorage {
         const instanceModel: InstanceModel = {
             metamodelKey,
             instances: new Map(),
-            rootInstances: new Set()
+            rootInstances: new Set(),
+            diagramTexts: []
         };
 
         this.instanceModels.set(metamodelKey, instanceModel);
@@ -1515,6 +1518,7 @@ export class InstanceModelStorage {
         return JSON.stringify({
             metamodelKey: instanceModel.metamodelKey,
             rootInstances: [...instanceModel.rootInstances],
+            ...(instanceModel.diagramTexts.length > 0 ? { diagramTexts: instanceModel.diagramTexts } : {}),
             instances: [...instanceModel.instances.values()].map(instance => ({
                 ...instance,
                 attributes: Object.fromEntries(instance.attributes),
@@ -1576,7 +1580,7 @@ export class InstanceModelStorage {
         if (!project && !this.metamodelRegistry.hasMetamodel(metamodelKey)) {
             throw new Error(`Metamodel '${metamodelKey}' not found. Please load the metamodel first.`);
         }
-        const instanceModel: InstanceModel = { metamodelKey, instances: new Map(), rootInstances: new Set() };
+        const instanceModel: InstanceModel = { metamodelKey, instances: new Map(), rootInstances: new Set(), diagramTexts: [] };
         for (const instanceObj of parsed.instances) {
             if (typeof instanceObj?.id !== 'string' || !instanceObj.id ||
                 typeof instanceObj.eClassName !== 'string' || !instanceObj.eClassName) {
@@ -1595,6 +1599,10 @@ export class InstanceModelStorage {
                 attributes: new Map(),
                 references: new Map(),
                 position: instanceObj.position,
+                nameLabelPosition: Number.isFinite(instanceObj.nameLabelPosition?.x) && Number.isFinite(instanceObj.nameLabelPosition?.y)
+                    ? { x: instanceObj.nameLabelPosition.x, y: instanceObj.nameLabelPosition.y }
+                    : undefined,
+                nameLabelStyle: readDiagramTextStyle(instanceObj.nameLabelStyle),
                 size: instanceObj.size,
                 componentBounds: instanceObj.componentBounds,
                 hidden: instanceObj.hidden ?? false,
@@ -1624,6 +1632,19 @@ export class InstanceModelStorage {
                 if (instanceModel.instances.has(rootId)) {
                     instanceModel.rootInstances.add(rootId);
                 }
+            }
+        }
+        if (parsed.diagramTexts !== undefined) {
+            if (!Array.isArray(parsed.diagramTexts)) throw new Error('Invalid diagram text list.');
+            const ids = new Set(instanceModel.instances.keys());
+            for (const text of parsed.diagramTexts) {
+                if (!isDiagramText(text) || ids.has(text.id)) {
+                    throw new Error('The diagram has invalid text or a duplicate element ID.');
+                }
+                ids.add(text.id);
+                instanceModel.diagramTexts.push({
+                    id: text.id, text: text.text, position: { ...text.position }, textStyle: readDiagramTextStyle(text.textStyle)
+                });
             }
         }
         return instanceModel;

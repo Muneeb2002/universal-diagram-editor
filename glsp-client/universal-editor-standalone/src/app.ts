@@ -20,7 +20,7 @@ import {
     EditorContextService
 } from '@eclipse-glsp/client';
 import { LocalRequestBoundsAction } from '@eclipse-glsp/client/lib/features/bounds/local-bounds';
-import type { GModelRoot, ViewerOptions } from '@eclipse-glsp/sprotty';
+import type { Disposable, GModelRoot, ViewerOptions } from '@eclipse-glsp/sprotty';
 import { Container } from 'inversify';
 import { MessageConnection } from 'vscode-jsonrpc';
 import createContainer from './di.config';
@@ -47,8 +47,10 @@ import { GraphicalModelEditor } from './graphical-model-editor';
 import { ShapeMappingDialog } from './ui/dialogs/shape-mapping-dialog';
 import { InstanceManagementPanel } from './instance-management-panel';
 import { InstanceZoomAction, InstanceZoomCommand } from './instance-zoom-command';
+import { bindDiagramTextControls } from './diagram-text-controls';
 
 let editorContextServiceRef: EditorContextService | undefined;
+let diagramTextControls: Disposable | undefined;
 let lastKnownModelRoot: GModelRoot | undefined;
 let currentMetamodelPackages: PackageInfo[] = [];
 
@@ -230,6 +232,8 @@ async function initialize(connectionProvider: MessageConnection, isReconnecting 
     const editorContextServiceProvider = container.get(TYPES.IEditorContextServiceProvider) as () => EditorContextService;
     const editorContextService = editorContextServiceProvider();
     editorContextServiceRef = editorContextService;
+    diagramTextControls?.dispose();
+    diagramTextControls = bindDiagramTextControls(container.get(EditorContextService), actionDispatcher);
 
     (window as any).editorContextServiceRef = editorContextService;
 
@@ -333,7 +337,7 @@ function setupContextMenu(): void {
 
         const edgeElement = target.closest('.sprotty-edge') || target.closest('[data-svg-metadata-type*="edge:"]');
 
-        if (edgeElement) {
+        if (edgeElement && !target.closest('.sprotty-label.instance-name')) {
             event.preventDefault();
             event.stopPropagation();
             const edgeId = edgeElement.id || 'unknown-edge';

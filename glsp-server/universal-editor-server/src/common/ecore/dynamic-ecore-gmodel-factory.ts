@@ -18,7 +18,9 @@ import { EcoreModel, isEClass, isEDataType, isEEnum, isEAttribute, isEReference 
 import { MetamodelRegistry } from './metamodel-registry';
 import { InstanceModelStorage } from './instance-model-storage';
 import { resolveShapeComponents, ShapeMappingStorage, ShapeMapping } from './shape-mapping-storage';
-import { EcoreInstance } from './instance-model-types';
+import { DEFAULT_ARC_NAME_OFFSET, DEFAULT_INSTANCE_NAME_POSITION, EcoreInstance, INSTANCE_NAME_LABEL_TYPE } from './instance-model-types';
+import { createDiagramTextNode, DIAGRAM_TEXT_MODEL_KEY } from './diagram-text';
+import { setDiagramTextStyle } from './diagram-text-style';
 
 @injectable()
 export class DynamicEcoreGModelFactory implements GModelFactory {
@@ -120,6 +122,12 @@ export class DynamicEcoreGModelFactory implements GModelFactory {
                 root.children.push(arcEdge);
             }
         });
+
+        const instanceModel = this.instanceStorage.getActiveInstanceModel();
+        if (instanceModel) {
+            root.args = { ...root.args, [DIAGRAM_TEXT_MODEL_KEY]: instanceModel.metamodelKey };
+            root.children.push(...instanceModel.diagramTexts.map(createDiagramTextNode));
+        }
 
         this.publishModel(root);
     }
@@ -670,10 +678,13 @@ export class DynamicEcoreGModelFactory implements GModelFactory {
             node.resizeLocations = [GResizeLocation.Bottom];
         }
 
-        // The client-side vbox layouter otherwise recomputes a newly created node from its
-        // labels and can collapse a mapped composite below its graphical-model default size.
+        // Keep resize feedback on the graphical shape. Captions are positioned independently.
         node.layoutOptions = {
             ...(node.layoutOptions ?? {}),
+            paddingLeft: 0,
+            paddingRight: 0,
+            paddingTop: 0,
+            paddingBottom: 0,
             prefWidth: node.size.width,
             prefHeight: node.size.height
         };
@@ -684,10 +695,11 @@ export class DynamicEcoreGModelFactory implements GModelFactory {
         const nameValue = instance.attributes.get('name');
         if (nameValue !== undefined && nameValue !== null) {
             const nameLabel = new GLabel();
-            nameLabel.type = 'label:text';
+            nameLabel.type = INSTANCE_NAME_LABEL_TYPE;
             nameLabel.id = `${instance.id}_name_label`;
             nameLabel.text = String(nameValue);
-            nameLabel.position = stackedPool && stackedPool !== instance ? { x: 4, y: 14 } : { x: 0, y: -15 };
+            nameLabel.position = { ...(instance.nameLabelPosition ?? DEFAULT_INSTANCE_NAME_POSITION) };
+            if (instance.nameLabelStyle) setDiagramTextStyle(nameLabel, instance.nameLabelStyle);
             node.children.push(nameLabel);
         }
 
@@ -793,6 +805,7 @@ export class DynamicEcoreGModelFactory implements GModelFactory {
             lineThickness: config.lineThickness,
             lineStyle: config.lineStyle,
             arrowType: config.arrowType,
+            startMarker: config.startMarker,
             svgContent: config.svgContent
         };
 
@@ -835,6 +848,7 @@ export class DynamicEcoreGModelFactory implements GModelFactory {
         const edge = new GEdge();
         edge.type = 'edge:instance';
         edge.id = `${instance.id}_${sourceId}_to_${targetId}`;
+        edge.args = { instanceId: instance.id };
         edge.sourceId = sourceId;
         edge.targetId = targetId;
         edge.routerKind = 'manhattan';
@@ -848,15 +862,19 @@ export class DynamicEcoreGModelFactory implements GModelFactory {
         const nameValue = instance.attributes.get('name');
         if (nameValue !== undefined && nameValue !== null) {
             const nameLabel = new GLabel();
-            nameLabel.type = 'label:text';
+            nameLabel.type = INSTANCE_NAME_LABEL_TYPE;
             nameLabel.id = `${edge.id}_name_label`;
             nameLabel.text = String(nameValue);
-            nameLabel.edgePlacement = {
+            nameLabel.position = { ...(instance.nameLabelPosition ?? DEFAULT_ARC_NAME_OFFSET) };
+            if (instance.nameLabelStyle) setDiagramTextStyle(nameLabel, instance.nameLabelStyle);
+            const placement = {
                 position: 0.5,
                 offset: 0,
                 side: 'on',
-                rotate: false
-            };
+                rotate: false,
+                moveMode: 'free'
+            } as const;
+            nameLabel.edgePlacement = placement;
             edge.children.push(nameLabel);
         }
 

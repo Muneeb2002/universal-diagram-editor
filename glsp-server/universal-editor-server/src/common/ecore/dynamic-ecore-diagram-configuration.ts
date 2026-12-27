@@ -15,6 +15,8 @@ import {
     ShapeTypeHint,
     EdgeTypeHint
 } from '@eclipse-glsp/server';
+import { DIAGRAM_NOTE_LABEL_TYPE, DIAGRAM_TEXT_TYPE } from './diagram-text';
+import { INSTANCE_NAME_LABEL_TYPE } from './instance-model-types';
 
 @injectable()
 export class DynamicEcoreDiagramConfiguration implements DiagramConfiguration {
@@ -33,10 +35,13 @@ export class DynamicEcoreDiagramConfiguration implements DiagramConfiguration {
         mapping.set('comp:references', GCompartment);
         mapping.set('label:heading', GLabel);
         mapping.set('label:text', GLabel);
+        mapping.set(DIAGRAM_NOTE_LABEL_TYPE, GLabel);
+        mapping.set(INSTANCE_NAME_LABEL_TYPE, GLabel);
         mapping.set('ecore:class', GNode);
         mapping.set('ecore:datatype', GNode);
         mapping.set('ecore:enum', GNode);
         mapping.set('ecore:instance', GNode);
+        mapping.set(DIAGRAM_TEXT_TYPE, GNode);
         mapping.set('edge:ecore-reference', GEdge);
         mapping.set('edge:ecore-bidirectional', GEdge);
         mapping.set('edge:instance', GEdge);
@@ -79,7 +84,15 @@ export class DynamicEcoreDiagramConfiguration implements DiagramConfiguration {
                 deletable: true,
                 resizable: true,
                 reparentable: false,
-                containableElementTypeIds: []
+                containableElementTypeIds: [DIAGRAM_TEXT_TYPE]
+            },
+            {
+                elementTypeId: DIAGRAM_TEXT_TYPE,
+                repositionable: true,
+                deletable: true,
+                resizable: false,
+                reparentable: false,
+                containableElementTypeIds: [DIAGRAM_TEXT_TYPE]
             }
         ];
     }

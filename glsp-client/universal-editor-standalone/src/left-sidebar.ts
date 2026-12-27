@@ -12,6 +12,7 @@ import type { EcoreToolbar } from './ecore-toolbar';
 import { parseGraphicalModel, readCreationContainerPaths, serializeGraphicalEcore, updateGraphicalClassSelection } from './graphical-model-format';
 import { downloadEditorProjectZip, ProjectFile, readEditorProjectZip, readProjectMappings } from './editor-project-zip';
 import type { ShapeMapping } from './ui/dialogs/shape-mapping-dialog';
+import '../css/project-sidebar.css';
 
 type GraphicalModelFile = { name: string; content: string };
 type SelectedGraphicalModel = GraphicalModelFile & {
@@ -49,26 +50,29 @@ interface ValidateEcoreSourceRequest extends RequestAction<EcoreSourceValidation
 }
 
 export class LeftSidebar {
-    private sidebar: HTMLDivElement;
+    private readonly sidebar: HTMLElement;
     private actionDispatcher: GLSPActionDispatcher | null = null;
-    private loadedContainer: HTMLDivElement;
-    private loadedList: HTMLDivElement;
-    private savedGraphicalModelsContainer: HTMLDivElement | null = null;
-    private savedGraphicalModelsList: HTMLDivElement | null = null;
-    private savedMappingModelsContainer: HTMLDivElement | null = null;
-    private savedMappingModelsList: HTMLDivElement | null = null;
-    private mappingModelLabel: HTMLDivElement | null = null;
-    private savedMappingModelsLabel: HTMLDivElement | null = null;
-    private loadedInstancesLabel: HTMLDivElement | null = null;
-    private loadedInstancesContainer: HTMLDivElement | null = null;
-    private loadedInstancesList: HTMLDivElement | null = null;
-    private metamodelViewButton: HTMLButtonElement | null = null;
-    private instanceViewButton: HTMLButtonElement | null = null;
-    private metamodelInstancesLabel: HTMLDivElement | null = null;
-    private createInstanceButton: HTMLButtonElement | null = null;
-    private saveInstanceButton: HTMLButtonElement | null = null;
-    private loadInstanceButton: HTMLButtonElement | null = null;
-    private mapShapesBtn: HTMLButtonElement | null = null;
+    private readonly loadedContainer: HTMLDetailsElement;
+    private readonly loadedList: HTMLDivElement;
+    private readonly savedGraphicalModelsContainer: HTMLDetailsElement;
+    private readonly savedGraphicalModelsList: HTMLDivElement;
+    private readonly savedMappingModelsContainer: HTMLDetailsElement;
+    private readonly savedMappingModelsList: HTMLDivElement;
+    private readonly loadedInstancesContainer: HTMLDetailsElement;
+    private readonly loadedInstancesList: HTMLDivElement;
+    private readonly metamodelViewButton: HTMLButtonElement;
+    private readonly saveMetamodelButton: HTMLButtonElement;
+    private readonly createGraphicalModelButton: HTMLButtonElement;
+    private readonly editGraphicalModelButton: HTMLButtonElement;
+    private readonly createInstanceButton: HTMLButtonElement;
+    private readonly saveInstanceButton: HTMLButtonElement;
+    private readonly loadInstanceButton: HTMLButtonElement;
+    private readonly mapShapesBtn: HTMLButtonElement;
+    private readonly editMappingButton: HTMLButtonElement;
+    private readonly chooseClassesButton: HTMLButtonElement;
+    private readonly modelHint = document.createElement('p');
+    private readonly mappingHint = document.createElement('p');
+    private readonly diagramHint = document.createElement('p');
     private readonly graphicalClassSection = document.createElement('section');
     private readonly graphicalClassStatus = document.createElement('div');
     private readonly importProjectButton = document.createElement('button');
@@ -99,269 +103,142 @@ export class LeftSidebar {
 
     constructor() {
         this.createMetamodelDialog = new CreateMetamodelDialog();
-        this.sidebar = document.createElement('div');
-        this.sidebar.style.cssText = `
-            position: fixed;
-            top: 0;
-            bottom: 0;
-            left: 0;
-            width: 220px;
-            background: #ffffff;
-            border-right: 1px solid #dcdfe4;
-            box-shadow: 2px 0 12px rgba(0,0,0,0.05);
-            z-index: 1000;
-            padding: 14px 12px;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            font-family: Arial, sans-serif;
-            overflow-y: auto;
-            overflow-x: hidden;
-        `;
+        this.sidebar = document.createElement('aside');
+        this.sidebar.className = 'project-sidebar';
+        this.sidebar.setAttribute('aria-label', 'Diagram project');
 
-        const fileButtonStyle = `
-            width: 100%;
-            padding: 8px 12px;
-            background: #007acc;
-            color: white;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 12px;
-        `;
+        const project = document.createElement('header');
+        project.className = 'sidebar-project';
+        const projectHeading = document.createElement('h2');
+        projectHeading.textContent = 'Project files';
         this.importProjectButton.type = 'button';
-        this.importProjectButton.textContent = 'Import project ZIP';
-        this.importProjectButton.style.cssText = fileButtonStyle;
-        this.importProjectButton.disabled = true;
+        this.importProjectButton.className = 'sidebar-button';
+        this.importProjectButton.textContent = 'Import ZIP';
         this.importProjectButton.addEventListener('click', () => this.selectProjectZip());
         this.downloadProjectButton.type = 'button';
-        this.downloadProjectButton.textContent = 'Download project ZIP';
-        this.downloadProjectButton.style.cssText = fileButtonStyle;
-        this.downloadProjectButton.disabled = true;
+        this.downloadProjectButton.className = 'sidebar-button';
+        this.downloadProjectButton.textContent = 'Download ZIP';
         this.downloadProjectButton.addEventListener('click', () => {
             void this.transferProject('Preparing project ZIP…', () => this.downloadProject());
         });
+        this.projectStatus.className = 'sidebar-note';
         this.projectStatus.setAttribute('role', 'status');
-        this.projectStatus.style.cssText = 'font-size: 12px; line-height: 1.4; overflow-wrap: anywhere;';
         this.projectStatus.hidden = true;
-        this.sidebar.append(this.importProjectButton, this.downloadProjectButton, this.projectStatus);
+        project.append(projectHeading, this.createActionRow(this.importProjectButton, this.downloadProjectButton), this.projectStatus);
+        this.sidebar.append(project);
 
-        const metamodelLabel = document.createElement('div');
-        metamodelLabel.textContent = 'Ecore model:';
-        metamodelLabel.style.cssText = 'font-weight: 600; font-size: 12px; margin-top: 4px; margin-bottom: 6px; color:#444;';
+        const metamodel = this.createStage(1, 'Metamodel', this.modelHint);
+        const loadModel = this.createButton('Load model', () => this.selectMetamodelFiles(), true);
+        loadModel.setAttribute('aria-describedby', this.modelHint.id);
+        const createModel = this.createButton('Create model', () => this.createCustomMetamodel());
+        this.saveMetamodelButton = this.createButton('Save model', () => this.saveActiveMetamodel());
+        this.metamodelViewButton = this.createButton('Back to metamodel', () => this.switchToMetamodelMode(), true);
+        [this.loadedContainer, this.loadedList] = this.createRecentList('Recent metamodels');
+        metamodel.append(
+            this.metamodelViewButton,
+            this.createActionRow(loadModel, createModel),
+            this.saveMetamodelButton,
+            this.loadedContainer
+        );
 
-        const loadBtn = document.createElement('button');
-        loadBtn.textContent = 'Load Ecore model';
-        loadBtn.style.cssText = fileButtonStyle;
-        loadBtn.title = 'Select one JSON metamodel or all related .ecore files together';
-        loadBtn.addEventListener('click', () => this.selectMetamodelFiles());
-        this.sidebar.append(metamodelLabel, loadBtn);
-
-        const saveMetamodelBtn = document.createElement('button');
-        saveMetamodelBtn.textContent = 'Save Ecore model';
-        saveMetamodelBtn.style.cssText = `
-            width: 100%;
-            padding: 8px 12px;
-            background: #007acc;
-            color: white;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 12px;
-            margin-top: 6px;
-            display: none;
-        `;
-        saveMetamodelBtn.addEventListener('click', () => this.saveActiveMetamodel());
-        this.sidebar.appendChild(saveMetamodelBtn);
-        (this as any).saveMetamodelBtn = saveMetamodelBtn;
-
-        const createBtn = document.createElement('button');
-        createBtn.textContent = 'Create Ecore model';
-        createBtn.style.cssText = `
-            width: 100%;
-            padding: 8px 12px;
-            background: #007acc;
-            color: white;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 12px;
-            margin-top: 6px;
-        `;
-        createBtn.addEventListener('click', () => this.createCustomMetamodel());
-        this.sidebar.appendChild(createBtn);
-
-        const metamodelViewBtn = document.createElement('button');
-        metamodelViewBtn.textContent = 'Ecore Model View';
-        metamodelViewBtn.style.cssText = `
-            width: 100%;
-            padding: 8px 12px;
-            background: #007acc;
-            color: white;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 12px;
-            margin-top: 6px;
-        `;
-        metamodelViewBtn.addEventListener('click', () => this.switchToMetamodelMode());
-        this.metamodelViewButton = metamodelViewBtn;
-        this.sidebar.appendChild(metamodelViewBtn);
-        this.updateMetamodelViewButtonVisibility('metamodel');
-
-        const savedMetamodelsLabel = document.createElement('div');
-        savedMetamodelsLabel.textContent = 'Loaded Ecore models:';
-        savedMetamodelsLabel.style.cssText = 'font-weight: 600; font-size: 12px; margin-top: 12px; margin-bottom: 6px; color:#444;';
-        this.sidebar.appendChild(savedMetamodelsLabel);
-
-        this.loadedContainer = document.createElement('div');
-        this.loadedContainer.style.cssText = 'display:flex; flex-direction:column; gap:6px;';
-        this.loadedList = document.createElement('div');
-        this.loadedList.style.cssText = 'display:flex; flex-direction:column; gap:4px;';
-        this.loadedContainer.appendChild(this.loadedList);
-        this.sidebar.appendChild(this.loadedContainer);
-
-        this.renderLoadedMetamodels();
-
-        const graphicalModelLabel = document.createElement('div');
-        graphicalModelLabel.textContent = 'Graphical Model:';
-        graphicalModelLabel.style.cssText = 'font-weight: 600; font-size: 12px; margin-top: 18px; margin-bottom: 6px; color:#444;';
-        this.sidebar.appendChild(graphicalModelLabel);
-
-        const createGraphicalModelBtn = document.createElement('button');
-        createGraphicalModelBtn.textContent = 'Create Graphical Model';
-        createGraphicalModelBtn.style.cssText = `
-            width: 100%;
-            padding: 8px 12px;
-            background: #007acc;
-            color: white;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 12px;
-        `;
-        createGraphicalModelBtn.addEventListener('click', () => this.openGraphicalModelEditor('create'));
-        this.sidebar.appendChild(createGraphicalModelBtn);
-
-        const editGraphicalModelBtn = document.createElement('button');
-        editGraphicalModelBtn.textContent = 'Edit Graphical Model';
-        editGraphicalModelBtn.style.cssText = `
-            width: 100%;
-            padding: 8px 12px;
-            background: #007acc;
-            color: white;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 12px;
-            margin-top: 6px;
-            display: none;
-        `;
-        editGraphicalModelBtn.addEventListener('click', () => this.openGraphicalModelEditor('edit'));
-        this.sidebar.appendChild(editGraphicalModelBtn);
-        // Store reference for visibility updates
-        (this as any).editGraphicalModelBtn = editGraphicalModelBtn;
-
-        // Loaded Graphical Models list
-        const savedGraphicalModelsLabel = document.createElement('div');
-        savedGraphicalModelsLabel.textContent = 'Loaded Graphical Models:';
-        savedGraphicalModelsLabel.style.cssText = 'font-weight: 600; font-size: 12px; margin-top: 12px; margin-bottom: 6px; color:#444;';
-        this.sidebar.appendChild(savedGraphicalModelsLabel);
-
-        this.savedGraphicalModelsContainer = document.createElement('div');
-        this.savedGraphicalModelsContainer.style.cssText = 'display:flex; flex-direction:column; gap:6px;';
-        this.savedGraphicalModelsList = document.createElement('div');
-        this.savedGraphicalModelsList.style.cssText = 'display:flex; flex-direction:column; gap:4px;';
-        this.savedGraphicalModelsContainer.appendChild(this.savedGraphicalModelsList);
-        this.sidebar.appendChild(this.savedGraphicalModelsContainer);
-        this.renderSavedGraphicalModels();
-
-        this.graphicalClassSection.className = 'graphical-class-section';
+        const shapesHint = document.createElement('p');
+        shapesHint.textContent = 'Define the shapes used in diagrams.';
+        const shapes = this.createStage(2, 'Graphical model', shapesHint);
+        this.graphicalClassSection.className = 'sidebar-class-selection';
         this.graphicalClassSection.setAttribute('aria-labelledby', 'graphical-class-section-title');
-        const graphicalClassHeading = document.createElement('h2');
-        graphicalClassHeading.id = 'graphical-class-section-title';
-        graphicalClassHeading.textContent = 'Graphically Represented Classes';
-        const uploadSelection = document.createElement('button');
-        uploadSelection.type = 'button';
-        uploadSelection.textContent = 'Upload Class Selection';
-        uploadSelection.addEventListener('click', () => this.uploadGraphicalClassSelection());
-        const createSelection = document.createElement('button');
-        createSelection.type = 'button';
-        createSelection.textContent = 'Create Class Selection';
-        createSelection.addEventListener('click', () => { void this.createGraphicalClassSelection(); });
+        const classHeading = document.createElement('h3');
+        classHeading.id = 'graphical-class-section-title';
+        classHeading.textContent = 'Graphically represented classes';
+        const uploadSelection = this.createButton('Import selection', () => this.uploadGraphicalClassSelection());
+        this.chooseClassesButton = this.createButton('Choose classes', () => this.createGraphicalClassSelection());
+        this.graphicalClassStatus.className = 'sidebar-note';
         this.graphicalClassStatus.setAttribute('role', 'status');
-        this.graphicalClassSection.append(graphicalClassHeading, uploadSelection, createSelection, this.graphicalClassStatus);
-        this.sidebar.append(this.graphicalClassSection);
+        this.graphicalClassSection.append(classHeading, this.graphicalClassStatus, this.createActionRow(this.chooseClassesButton, uploadSelection));
 
-        // Mapping Model Section
-        this.mappingModelLabel = document.createElement('div');
-        this.mappingModelLabel.textContent = 'Mapping Model:';
-        this.mappingModelLabel.style.cssText = 'font-weight: 600; font-size: 12px; margin-top: 18px; margin-bottom: 6px; color:#444; display: none;';
-        this.sidebar.appendChild(this.mappingModelLabel);
+        this.createGraphicalModelButton = this.createButton('Create graphical model', () => this.openGraphicalModelEditor('create'));
+        this.editGraphicalModelButton = this.createButton('Edit graphical model', () => this.openGraphicalModelEditor('edit'), true);
+        [this.savedGraphicalModelsContainer, this.savedGraphicalModelsList] = this.createRecentList('Recent graphical models');
+        shapes.append(this.graphicalClassSection, this.editGraphicalModelButton, this.createGraphicalModelButton, this.savedGraphicalModelsContainer);
 
-        this.mapShapesBtn = document.createElement('button');
-        this.mapShapesBtn.textContent = 'Create Mapping Model';
-        this.mapShapesBtn.style.cssText = `
-            width: 100%;
-            padding: 8px 12px;
-            background: #007acc;
-            color: white;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 12px;
-            display: none;
-        `;
-        this.mapShapesBtn.addEventListener('click', async () => {
+        const mappings = this.createStage(3, 'Shape mappings', this.mappingHint);
+        this.editMappingButton = this.createButton('Edit mappings', async () => {
+            await this.switchToMetamodelMode();
+            this.openShapeMappingDialog('edit');
+        }, true);
+        this.mapShapesBtn = this.createButton('Create mappings', async () => {
             await this.switchToMetamodelMode();
             this.openShapeMappingDialog('create');
         });
-        this.sidebar.appendChild(this.mapShapesBtn);
+        this.mapShapesBtn.setAttribute('aria-describedby', this.mappingHint.id);
+        [this.savedMappingModelsContainer, this.savedMappingModelsList] = this.createRecentList('Recent mappings');
+        mappings.append(this.editMappingButton, this.mapShapesBtn, this.savedMappingModelsContainer);
 
-        const editMappingBtn = document.createElement('button');
-        editMappingBtn.textContent = 'Edit Mapping Model';
-        editMappingBtn.style.cssText = `
-            width: 100%;
-            padding: 8px 12px;
-            background: #007acc;
-            color: white;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 12px;
-            margin-top: 6px;
-            display: none;
-        `;
-        editMappingBtn.addEventListener('click', async () => {
-            await this.switchToMetamodelMode();
-            this.openShapeMappingDialog('edit');
-        });
-        this.sidebar.appendChild(editMappingBtn);
-        (this as any).editMappingBtn = editMappingBtn;
+        const diagram = this.createStage(4, 'Instance diagram', this.diagramHint);
+        this.createInstanceButton = this.createButton('Create diagram', () => this.switchToInstanceMode(), true);
+        this.createInstanceButton.setAttribute('aria-describedby', this.diagramHint.id);
+        this.saveInstanceButton = this.createButton('Save diagram', () => this.saveInstance(), true);
+        this.loadInstanceButton = this.createButton('Load diagram', () => this.loadInstance());
+        [this.loadedInstancesContainer, this.loadedInstancesList] = this.createRecentList('Recent diagrams');
+        diagram.append(this.createInstanceButton, this.createActionRow(this.saveInstanceButton, this.loadInstanceButton), this.loadedInstancesContainer);
 
-        this.savedMappingModelsLabel = document.createElement('div');
-        this.savedMappingModelsLabel.textContent = 'Loaded Mapping Models:';
-        this.savedMappingModelsLabel.style.cssText = 'font-weight: 600; font-size: 12px; margin-top: 12px; margin-bottom: 6px; color:#444; display: none;';
-        this.sidebar.appendChild(this.savedMappingModelsLabel);
-
-        this.savedMappingModelsContainer = document.createElement('div');
-        this.savedMappingModelsContainer.style.cssText = 'display: none; flex-direction:column; gap:6px;';
-        this.savedMappingModelsList = document.createElement('div');
-        this.savedMappingModelsList.style.cssText = 'display:flex; flex-direction:column; gap:4px;';
-        this.savedMappingModelsContainer.appendChild(this.savedMappingModelsList);
-        this.sidebar.appendChild(this.savedMappingModelsContainer);
+        this.renderLoadedMetamodels();
+        this.renderSavedGraphicalModels();
         this.renderSavedMappingModels();
-
+        this.renderLoadedInstances();
+        this.updateMetamodelViewButtonVisibility('metamodel');
         this.updateCreateMappingModelButtonState();
-        this.updateEditMappingButtonVisibility();
+        this.setVisualConfigurationAvailable(false);
+    }
 
-        this.createVisualConfigurationSection(false);
+    private createStage(step: number, title: string, hint?: HTMLParagraphElement): HTMLElement {
+        const section = document.createElement('section');
+        section.className = 'sidebar-stage';
+        section.dataset.step = String(step);
+        const heading = document.createElement('h2');
+        heading.id = `sidebar-step-${step}`;
+        heading.textContent = `${step}. ${title}`;
+        section.setAttribute('aria-labelledby', heading.id);
+        section.append(heading);
+        if (hint) {
+            hint.id = `${heading.id}-hint`;
+            hint.className = 'sidebar-note';
+            section.append(hint);
+        }
+        this.sidebar.append(section);
+        return section;
+    }
+
+    private createButton(label: string, action: () => void | Promise<void>, primary = false): HTMLButtonElement {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = primary ? 'sidebar-button sidebar-button--primary' : 'sidebar-button';
+        button.textContent = label;
+        button.addEventListener('click', () => { void action(); });
+        return button;
+    }
+
+    private createActionRow(...buttons: HTMLButtonElement[]): HTMLDivElement {
+        const row = document.createElement('div');
+        row.className = 'sidebar-actions';
+        row.append(...buttons);
+        return row;
+    }
+
+    private createRecentList(label: string): [HTMLDetailsElement, HTMLDivElement] {
+        const details = document.createElement('details');
+        details.className = 'sidebar-recent';
+        const summary = document.createElement('summary');
+        summary.textContent = label;
+        const list = document.createElement('div');
+        list.className = 'sidebar-file-list';
+        details.append(summary, list);
+        return [details, list];
     }
 
     public attach(): void {
         document.body.appendChild(this.sidebar);
-        document.body.style.setProperty('--left-sidebar-width', '220px');
-        document.body.style.paddingLeft = '220px';
+        document.body.style.setProperty('--left-sidebar-width', 'clamp(214px, 25vw, 260px)');
+        document.body.style.paddingLeft = 'var(--left-sidebar-width)';
         this.ecoreSourceEditor.attach();
         window.addEventListener('pagehide', () => this.savePendingEcoreDraft());
     }
@@ -382,7 +259,9 @@ export class LeftSidebar {
     }
 
     public setVisualConfigurationAvailable(available: boolean): void {
-        this.createVisualConfigurationSection(available);
+        this.instanceSectionVisible = available;
+        if (!available) this.instancesAvailableInSession = false;
+        this.updateDiagramAvailability();
     }
 
     public setMode(mode: 'metamodel' | 'instance'): void {
@@ -779,34 +658,9 @@ export class LeftSidebar {
     }
 
     private renderLoadedMetamodels(): void {
-        if (!this.loadedList) return;
-        this.loadedList.innerHTML = '';
-        const items = this.getStoredMetamodels();
         this.updateSaveMetamodelButtonVisibility();
-        if (items.length === 0) {
-            const empty = document.createElement('div');
-            empty.textContent = 'None';
-            empty.style.cssText = 'font-size: 12px; color:#777;';
-            this.loadedList.appendChild(empty);
-            return;
-        }
-        for (const { name } of items) {
-            const row = document.createElement('div');
-            row.style.cssText = 'display:flex; align-items:center; justify-content:space-between; gap:8px;';
-            const text = document.createElement('span');
-            text.textContent = name;
-            text.title = name;
-            text.style.cssText = 'font-size: 12px; color:#333; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;';
-            row.appendChild(text);
-
-            const controls = this.createRowControls(
-                () => this.reloadFromStorageName(name),
-                () => this.deleteStoredMetamodel(name)
-            );
-            row.appendChild(controls);
-
-            this.loadedList.appendChild(row);
-        }
+        this.renderRecentFiles(this.loadedContainer, this.loadedList, this.getStoredMetamodels(),
+            name => this.reloadFromStorageName(name), name => this.deleteStoredMetamodel(name));
     }
 
     private async reloadFromStorageName(name: string): Promise<void> {
@@ -950,32 +804,8 @@ export class LeftSidebar {
     }
 
     private renderSavedGraphicalModels(): void {
-        if (!this.savedGraphicalModelsList) return;
-        this.savedGraphicalModelsList.innerHTML = '';
-        const items = this.getSavedGraphicalModels();
-        if (items.length === 0) {
-            const empty = document.createElement('div');
-            empty.textContent = 'None';
-            empty.style.cssText = 'font-size: 12px; color:#777;';
-            this.savedGraphicalModelsList.appendChild(empty);
-            return;
-        }
-        for (const { name } of items) {
-            const row = document.createElement('div');
-            row.style.cssText = 'display:flex; align-items:center; justify-content:space-between; gap:8px;';
-            const text = document.createElement('span');
-            text.textContent = name;
-            text.style.cssText = 'font-size: 12px; color:#333; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;';
-            row.appendChild(text);
-
-            const controls = this.createRowControls(
-                () => this.reloadSavedGraphicalModel(name),
-                () => this.deleteSavedGraphicalModel(name)
-            );
-            row.appendChild(controls);
-
-            this.savedGraphicalModelsList.appendChild(row);
-        }
+        this.renderRecentFiles(this.savedGraphicalModelsContainer, this.savedGraphicalModelsList, this.getSavedGraphicalModels(),
+            name => this.reloadSavedGraphicalModel(name), name => this.deleteSavedGraphicalModel(name));
     }
 
     private async reloadSavedGraphicalModel(name: string): Promise<void> {
@@ -1043,32 +873,9 @@ export class LeftSidebar {
     }
 
     private renderSavedMappingModels(): void {
-        if (!this.savedMappingModelsList) return;
-        this.savedMappingModelsList.innerHTML = '';
-        const items = this.getSavedMappingModels();
-        if (items.length === 0) {
-            const empty = document.createElement('div');
-            empty.textContent = 'None';
-            empty.style.cssText = 'font-size: 12px; color:#777;';
-            this.savedMappingModelsList.appendChild(empty);
-            return;
-        }
-        for (const { name } of items) {
-            const row = document.createElement('div');
-            row.style.cssText = 'display:flex; align-items:center; justify-content:space-between; gap:8px;';
-            const text = document.createElement('span');
-            text.textContent = name;
-            text.style.cssText = 'font-size: 12px; color:#333; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;';
-            row.appendChild(text);
-
-            const controls = this.createRowControls(
-                () => this.reloadSavedMappingModel(name),
-                () => this.deleteSavedMappingModel(name)
-            );
-            row.appendChild(controls);
-
-            this.savedMappingModelsList.appendChild(row);
-        }
+        const available = this.metamodelLoadedInSession && (!this.isEcoreWorkspace || this.getScopedMappingClasses().length > 0);
+        this.renderRecentFiles(this.savedMappingModelsContainer, this.savedMappingModelsList, this.getSavedMappingModels(),
+            name => this.reloadSavedMappingModel(name), name => this.deleteSavedMappingModel(name), available);
     }
 
     private async reloadSavedMappingModel(name: string): Promise<void> {
@@ -1107,131 +914,13 @@ export class LeftSidebar {
     }
 
 
-    private createVisualConfigurationSection(visible: boolean): void {
-        this.instanceSectionVisible = visible;
-        if (!visible) {
-            this.instancesAvailableInSession = false;
-        }
-        if (!this.metamodelInstancesLabel) {
-            const instancesLabel = document.createElement('div');
-            instancesLabel.textContent = 'Diagram Editor:';
-            instancesLabel.style.cssText = 'font-weight: 600; font-size: 12px; margin-top: 18px; margin-bottom: 6px; color:#444;';
-            this.sidebar.appendChild(instancesLabel);
-            this.metamodelInstancesLabel = instancesLabel;
-        }
-
-        if (!this.instanceViewButton) {
-            const instanceViewBtn = document.createElement('button');
-            instanceViewBtn.textContent = 'Diagram View';
-            instanceViewBtn.style.cssText = `
-                width: 100%;
-                padding: 8px 12px;
-                background: #007acc;
-                color: white;
-                border: none;
-                border-radius: 4px;
-                cursor: pointer;
-                font-size: 12px;
-                margin-bottom: 6px;
-            `;
-            instanceViewBtn.addEventListener('click', () => this.switchToInstanceMode());
-            this.sidebar.appendChild(instanceViewBtn);
-            this.instanceViewButton = instanceViewBtn;
-            this.updateInstanceViewButtonVisibility();
-        }
-
-        if (!this.createInstanceButton) {
-            const createInstanceBtn = document.createElement('button');
-            createInstanceBtn.textContent = 'Create Diagram';
-            createInstanceBtn.style.cssText = `
-                width: 100%;
-                padding: 8px 12px;
-                background: #007acc;
-                color: white;
-                border: none;
-                border-radius: 4px;
-                cursor: pointer;
-                font-size: 12px;
-            `;
-            createInstanceBtn.addEventListener('click', () => this.switchToInstanceMode());
-            this.sidebar.appendChild(createInstanceBtn);
-            this.createInstanceButton = createInstanceBtn;
-        }
-
-        if (!this.saveInstanceButton) {
-            const saveInstanceBtn = document.createElement('button');
-            saveInstanceBtn.textContent = 'Save Instance';
-            saveInstanceBtn.style.cssText = `
-                width: 100%;
-                padding: 8px 12px;
-                background: #007acc;
-                color: white;
-                border: none;
-                border-radius: 4px;
-                cursor: pointer;
-                font-size: 12px;
-                margin-top: 6px;
-            `;
-            saveInstanceBtn.addEventListener('click', () => this.saveInstance());
-            this.sidebar.appendChild(saveInstanceBtn);
-            this.saveInstanceButton = saveInstanceBtn;
-            // Initially hide if no instances exist
-            this.updateSaveInstanceButtonVisibility();
-        }
-
-        if (!this.loadInstanceButton) {
-            const loadInstanceBtn = document.createElement('button');
-            loadInstanceBtn.textContent = 'Load Diagram';
-            loadInstanceBtn.style.cssText = `
-                width: 100%;
-                padding: 8px 12px;
-                background: #007acc;
-                color: white;
-                border: none;
-                border-radius: 4px;
-                cursor: pointer;
-                font-size: 12px;
-                margin-top: 6px;
-            `;
-            loadInstanceBtn.addEventListener('click', () => this.loadInstance());
-            this.sidebar.appendChild(loadInstanceBtn);
-            this.loadInstanceButton = loadInstanceBtn;
-        }
-
-        // Loaded Instances list
-        if (!this.loadedInstancesContainer) {
-            this.loadedInstancesLabel = document.createElement('div');
-            this.loadedInstancesLabel.textContent = 'Loaded Diagrams:';
-            this.loadedInstancesLabel.style.cssText = 'font-weight: 600; font-size: 12px; margin-top: 12px; margin-bottom: 6px; color:#444;';
-            this.sidebar.appendChild(this.loadedInstancesLabel);
-
-            this.loadedInstancesContainer = document.createElement('div');
-            this.loadedInstancesContainer.style.cssText = 'display:flex; flex-direction:column; gap:6px;';
-            this.loadedInstancesList = document.createElement('div');
-            this.loadedInstancesList.style.cssText = 'display:flex; flex-direction:column; gap:4px;';
-            this.loadedInstancesContainer.appendChild(this.loadedInstancesList);
-            this.sidebar.appendChild(this.loadedInstancesContainer);
-
-            this.renderLoadedInstances();
-        }
-
-        const display = visible ? '' : 'none';
-        if (this.metamodelInstancesLabel) {
-            this.metamodelInstancesLabel.style.display = display;
-        }
-        if (this.createInstanceButton) {
-            this.createInstanceButton.style.display = display;
-        }
-        if (this.loadInstanceButton) {
-            this.loadInstanceButton.style.display = display;
-        }
-        if (this.loadedInstancesLabel) {
-            this.loadedInstancesLabel.style.display = display;
-        }
-        if (this.loadedInstancesContainer) {
-            this.loadedInstancesContainer.style.display = display;
-        }
-        // Update conditional buttons after base visibility applied
+    private updateDiagramAvailability(): void {
+        const available = this.instanceSectionVisible;
+        this.createInstanceButton.disabled = !available;
+        this.loadInstanceButton.disabled = !available;
+        this.diagramHint.textContent = available ? '' : 'Load or apply a metamodel with classes to open a diagram.';
+        this.diagramHint.hidden = available;
+        this.loadedInstancesContainer.hidden = !available || this.loadedInstancesList.childElementCount === 0;
         this.updateInstanceViewButtonVisibility();
         this.updateSaveInstanceButtonVisibility();
     }
@@ -1289,56 +978,50 @@ export class LeftSidebar {
         }
     }
 
-    private hasInstances(): boolean {
-        return this.instancesAvailableInSession;
-    }
-
     private updateInstanceViewButtonVisibility(): void {
-        if (!this.instanceViewButton) return;
-
-        // Show button only when:
-        // 1. In metamodel view
-        // 2. Instances exist (loaded or created)
-        const shouldShow = this.instanceSectionVisible && this.currentMode === 'metamodel' && this.hasInstances();
-        this.instanceViewButton.style.display = shouldShow ? 'block' : 'none';
+        this.createInstanceButton.hidden = this.currentMode === 'instance';
+        this.createInstanceButton.textContent = this.instancesAvailableInSession ? 'Open diagram' : 'Create diagram';
+        this.updateWorkflowHighlight();
     }
 
     private updateSaveInstanceButtonVisibility(): void {
-        if (!this.saveInstanceButton) return;
-
-        // Show button only when instances exist (loaded or created)
-        const shouldShow = this.instanceSectionVisible && this.hasInstances();
-        this.saveInstanceButton.style.display = shouldShow ? 'block' : 'none';
+        this.saveInstanceButton.hidden = !this.instanceSectionVisible || !this.instancesAvailableInSession;
     }
 
     private updateMetamodelViewButtonVisibility(mode: 'metamodel' | 'instance'): void {
-        if (!this.metamodelViewButton) {
-            return;
-        }
-        this.metamodelViewButton.textContent = this.ecoreSourceName ? 'Ecore Source' : 'Ecore Model View';
-        this.metamodelViewButton.style.display = mode === 'instance' ? '' : 'none';
+        this.metamodelViewButton.textContent = this.ecoreSourceName ? 'Back to Ecore source' : 'Back to metamodel';
+        this.metamodelViewButton.hidden = mode !== 'instance';
     }
 
+    private renderRecentFiles(
+        container: HTMLDetailsElement,
+        list: HTMLDivElement,
+        files: Array<{ name: string }>,
+        onOpen: (name: string) => void | Promise<void>,
+        onRemove: (name: string) => void,
+        available = true
+    ): void {
+        container.hidden = !available || files.length === 0;
+        list.replaceChildren(...files.map(({ name }) => {
+            const row = document.createElement('div');
+            row.className = 'sidebar-file';
+            const open = this.createButton(name, () => onOpen(name));
+            open.title = `Reopen ${name}`;
+            open.setAttribute('aria-label', open.title);
+            const remove = this.createButton('Remove', () => onRemove(name));
+            remove.setAttribute('aria-label', `Remove ${name} from recent files`);
+            row.append(open, remove);
+            return row;
+        }));
+    }
 
-
-
-    private createRowControls(onReload: () => void, onDelete: () => void): HTMLDivElement {
-        const container = document.createElement('div');
-        container.style.cssText = 'display:flex; gap:4px;';
-
-        const relBtn = document.createElement('button');
-        relBtn.textContent = 'Reload';
-        relBtn.style.cssText = 'font-size: 11px; padding:4px 6px; border:1px solid #dcdfe4; background:#f8f9fb; color:#333; border-radius:3px; cursor:pointer;';
-        relBtn.addEventListener('click', onReload);
-        container.appendChild(relBtn);
-
-        const delBtn = document.createElement('button');
-        delBtn.textContent = 'Delete';
-        delBtn.style.cssText = 'font-size: 11px; padding:4px 6px; border:1px solid #dcdfe4; background:#f1f3f5; color:#555; border-radius:3px; cursor:pointer;';
-        delBtn.addEventListener('click', onDelete);
-        container.appendChild(delBtn);
-
-        return container;
+    private updateWorkflowHighlight(): void {
+        const step = this.currentMode === 'instance' ? 4
+            : !this.metamodelLoadedInSession ? 1
+                : this.mapShapesBtn.disabled && this.editMappingButton.hidden ? 2
+                    : this.editMappingButton.hidden ? 3 : 4;
+        this.sidebar.querySelector('[aria-current="step"]')?.removeAttribute('aria-current');
+        this.sidebar.querySelector(`[data-step="${step}"]`)?.setAttribute('aria-current', 'step');
     }
 
     private looksLikeRootClass(name: string): boolean {
@@ -1367,26 +1050,21 @@ export class LeftSidebar {
     }
 
     private updateEditGraphicalModelButtonVisibility(): void {
-        const editBtn = (this as any).editGraphicalModelBtn as HTMLButtonElement | undefined;
-        if (!editBtn) return;
-        if (this.graphicalModelLoadedInSession || this.ecoreGraphicalModel) {
-            editBtn.style.display = 'block';
-        } else {
-            editBtn.style.display = 'none';
-        }
+        this.editGraphicalModelButton.hidden = !this.graphicalModelLoadedInSession && !this.ecoreGraphicalModel;
+        this.createGraphicalModelButton.classList.toggle('sidebar-button--primary', this.editGraphicalModelButton.hidden
+            && (!this.isEcoreWorkspace || !this.metamodelLoadedInSession));
     }
 
     private updateSaveMetamodelButtonVisibility(): void {
-        const saveBtn = (this as any).saveMetamodelBtn as HTMLButtonElement | undefined;
-        if (!saveBtn) return;
-        if (this.metamodelLoadedInSession && !this.ecoreSourceName) {
-            saveBtn.style.display = 'block';
-        } else {
-            saveBtn.style.display = 'none';
-        }
+        this.saveMetamodelButton.hidden = !this.metamodelLoadedInSession || this.isEcoreWorkspace;
+        this.modelHint.hidden = this.metamodelLoadedInSession;
+        this.modelHint.textContent = this.isEcoreWorkspace
+            ? 'Apply the Ecore files in the source editor to continue.'
+            : 'Load a JSON model or select related .ecore files together.';
     }
 
     private updateCreateMappingModelButtonState(): void {
+        this.updateSaveMetamodelButtonVisibility();
         this.updateEditGraphicalModelButtonVisibility();
         this.updateProjectButtons();
         const shouldShow = this.metamodelLoadedInSession;
@@ -1397,8 +1075,8 @@ export class LeftSidebar {
             ecoreMode ? (shouldShow ? classNames : []) : undefined,
             shouldShow ? model?.creationContainers : undefined
         );
-        const mappingReady = shouldShow && (!ecoreMode || classNames.length > 0);
         this.graphicalClassSection.hidden = !shouldShow || !ecoreMode;
+        this.chooseClassesButton.classList.toggle('sidebar-button--primary', classNames.length === 0);
         this.graphicalClassStatus.textContent = model
             ? `${model.name} · ${classNames.length} of ${model.classNames.length} classes available`
             : 'Choose which classes appear in mappings and the instance palette.';
@@ -1411,21 +1089,8 @@ export class LeftSidebar {
                 }
                 : undefined
         );
-        const display = shouldShow ? '' : 'none';
-
-        if (this.mappingModelLabel) {
-            this.mappingModelLabel.style.display = display;
-        }
-        if (this.mapShapesBtn) {
-            this.mapShapesBtn.style.display = display;
-            this.mapShapesBtn.disabled = !mappingReady;
-        }
-        if (this.savedMappingModelsLabel) {
-            this.savedMappingModelsLabel.style.display = mappingReady ? '' : 'none';
-        }
-        if (this.savedMappingModelsContainer) {
-            this.savedMappingModelsContainer.style.display = mappingReady ? 'flex' : 'none';
-        }
+        this.savedMappingModelsContainer.hidden = !shouldShow || (ecoreMode && classNames.length === 0)
+            || this.savedMappingModelsList.childElementCount === 0;
         this.updateEditMappingButtonVisibility();
     }
 
@@ -1494,20 +1159,20 @@ export class LeftSidebar {
         return { classNames: reloading ? classNames : classNames.filter(name => !this.looksLikeRootClass(name)), shapes };
     }
 
-    private updateEditMappingButtonVisibility(): void {
-        const editBtn = (this as any).editMappingBtn;
-        if (!editBtn) return;
-
-        const mappingDialog = (window as any).globalShapeMappingDialog;
-        let hasMappings = false;
-
-        if (mappingDialog && mappingDialog.getMappings) {
-            const mappings = mappingDialog.getMappings();
-            hasMappings = mappings && mappings.size > 0;
-        }
-
-        const mappingReady = !this.ecoreSourceName || (this.metamodelLoadedInSession && this.getScopedMappingClasses().length > 0);
-        editBtn.style.display = hasMappings && mappingReady ? 'block' : 'none';
+    public updateEditMappingButtonVisibility(): void {
+        const hasMappings = (window.globalShapeMappingDialog?.getMappings().size ?? 0) > 0;
+        const classSelectionReady = !this.isEcoreWorkspace || this.getScopedMappingClasses().length > 0;
+        const shapes = this.isEcoreWorkspace ? this.ecoreGraphicalModel?.shapes : window.globalGraphicalModelEditor?.getSavedShapes();
+        const canEdit = hasMappings && this.metamodelLoadedInSession && classSelectionReady;
+        const canCreate = this.metamodelLoadedInSession && classSelectionReady && !!shapes?.size;
+        this.editMappingButton.hidden = !canEdit;
+        this.mapShapesBtn.disabled = !canCreate;
+        this.mapShapesBtn.classList.toggle('sidebar-button--primary', !canEdit);
+        this.mappingHint.textContent = !this.metamodelLoadedInSession ? 'Load or create a metamodel first.'
+            : !classSelectionReady ? 'Choose which classes should appear in diagrams.'
+                : !shapes?.size && !canEdit ? 'Create and save shapes in the graphical model first.'
+                    : 'Connect metamodel classes to shapes.';
+        this.updateWorkflowHighlight();
     }
 
     private async saveInstance(): Promise<void> {
@@ -1593,32 +1258,8 @@ export class LeftSidebar {
     }
 
     private renderLoadedInstances(): void {
-        if (!this.loadedInstancesList) return;
-        this.loadedInstancesList.innerHTML = '';
-        const items = this.getStoredInstances();
-        if (items.length === 0) {
-            const empty = document.createElement('div');
-            empty.textContent = 'None';
-            empty.style.cssText = 'font-size: 12px; color:#777;';
-            this.loadedInstancesList.appendChild(empty);
-            return;
-        }
-        for (const { name } of items) {
-            const row = document.createElement('div');
-            row.style.cssText = 'display:flex; align-items:center; justify-content:space-between; gap:8px;';
-            const text = document.createElement('span');
-            text.textContent = name;
-            text.style.cssText = 'font-size: 12px; color:#333; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;';
-            row.appendChild(text);
-
-            const controls = this.createRowControls(
-                () => this.reloadInstanceFromStorage(name),
-                () => this.deleteStoredInstance(name)
-            );
-            row.appendChild(controls);
-
-            this.loadedInstancesList.appendChild(row);
-        }
+        this.renderRecentFiles(this.loadedInstancesContainer, this.loadedInstancesList, this.getStoredInstances(),
+            name => this.reloadInstanceFromStorage(name), name => this.deleteStoredInstance(name), this.instanceSectionVisible);
     }
 
     private async reloadInstanceFromStorage(name: string): Promise<void> {

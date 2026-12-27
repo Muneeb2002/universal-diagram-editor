@@ -1,0 +1,1502 @@
+{
+  "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+  "rootInstances": [
+    "Definitions"
+  ],
+  "instances": [
+    {
+      "id": "Definitions",
+      "eClassName": "Definitions",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "Definitions",
+        "name": "Order fulfilment collaboration",
+        "targetNamespace": "urn:universal-diagram-editor:samples:order-fulfilment",
+        "expressionLanguage": "http://www.w3.org/1999/XPath",
+        "typeLanguage": "http://www.w3.org/2001/XMLSchema"
+      },
+      "references": {
+        "rootElements": [
+          "Collaboration",
+          "OrderProcess",
+          "Order",
+          "Quote",
+          "Rejection",
+          "Confirmation",
+          "Dispatch"
+        ]
+      },
+      "hidden": true,
+      "isRoot": true
+    },
+    {
+      "id": "Collaboration",
+      "eClassName": "Collaboration",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "Collaboration",
+        "name": "Order fulfilment",
+        "isClosed": false
+      },
+      "references": {
+        "participants": [
+          "Customer",
+          "Store"
+        ],
+        "messageFlows": [
+          "MessageFlow_Order",
+          "MessageFlow_Quote",
+          "MessageFlow_Rejection",
+          "MessageFlow_Confirmation",
+          "MessageFlow_Dispatch"
+        ]
+      },
+      "hidden": true,
+      "isRoot": false
+    },
+    {
+      "id": "Customer",
+      "eClassName": "Participant",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "Customer",
+        "name": "Customer"
+      },
+      "references": {},
+      "hidden": false,
+      "isRoot": false,
+      "position": {
+        "x": 50,
+        "y": 30
+      },
+      "size": {
+        "width": 2260,
+        "height": 94
+      }
+    },
+    {
+      "id": "Store",
+      "eClassName": "Participant",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "Store",
+        "name": "Online store"
+      },
+      "references": {
+        "processRef": "OrderProcess"
+      },
+      "hidden": false,
+      "isRoot": false,
+      "position": {
+        "x": 50,
+        "y": 205
+      },
+      "size": {
+        "width": 2260,
+        "height": 565
+      }
+    },
+    {
+      "id": "OrderProcess",
+      "eClassName": "Process",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "OrderProcess",
+        "name": "Review and fulfil an order",
+        "processType": "Private",
+        "isClosed": false,
+        "isExecutable": false
+      },
+      "references": {
+        "laneSets": [
+          "StoreLanes"
+        ],
+        "flowElements": [
+          "OrderReceived",
+          "ReviewOrder",
+          "ValidOrder",
+          "QuoteOrder",
+          "RejectOrder",
+          "Rejected",
+          "WaitForCustomer",
+          "ReceiveConfirmation",
+          "QuoteTimeout",
+          "Expired",
+          "RunChecks",
+          "CheckStock",
+          "CheckPayment",
+          "CheckAddress",
+          "JoinChecks",
+          "ExtraServices",
+          "GiftWrap",
+          "Insure",
+          "JoinExtras",
+          "NotifyDispatch",
+          "Complete",
+          "Flow_Order",
+          "Flow_Reviewed",
+          "Flow_Accept",
+          "Flow_Reject",
+          "Flow_Rejected",
+          "Flow_Quoted",
+          "Flow_Confirm",
+          "Flow_Timeout",
+          "Flow_Expired",
+          "Flow_Confirmed",
+          "Flow_Stock",
+          "Flow_Payment",
+          "Flow_Address",
+          "Flow_StockDone",
+          "Flow_PaymentDone",
+          "Flow_AddressDone",
+          "Flow_ChecksDone",
+          "Flow_GiftWrap",
+          "Flow_Insure",
+          "Flow_NoExtras",
+          "Flow_Wrapped",
+          "Flow_Insured",
+          "Flow_Ready",
+          "Flow_Complete"
+        ]
+      },
+      "hidden": true,
+      "isRoot": false
+    },
+    {
+      "id": "StoreLanes",
+      "eClassName": "LaneSet",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "StoreLanes"
+      },
+      "references": {
+        "lanes": [
+          "Desk",
+          "Warehouse"
+        ]
+      },
+      "hidden": true,
+      "isRoot": false
+    },
+    {
+      "id": "Desk",
+      "eClassName": "Lane",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "Desk",
+        "name": "Order desk"
+      },
+      "references": {
+        "flowNodeRefs": [
+          "OrderReceived",
+          "ReviewOrder",
+          "ValidOrder",
+          "QuoteOrder",
+          "RejectOrder",
+          "Rejected",
+          "WaitForCustomer",
+          "ReceiveConfirmation",
+          "QuoteTimeout",
+          "Expired",
+          "RunChecks"
+        ]
+      },
+      "hidden": false,
+      "isRoot": false,
+      "position": {
+        "x": 35,
+        "y": 0
+      },
+      "size": {
+        "width": 2225,
+        "height": 270
+      }
+    },
+    {
+      "id": "Warehouse",
+      "eClassName": "Lane",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "Warehouse",
+        "name": "Fulfilment"
+      },
+      "references": {
+        "flowNodeRefs": [
+          "CheckStock",
+          "CheckPayment",
+          "CheckAddress",
+          "JoinChecks",
+          "ExtraServices",
+          "GiftWrap",
+          "Insure",
+          "JoinExtras",
+          "NotifyDispatch",
+          "Complete"
+        ]
+      },
+      "hidden": false,
+      "isRoot": false,
+      "position": {
+        "x": 35,
+        "y": 270
+      },
+      "size": {
+        "width": 2225,
+        "height": 295
+      }
+    },
+    {
+      "id": "OrderReceived",
+      "eClassName": "StartEvent",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "OrderReceived",
+        "name": "Order received",
+        "isInterrupting": true,
+        "parallelMultiple": false
+      },
+      "references": {
+        "lanes": [
+          "Desk"
+        ],
+        "eventDefinitions": [
+          "OrderStartDefinition"
+        ],
+        "outgoing": [
+          "Flow_Order"
+        ]
+      },
+      "hidden": false,
+      "isRoot": false,
+      "position": {
+        "x": 115,
+        "y": 77
+      },
+      "size": {
+        "width": 46,
+        "height": 46
+      }
+    },
+    {
+      "id": "ReviewOrder",
+      "eClassName": "UserTask",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "ReviewOrder",
+        "name": "Review order",
+        "isForCompensation": false,
+        "completionQuantity": 1,
+        "startQuantity": 1
+      },
+      "references": {
+        "lanes": [
+          "Desk"
+        ],
+        "incoming": [
+          "Flow_Order"
+        ],
+        "outgoing": [
+          "Flow_Reviewed"
+        ]
+      },
+      "hidden": false,
+      "isRoot": false,
+      "position": {
+        "x": 233,
+        "y": 70
+      },
+      "size": {
+        "width": 129,
+        "height": 60
+      }
+    },
+    {
+      "id": "ValidOrder",
+      "eClassName": "ExclusiveGateway",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "ValidOrder",
+        "name": "Order valid?",
+        "gatewayDirection": "Diverging"
+      },
+      "references": {
+        "lanes": [
+          "Desk"
+        ],
+        "default": "Flow_Reject",
+        "incoming": [
+          "Flow_Reviewed"
+        ],
+        "outgoing": [
+          "Flow_Accept",
+          "Flow_Reject"
+        ]
+      },
+      "hidden": false,
+      "isRoot": false,
+      "position": {
+        "x": 423,
+        "y": 71
+      },
+      "size": {
+        "width": 58,
+        "height": 58
+      }
+    },
+    {
+      "id": "QuoteOrder",
+      "eClassName": "SendTask",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "QuoteOrder",
+        "name": "Send quote",
+        "isForCompensation": false,
+        "completionQuantity": 1,
+        "startQuantity": 1
+      },
+      "references": {
+        "lanes": [
+          "Desk"
+        ],
+        "messageRef": "Quote",
+        "incoming": [
+          "Flow_Accept"
+        ],
+        "outgoing": [
+          "Flow_Quoted"
+        ]
+      },
+      "hidden": false,
+      "isRoot": false,
+      "position": {
+        "x": 548,
+        "y": 70
+      },
+      "size": {
+        "width": 129,
+        "height": 60
+      }
+    },
+    {
+      "id": "RejectOrder",
+      "eClassName": "SendTask",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "RejectOrder",
+        "name": "Send rejection",
+        "isForCompensation": false,
+        "completionQuantity": 1,
+        "startQuantity": 1
+      },
+      "references": {
+        "lanes": [
+          "Desk"
+        ],
+        "messageRef": "Rejection",
+        "incoming": [
+          "Flow_Reject"
+        ],
+        "outgoing": [
+          "Flow_Rejected"
+        ]
+      },
+      "hidden": false,
+      "isRoot": false,
+      "position": {
+        "x": 548,
+        "y": 181
+      },
+      "size": {
+        "width": 129,
+        "height": 60
+      }
+    },
+    {
+      "id": "Rejected",
+      "eClassName": "EndEvent",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "Rejected",
+        "name": "Rejected"
+      },
+      "references": {
+        "lanes": [
+          "Desk"
+        ],
+        "incoming": [
+          "Flow_Rejected"
+        ]
+      },
+      "hidden": false,
+      "isRoot": false,
+      "position": {
+        "x": 725,
+        "y": 188
+      },
+      "size": {
+        "width": 46,
+        "height": 46
+      }
+    },
+    {
+      "id": "WaitForCustomer",
+      "eClassName": "EventBasedGateway",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "WaitForCustomer",
+        "name": "Wait for customer",
+        "gatewayDirection": "Diverging",
+        "instantiate": false,
+        "eventGatewayType": "Exclusive"
+      },
+      "references": {
+        "lanes": [
+          "Desk"
+        ],
+        "incoming": [
+          "Flow_Quoted"
+        ],
+        "outgoing": [
+          "Flow_Confirm",
+          "Flow_Timeout"
+        ]
+      },
+      "hidden": false,
+      "isRoot": false,
+      "position": {
+        "x": 738,
+        "y": 71
+      },
+      "size": {
+        "width": 58,
+        "height": 58
+      }
+    },
+    {
+      "id": "ReceiveConfirmation",
+      "eClassName": "ReceiveTask",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "ReceiveConfirmation",
+        "name": "Receive confirmation",
+        "isForCompensation": false,
+        "completionQuantity": 1,
+        "startQuantity": 1,
+        "instantiate": false
+      },
+      "references": {
+        "lanes": [
+          "Desk"
+        ],
+        "messageRef": "Confirmation",
+        "incoming": [
+          "Flow_Confirm"
+        ],
+        "outgoing": [
+          "Flow_Confirmed"
+        ]
+      },
+      "hidden": false,
+      "isRoot": false,
+      "position": {
+        "x": 882,
+        "y": 70
+      },
+      "size": {
+        "width": 129,
+        "height": 60
+      }
+    },
+    {
+      "id": "QuoteTimeout",
+      "eClassName": "IntermediateCatchEvent",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "QuoteTimeout",
+        "name": "48 hours elapsed",
+        "parallelMultiple": false
+      },
+      "references": {
+        "lanes": [
+          "Desk"
+        ],
+        "eventDefinitions": [
+          "QuoteTimerDefinition"
+        ],
+        "incoming": [
+          "Flow_Timeout"
+        ],
+        "outgoing": [
+          "Flow_Expired"
+        ]
+      },
+      "hidden": false,
+      "isRoot": false,
+      "position": {
+        "x": 847,
+        "y": 187
+      },
+      "size": {
+        "width": 46,
+        "height": 46
+      }
+    },
+    {
+      "id": "Expired",
+      "eClassName": "EndEvent",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "Expired",
+        "name": "Quote expired"
+      },
+      "references": {
+        "lanes": [
+          "Desk"
+        ],
+        "incoming": [
+          "Flow_Expired"
+        ]
+      },
+      "hidden": false,
+      "isRoot": false,
+      "position": {
+        "x": 1002,
+        "y": 187
+      },
+      "size": {
+        "width": 46,
+        "height": 46
+      }
+    },
+    {
+      "id": "RunChecks",
+      "eClassName": "ParallelGateway",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "RunChecks",
+        "name": "Run three checks",
+        "gatewayDirection": "Diverging"
+      },
+      "references": {
+        "lanes": [
+          "Desk"
+        ],
+        "incoming": [
+          "Flow_Confirmed"
+        ],
+        "outgoing": [
+          "Flow_Stock",
+          "Flow_Payment",
+          "Flow_Address"
+        ]
+      },
+      "hidden": false,
+      "isRoot": false,
+      "position": {
+        "x": 1062,
+        "y": 71
+      },
+      "size": {
+        "width": 58,
+        "height": 58
+      }
+    },
+    {
+      "id": "CheckStock",
+      "eClassName": "ServiceTask",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "CheckStock",
+        "name": "Check stock",
+        "isForCompensation": false,
+        "completionQuantity": 1,
+        "startQuantity": 1
+      },
+      "references": {
+        "lanes": [
+          "Warehouse"
+        ],
+        "incoming": [
+          "Flow_Stock"
+        ],
+        "outgoing": [
+          "Flow_StockDone"
+        ]
+      },
+      "hidden": false,
+      "isRoot": false,
+      "position": {
+        "x": 1190,
+        "y": 34
+      },
+      "size": {
+        "width": 129,
+        "height": 60
+      }
+    },
+    {
+      "id": "CheckPayment",
+      "eClassName": "ServiceTask",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "CheckPayment",
+        "name": "Verify payment",
+        "isForCompensation": false,
+        "completionQuantity": 1,
+        "startQuantity": 1
+      },
+      "references": {
+        "lanes": [
+          "Warehouse"
+        ],
+        "incoming": [
+          "Flow_Payment"
+        ],
+        "outgoing": [
+          "Flow_PaymentDone"
+        ]
+      },
+      "hidden": false,
+      "isRoot": false,
+      "position": {
+        "x": 1190,
+        "y": 117
+      },
+      "size": {
+        "width": 129,
+        "height": 60
+      }
+    },
+    {
+      "id": "CheckAddress",
+      "eClassName": "UserTask",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "CheckAddress",
+        "name": "Verify address",
+        "isForCompensation": false,
+        "completionQuantity": 1,
+        "startQuantity": 1
+      },
+      "references": {
+        "lanes": [
+          "Warehouse"
+        ],
+        "incoming": [
+          "Flow_Address"
+        ],
+        "outgoing": [
+          "Flow_AddressDone"
+        ]
+      },
+      "hidden": false,
+      "isRoot": false,
+      "position": {
+        "x": 1190,
+        "y": 212
+      },
+      "size": {
+        "width": 129,
+        "height": 60
+      }
+    },
+    {
+      "id": "JoinChecks",
+      "eClassName": "ComplexGateway",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "JoinChecks",
+        "name": "Any two checks done",
+        "gatewayDirection": "Converging"
+      },
+      "references": {
+        "lanes": [
+          "Warehouse"
+        ],
+        "activationCondition": "TwoChecks",
+        "incoming": [
+          "Flow_StockDone",
+          "Flow_PaymentDone",
+          "Flow_AddressDone"
+        ],
+        "outgoing": [
+          "Flow_ChecksDone"
+        ]
+      },
+      "hidden": false,
+      "isRoot": false,
+      "position": {
+        "x": 1382,
+        "y": 118
+      },
+      "size": {
+        "width": 58,
+        "height": 58
+      }
+    },
+    {
+      "id": "ExtraServices",
+      "eClassName": "InclusiveGateway",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "ExtraServices",
+        "name": "Optional services",
+        "gatewayDirection": "Diverging"
+      },
+      "references": {
+        "lanes": [
+          "Warehouse"
+        ],
+        "default": "Flow_NoExtras",
+        "incoming": [
+          "Flow_ChecksDone"
+        ],
+        "outgoing": [
+          "Flow_GiftWrap",
+          "Flow_Insure",
+          "Flow_NoExtras"
+        ]
+      },
+      "hidden": false,
+      "isRoot": false,
+      "position": {
+        "x": 1541,
+        "y": 118
+      },
+      "size": {
+        "width": 58,
+        "height": 58
+      }
+    },
+    {
+      "id": "GiftWrap",
+      "eClassName": "Task",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "GiftWrap",
+        "name": "Gift wrap order",
+        "isForCompensation": false,
+        "completionQuantity": 1,
+        "startQuantity": 1
+      },
+      "references": {
+        "lanes": [
+          "Warehouse"
+        ],
+        "incoming": [
+          "Flow_GiftWrap"
+        ],
+        "outgoing": [
+          "Flow_Wrapped"
+        ]
+      },
+      "hidden": false,
+      "isRoot": false,
+      "position": {
+        "x": 1674,
+        "y": 33
+      },
+      "size": {
+        "width": 129,
+        "height": 60
+      }
+    },
+    {
+      "id": "Insure",
+      "eClassName": "Task",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "Insure",
+        "name": "Insure parcel",
+        "isForCompensation": false,
+        "completionQuantity": 1,
+        "startQuantity": 1
+      },
+      "references": {
+        "lanes": [
+          "Warehouse"
+        ],
+        "incoming": [
+          "Flow_Insure"
+        ],
+        "outgoing": [
+          "Flow_Insured"
+        ]
+      },
+      "hidden": false,
+      "isRoot": false,
+      "position": {
+        "x": 1674,
+        "y": 215
+      },
+      "size": {
+        "width": 129,
+        "height": 60
+      }
+    },
+    {
+      "id": "JoinExtras",
+      "eClassName": "InclusiveGateway",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "JoinExtras",
+        "name": "Services complete",
+        "gatewayDirection": "Converging"
+      },
+      "references": {
+        "lanes": [
+          "Warehouse"
+        ],
+        "incoming": [
+          "Flow_NoExtras",
+          "Flow_Wrapped",
+          "Flow_Insured"
+        ],
+        "outgoing": [
+          "Flow_Ready"
+        ]
+      },
+      "hidden": false,
+      "isRoot": false,
+      "position": {
+        "x": 1852,
+        "y": 118
+      },
+      "size": {
+        "width": 58,
+        "height": 58
+      }
+    },
+    {
+      "id": "NotifyDispatch",
+      "eClassName": "SendTask",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "NotifyDispatch",
+        "name": "Send dispatch notice",
+        "isForCompensation": false,
+        "completionQuantity": 1,
+        "startQuantity": 1
+      },
+      "references": {
+        "lanes": [
+          "Warehouse"
+        ],
+        "messageRef": "Dispatch",
+        "incoming": [
+          "Flow_Ready"
+        ],
+        "outgoing": [
+          "Flow_Complete"
+        ]
+      },
+      "hidden": false,
+      "isRoot": false,
+      "position": {
+        "x": 1981,
+        "y": 117
+      },
+      "size": {
+        "width": 129,
+        "height": 60
+      }
+    },
+    {
+      "id": "Complete",
+      "eClassName": "EndEvent",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "Complete",
+        "name": "Order complete"
+      },
+      "references": {
+        "lanes": [
+          "Warehouse"
+        ],
+        "incoming": [
+          "Flow_Complete"
+        ]
+      },
+      "hidden": false,
+      "isRoot": false,
+      "position": {
+        "x": 2154,
+        "y": 124
+      },
+      "size": {
+        "width": 46,
+        "height": 46
+      }
+    },
+    {
+      "id": "Order",
+      "eClassName": "Message",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "Order",
+        "name": "Purchase order"
+      },
+      "references": {},
+      "hidden": true,
+      "isRoot": false
+    },
+    {
+      "id": "Quote",
+      "eClassName": "Message",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "Quote",
+        "name": "Order quote"
+      },
+      "references": {},
+      "hidden": true,
+      "isRoot": false
+    },
+    {
+      "id": "Rejection",
+      "eClassName": "Message",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "Rejection",
+        "name": "Order rejected"
+      },
+      "references": {},
+      "hidden": true,
+      "isRoot": false
+    },
+    {
+      "id": "Confirmation",
+      "eClassName": "Message",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "Confirmation",
+        "name": "Quote accepted"
+      },
+      "references": {},
+      "hidden": true,
+      "isRoot": false
+    },
+    {
+      "id": "Dispatch",
+      "eClassName": "Message",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "Dispatch",
+        "name": "Dispatch notice"
+      },
+      "references": {},
+      "hidden": true,
+      "isRoot": false
+    },
+    {
+      "id": "OrderStartDefinition",
+      "eClassName": "MessageEventDefinition",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "OrderStartDefinition"
+      },
+      "references": {
+        "messageRef": "Order"
+      },
+      "hidden": true,
+      "isRoot": false
+    },
+    {
+      "id": "QuoteTimerDefinition",
+      "eClassName": "TimerEventDefinition",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "QuoteTimerDefinition"
+      },
+      "references": {
+        "timeDuration": "QuoteDuration"
+      },
+      "hidden": true,
+      "isRoot": false
+    },
+    {
+      "id": "QuoteDuration",
+      "eClassName": "Expression",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "QuoteDuration",
+        "description": "PT48H"
+      },
+      "references": {},
+      "hidden": true,
+      "isRoot": false
+    },
+    {
+      "id": "TwoChecks",
+      "eClassName": "Expression",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "TwoChecks",
+        "description": "Continue when at least two of the three verification branches have completed."
+      },
+      "references": {},
+      "hidden": true,
+      "isRoot": false
+    },
+    {
+      "id": "Flow_Order",
+      "eClassName": "SequenceFlow",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "Flow_Order"
+      },
+      "references": {
+        "sourceRef": "OrderReceived",
+        "targetRef": "ReviewOrder"
+      },
+      "hidden": false,
+      "isRoot": false
+    },
+    {
+      "id": "Flow_Reviewed",
+      "eClassName": "SequenceFlow",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "Flow_Reviewed"
+      },
+      "references": {
+        "sourceRef": "ReviewOrder",
+        "targetRef": "ValidOrder"
+      },
+      "hidden": false,
+      "isRoot": false
+    },
+    {
+      "id": "Flow_Accept_condition",
+      "eClassName": "Expression",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "Flow_Accept_condition",
+        "description": "Order details and quantities are valid."
+      },
+      "references": {},
+      "hidden": true,
+      "isRoot": false
+    },
+    {
+      "id": "Flow_Accept",
+      "eClassName": "SequenceFlow",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "Flow_Accept",
+        "name": "Valid"
+      },
+      "references": {
+        "sourceRef": "ValidOrder",
+        "targetRef": "QuoteOrder",
+        "conditionExpression": "Flow_Accept_condition"
+      },
+      "hidden": false,
+      "isRoot": false
+    },
+    {
+      "id": "Flow_Reject",
+      "eClassName": "SequenceFlow",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "Flow_Reject",
+        "name": "Default: invalid"
+      },
+      "references": {
+        "sourceRef": "ValidOrder",
+        "targetRef": "RejectOrder"
+      },
+      "hidden": false,
+      "isRoot": false
+    },
+    {
+      "id": "Flow_Rejected",
+      "eClassName": "SequenceFlow",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "Flow_Rejected"
+      },
+      "references": {
+        "sourceRef": "RejectOrder",
+        "targetRef": "Rejected"
+      },
+      "hidden": false,
+      "isRoot": false
+    },
+    {
+      "id": "Flow_Quoted",
+      "eClassName": "SequenceFlow",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "Flow_Quoted"
+      },
+      "references": {
+        "sourceRef": "QuoteOrder",
+        "targetRef": "WaitForCustomer"
+      },
+      "hidden": false,
+      "isRoot": false
+    },
+    {
+      "id": "Flow_Confirm",
+      "eClassName": "SequenceFlow",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "Flow_Confirm"
+      },
+      "references": {
+        "sourceRef": "WaitForCustomer",
+        "targetRef": "ReceiveConfirmation"
+      },
+      "hidden": false,
+      "isRoot": false
+    },
+    {
+      "id": "Flow_Timeout",
+      "eClassName": "SequenceFlow",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "Flow_Timeout"
+      },
+      "references": {
+        "sourceRef": "WaitForCustomer",
+        "targetRef": "QuoteTimeout"
+      },
+      "hidden": false,
+      "isRoot": false
+    },
+    {
+      "id": "Flow_Expired",
+      "eClassName": "SequenceFlow",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "Flow_Expired"
+      },
+      "references": {
+        "sourceRef": "QuoteTimeout",
+        "targetRef": "Expired"
+      },
+      "hidden": false,
+      "isRoot": false
+    },
+    {
+      "id": "Flow_Confirmed",
+      "eClassName": "SequenceFlow",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "Flow_Confirmed"
+      },
+      "references": {
+        "sourceRef": "ReceiveConfirmation",
+        "targetRef": "RunChecks"
+      },
+      "hidden": false,
+      "isRoot": false
+    },
+    {
+      "id": "Flow_Stock",
+      "eClassName": "SequenceFlow",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "Flow_Stock"
+      },
+      "references": {
+        "sourceRef": "RunChecks",
+        "targetRef": "CheckStock"
+      },
+      "hidden": false,
+      "isRoot": false
+    },
+    {
+      "id": "Flow_Payment",
+      "eClassName": "SequenceFlow",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "Flow_Payment"
+      },
+      "references": {
+        "sourceRef": "RunChecks",
+        "targetRef": "CheckPayment"
+      },
+      "hidden": false,
+      "isRoot": false
+    },
+    {
+      "id": "Flow_Address",
+      "eClassName": "SequenceFlow",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "Flow_Address"
+      },
+      "references": {
+        "sourceRef": "RunChecks",
+        "targetRef": "CheckAddress"
+      },
+      "hidden": false,
+      "isRoot": false
+    },
+    {
+      "id": "Flow_StockDone",
+      "eClassName": "SequenceFlow",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "Flow_StockDone"
+      },
+      "references": {
+        "sourceRef": "CheckStock",
+        "targetRef": "JoinChecks"
+      },
+      "hidden": false,
+      "isRoot": false
+    },
+    {
+      "id": "Flow_PaymentDone",
+      "eClassName": "SequenceFlow",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "Flow_PaymentDone"
+      },
+      "references": {
+        "sourceRef": "CheckPayment",
+        "targetRef": "JoinChecks"
+      },
+      "hidden": false,
+      "isRoot": false
+    },
+    {
+      "id": "Flow_AddressDone",
+      "eClassName": "SequenceFlow",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "Flow_AddressDone"
+      },
+      "references": {
+        "sourceRef": "CheckAddress",
+        "targetRef": "JoinChecks"
+      },
+      "hidden": false,
+      "isRoot": false
+    },
+    {
+      "id": "Flow_ChecksDone",
+      "eClassName": "SequenceFlow",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "Flow_ChecksDone"
+      },
+      "references": {
+        "sourceRef": "JoinChecks",
+        "targetRef": "ExtraServices"
+      },
+      "hidden": false,
+      "isRoot": false
+    },
+    {
+      "id": "Flow_GiftWrap_condition",
+      "eClassName": "Expression",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "Flow_GiftWrap_condition",
+        "description": "The customer requested gift wrapping."
+      },
+      "references": {},
+      "hidden": true,
+      "isRoot": false
+    },
+    {
+      "id": "Flow_GiftWrap",
+      "eClassName": "SequenceFlow",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "Flow_GiftWrap",
+        "name": "Gift wrap requested"
+      },
+      "references": {
+        "sourceRef": "ExtraServices",
+        "targetRef": "GiftWrap",
+        "conditionExpression": "Flow_GiftWrap_condition"
+      },
+      "hidden": false,
+      "isRoot": false
+    },
+    {
+      "id": "Flow_Insure_condition",
+      "eClassName": "Expression",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "Flow_Insure_condition",
+        "description": "Order value exceeds the insurance threshold."
+      },
+      "references": {},
+      "hidden": true,
+      "isRoot": false
+    },
+    {
+      "id": "Flow_Insure",
+      "eClassName": "SequenceFlow",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "Flow_Insure",
+        "name": "High-value parcel"
+      },
+      "references": {
+        "sourceRef": "ExtraServices",
+        "targetRef": "Insure",
+        "conditionExpression": "Flow_Insure_condition"
+      },
+      "hidden": false,
+      "isRoot": false
+    },
+    {
+      "id": "Flow_NoExtras",
+      "eClassName": "SequenceFlow",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "Flow_NoExtras",
+        "name": "Default: neither"
+      },
+      "references": {
+        "sourceRef": "ExtraServices",
+        "targetRef": "JoinExtras"
+      },
+      "hidden": false,
+      "isRoot": false
+    },
+    {
+      "id": "Flow_Wrapped",
+      "eClassName": "SequenceFlow",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "Flow_Wrapped"
+      },
+      "references": {
+        "sourceRef": "GiftWrap",
+        "targetRef": "JoinExtras"
+      },
+      "hidden": false,
+      "isRoot": false
+    },
+    {
+      "id": "Flow_Insured",
+      "eClassName": "SequenceFlow",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "Flow_Insured"
+      },
+      "references": {
+        "sourceRef": "Insure",
+        "targetRef": "JoinExtras"
+      },
+      "hidden": false,
+      "isRoot": false
+    },
+    {
+      "id": "Flow_Ready",
+      "eClassName": "SequenceFlow",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "Flow_Ready"
+      },
+      "references": {
+        "sourceRef": "JoinExtras",
+        "targetRef": "NotifyDispatch"
+      },
+      "hidden": false,
+      "isRoot": false
+    },
+    {
+      "id": "Flow_Complete",
+      "eClassName": "SequenceFlow",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "Flow_Complete"
+      },
+      "references": {
+        "sourceRef": "NotifyDispatch",
+        "targetRef": "Complete"
+      },
+      "hidden": false,
+      "isRoot": false
+    },
+    {
+      "id": "MessageFlow_Order",
+      "eClassName": "MessageFlow",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "MessageFlow_Order",
+        "name": "Purchase order"
+      },
+      "references": {
+        "messageRef": "Order",
+        "sourceRef": "Customer",
+        "targetRef": "OrderReceived"
+      },
+      "hidden": false,
+      "isRoot": false
+    },
+    {
+      "id": "MessageFlow_Quote",
+      "eClassName": "MessageFlow",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "MessageFlow_Quote",
+        "name": "Order quote"
+      },
+      "references": {
+        "messageRef": "Quote",
+        "sourceRef": "QuoteOrder",
+        "targetRef": "Customer"
+      },
+      "hidden": false,
+      "isRoot": false
+    },
+    {
+      "id": "MessageFlow_Rejection",
+      "eClassName": "MessageFlow",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "MessageFlow_Rejection",
+        "name": "Order rejected"
+      },
+      "references": {
+        "messageRef": "Rejection",
+        "sourceRef": "RejectOrder",
+        "targetRef": "Customer"
+      },
+      "hidden": false,
+      "isRoot": false
+    },
+    {
+      "id": "MessageFlow_Confirmation",
+      "eClassName": "MessageFlow",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "MessageFlow_Confirmation",
+        "name": "Quote accepted"
+      },
+      "references": {
+        "messageRef": "Confirmation",
+        "sourceRef": "Customer",
+        "targetRef": "ReceiveConfirmation"
+      },
+      "hidden": false,
+      "isRoot": false
+    },
+    {
+      "id": "MessageFlow_Dispatch",
+      "eClassName": "MessageFlow",
+      "metamodelKey": "ecore:[\"http://www.omg.org/spec/BPMN/20100524/DI-XMI\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways\",\"http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes\",\"http://www.omg.org/spec/DD/20100524/DC-XMI\",\"http://www.omg.org/spec/DD/20100524/DI-XMI\"]",
+      "attributes": {
+        "id": "MessageFlow_Dispatch",
+        "name": "Dispatch notice"
+      },
+      "references": {
+        "messageRef": "Dispatch",
+        "sourceRef": "NotifyDispatch",
+        "targetRef": "Customer"
+      },
+      "hidden": false,
+      "isRoot": false
+    }
+  ]
+}

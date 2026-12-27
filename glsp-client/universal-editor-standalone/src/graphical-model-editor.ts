@@ -29,6 +29,7 @@ export interface GraphicalElement extends ResizeLinks, CompositeGrowth {
     lineThickness: number;
     lineStyle: 'solid' | 'dashed' | 'dotted';
     arrowType?: 'filled-triangle' | 'open-triangle' | 'open-arrow' | 'diamond' | 'none'; // For arrow shapes
+    startMarker?: 'circle';
     svgContent?: string;
     components?: GraphicalElement[];
     rotation?: number;
@@ -764,6 +765,18 @@ export class GraphicalModelEditor {
         line.setAttribute('pointer-events', 'none');
         svg.appendChild(line);
 
+        if (element.startMarker === 'circle') {
+            const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            circle.setAttribute('cx', String(lineStartX));
+            circle.setAttribute('cy', String(cy));
+            circle.setAttribute('r', String(Math.min(4, cy / 2)));
+            circle.setAttribute('stroke', strokeColor);
+            circle.setAttribute('stroke-width', String(strokeWidth));
+            circle.setAttribute('fill', fillColor);
+            circle.setAttribute('pointer-events', 'none');
+            svg.appendChild(circle);
+        }
+
         if (arrowType === 'none') {
             return;
         }
@@ -1146,6 +1159,12 @@ export class GraphicalModelEditor {
                         <option value="none" ${element.arrowType === 'none' ? 'selected' : ''}>None (Line only)</option>
                     </select>
                 </div>
+                <label style="display: block; color: #555;">Start marker
+                    <select id="propStartMarker" style="display: block; width: 100%; margin-top: 5px; padding: 6px; border: 1px solid #ddd; border-radius: 4px;">
+                        <option value="">None</option>
+                        <option value="circle" ${element.startMarker === 'circle' ? 'selected' : ''}>Open circle</option>
+                    </select>
+                </label>
                 ` : ''}
                 ${element.type === 'composite' ? this.renderCompositeProperties(element) : ''}
                 <div>
@@ -1189,6 +1208,7 @@ export class GraphicalModelEditor {
         const lineThicknessInput = this.propertiesPanel.querySelector('#propLineThickness') as HTMLInputElement | null;
         const lineStyleSelect = this.propertiesPanel.querySelector('#propLineStyle') as HTMLSelectElement | null;
         const arrowTypeSelect = this.propertiesPanel.querySelector('#propArrowType') as HTMLSelectElement | null;
+        const startMarkerSelect = this.propertiesPanel.querySelector<HTMLSelectElement>('#propStartMarker');
         const deleteBtn = this.propertiesPanel.querySelector('#deleteElement') as HTMLButtonElement;
 
         const updateResizeButton = (button: HTMLButtonElement, enabled: boolean): void => {
@@ -1221,6 +1241,7 @@ export class GraphicalModelEditor {
             
             if (arrowTypeSelect && this.selectedElement.type === 'arrow') {
                 this.selectedElement.arrowType = arrowTypeSelect.value as 'filled-triangle' | 'open-triangle' | 'open-arrow' | 'diamond' | 'none';
+                this.selectedElement.startMarker = startMarkerSelect?.value === 'circle' ? 'circle' : undefined;
             }
             
             this.renderElement(this.selectedElement);
@@ -1248,6 +1269,7 @@ export class GraphicalModelEditor {
         if (arrowTypeSelect) {
             arrowTypeSelect.addEventListener('change', updateElement);
         }
+        startMarkerSelect?.addEventListener('change', updateElement);
         this.setupCompositePropertyListeners(element, widthInput, heightInput);
 
         deleteBtn.addEventListener('click', () => {
@@ -1887,6 +1909,7 @@ export class GraphicalModelEditor {
             lineThickness: Number.isFinite(raw?.lineThickness) ? raw.lineThickness : 2,
             lineStyle: raw?.lineStyle === 'dashed' || raw?.lineStyle === 'dotted' ? raw.lineStyle : 'solid',
             arrowType,
+            startMarker: type === 'arrow' && raw?.startMarker === 'circle' ? 'circle' : undefined,
             svgContent: typeof raw?.svgContent === 'string' ? raw.svgContent : undefined,
             components: Array.isArray(raw?.components)
                 ? raw.components.map((component: any, componentIndex: number) => this.normalizeElement(component, componentIndex))

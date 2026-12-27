@@ -6,6 +6,7 @@ import { inject, injectable } from 'inversify';
 import { VNode } from 'snabbdom';
 import {
     GNode,
+    ATTR_BBOX_ELEMENT,
     GCompartment,
     Hoverable,
     Selectable,
@@ -25,6 +26,17 @@ import { SetCompositeComponentAction } from './composite-component-actions';
 import { getCompositeSize, getVisualSize, growComponent, resizeLinkedComponents } from './composite-resize';
 import type { ComponentBounds, ResizableComponent } from './composite-resize';
 import type { EcoreInstanceNode } from './metamodel-diagram-module';
+import { getCircleRadius } from './instance-shape-anchor';
+
+@injectable()
+export class DiagramTextView extends ShapeView {
+    render(node: Readonly<GNode & Selectable>, context: RenderingContext): VNode {
+        return <g class-diagram-text={true} class-selected={node.selected}>
+            <rect class-diagram-text-area={true} x={0} y={0} width={node.bounds.width} height={node.bounds.height} rx={3} />
+            {context.renderChildren(node)}
+        </g>;
+    }
+}
 
 interface NodeShapeConfig {
     type: string;
@@ -252,6 +264,7 @@ export class EcoreInstanceNodeView extends RectangularNodeView {
 
         const vnode = (
             <g {...groupAttrs}>
+                <rect {...{ [ATTR_BBOX_ELEMENT]: '' }} width={nodeWidth} height={nodeHeight} fill="none" pointer-events="none" />
                 {shapeElement}
                 {node.selected ? (
                     <rect
@@ -314,9 +327,7 @@ export class EcoreInstanceNodeView extends RectangularNodeView {
     private renderCircle(node: Readonly<GNode & Hoverable & Selectable>, width: number, height: number, style: ShapeRenderStyle): VNode {
         const safeWidth = Math.max(1, width);
         const safeHeight = Math.max(1, height);
-        const smallerDim = Math.min(safeWidth, safeHeight);
-        const padding = smallerDim < 30 ? 0 : 10;
-        const radius = Math.max(0.5, smallerDim / 2 - padding);
+        const radius = getCircleRadius(safeWidth, safeHeight);
         const centerX = safeWidth / 2;
         const centerY = safeHeight / 2;
 

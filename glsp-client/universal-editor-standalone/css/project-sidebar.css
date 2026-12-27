@@ -1,0 +1,159 @@
+.project-sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 1000;
+    box-sizing: border-box;
+    width: var(--left-sidebar-width, 260px);
+    padding: 14px 12px 20px;
+    overflow: auto;
+    background: #f3f6f9;
+    border-right: 1px solid #d5dfe8;
+    color: #172f43;
+    font: 13px/1.4 "Segoe UI", Arial, sans-serif;
+}
+
+.project-sidebar [hidden] {
+    display: none;
+}
+
+.sidebar-project {
+    display: grid;
+    gap: 8px;
+    padding: 2px 3px 14px;
+    border-bottom: 1px solid #d5dfe8;
+}
+
+.sidebar-project h2,
+.sidebar-stage h2,
+.sidebar-class-selection h3,
+.sidebar-note {
+    margin: 0;
+}
+
+.sidebar-project h2 {
+    font-size: 15px;
+    font-weight: 650;
+}
+
+.sidebar-stage {
+    display: grid;
+    gap: 7px;
+    margin-top: 10px;
+    padding: 10px;
+    border: 1px solid #d5dfe8;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.sidebar-stage[aria-current="step"] {
+    border-color: #648eae;
+    box-shadow: inset 3px 0 #17628e;
+}
+
+.sidebar-stage h2 {
+    font-size: 14px;
+    font-weight: 650;
+}
+
+.sidebar-note {
+    color: #435b6e;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.sidebar-button {
+    min-width: 0;
+    min-height: 32px;
+    padding: 5px 8px;
+    border: 1px solid #c9d6e0;
+    border-radius: 5px;
+    background: #fff;
+    color: #16384e;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.sidebar-button:not(:disabled):hover {
+    border-color: #7098b3;
+    background: #eaf3f9;
+}
+
+.sidebar-button.sidebar-button--primary {
+    border-color: #17628e;
+    background: #17628e;
+    color: #fff;
+}
+
+.sidebar-button.sidebar-button--primary:not(:disabled):hover {
+    border-color: #104c71;
+    background: #104c71;
+}
+
+.sidebar-button:disabled {
+    border-color: #e0e6eb;
+    background: #f3f5f7;
+    color: #5b6d79;
+    cursor: default;
+}
+
+.project-sidebar button:focus-visible,
+.project-sidebar summary:focus-visible {
+    outline: 2px solid #17628e;
+    outline-offset: 2px;
+}
+
+.sidebar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.sidebar-actions > button {
+    flex: 1 1 84px;
+}
+
+.sidebar-class-selection {
+    display: grid;
+    gap: 6px;
+    padding: 8px;
+    border-radius: 6px;
+    background: #edf4f9;
+}
+
+.sidebar-class-selection h3 {
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.sidebar-recent summary {
+    padding: 4px 2px;
+    color: #435b6e;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.sidebar-file-list {
+    display: grid;
+    gap: 4px;
+    margin-top: 3px;
+}
+
+.sidebar-file {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px;
+}
+
+.sidebar-file .sidebar-button {
+    min-height: 28px;
+    font-size: 12px;
+}
+
+.sidebar-file .sidebar-button:first-child {
+    overflow: hidden;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}

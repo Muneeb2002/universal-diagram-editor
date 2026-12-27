@@ -25,11 +25,14 @@ import {
     gridModule,
     helperLineModule,
     initializeDiagramContainer,
+    layoutableChildFeature,
+    moveFeature,
     overrideModelElement,
+    selectFeature,
     TYPES
 } from '@eclipse-glsp/client';
 import { Container } from 'inversify';
-import { EcoreClassNodeView, EcoreDataTypeNodeView, EcoreEnumNodeView, EcoreInstanceNodeView, EcoreCompartmentView } from './ecore-views';
+import { DiagramTextView, EcoreClassNodeView, EcoreDataTypeNodeView, EcoreEnumNodeView, EcoreInstanceNodeView, EcoreCompartmentView } from './ecore-views';
 import { EcoreEdgeView } from './ecore-edge-views';
 import { MultiplicityInputActionHandler } from './handlers/multiplicity-input-action-handler';
 import { BidirectionalMultiplicityInputActionHandler } from './handlers/bidirectional-multiplicity-input-action-handler';
@@ -40,6 +43,9 @@ import { ClassPropertiesResponseHandler } from './handlers/class-properties-resp
 import { ZoomIndependentResizeHandleView } from './zoom-independent-resize-handle-view';
 import { SetCompositeComponentCommand } from './composite-component-actions';
 import { InstanceZoomCommand } from './instance-zoom-command';
+import { InstanceShapeAnchor } from './instance-shape-anchor';
+import { DIAGRAM_NOTE_LABEL_TYPE, DiagramTextLabel, DiagramTextLabelView, INSTANCE_NAME_LABEL_TYPE } from './diagram-text-label-view';
+import { PreviewDiagramTextStyleCommand } from './diagram-text-style-actions';
 
 export class EcoreClassNode extends GNode {
     static readonly TYPE = 'ecore:class';
@@ -72,6 +78,11 @@ export class EcoreBidirectionalEdge extends GEdge {
 export class EcoreInstanceNode extends GNode {
     static readonly TYPE = 'ecore:instance';
     declare readonly eClassName?: string;
+    declare readonly shapeConfig?: { type: string; svgContent?: string };
+
+    override get anchorKind(): string {
+        return InstanceShapeAnchor.SHAPE_KIND;
+    }
 }
 
 export class EcoreInstanceEdge extends GEdge {
@@ -93,13 +104,20 @@ export const metamodelDiagramModule = new FeatureModule(
         configureModelElement(context, 'edge:ecore-bidirectional', EcoreBidirectionalEdge, EcoreEdgeView);
 
         configureModelElement(context, 'ecore:instance', EcoreInstanceNode, EcoreInstanceNodeView);
+        configureModelElement(context, 'ecore:diagram-text', GNode, DiagramTextView);
         configureModelElement(context, 'edge:instance', EcoreInstanceEdge, EcoreEdgeView);
+        bind(TYPES.IAnchorComputer).to(InstanceShapeAnchor).inSingletonScope();
 
         configureModelElement(context, 'edge', GEdge, EcoreEdgeView);
         configureModelElement(context, 'graph', GGraph, GLSPProjectionView);
 
         configureModelElement(context, 'label:heading', GLabel, GLabelView, { enable: [editLabelFeature] });
         configureModelElement(context, 'label:text', GLabel, GLabelView, { enable: [editLabelFeature] });
+        configureModelElement(context, DIAGRAM_NOTE_LABEL_TYPE, DiagramTextLabel, DiagramTextLabelView, { enable: [editLabelFeature] });
+        configureModelElement(context, INSTANCE_NAME_LABEL_TYPE, DiagramTextLabel, DiagramTextLabelView, {
+            enable: [editLabelFeature, moveFeature, selectFeature],
+            disable: [layoutableChildFeature]
+        });
         configureModelElement(context, 'comp:header', GCompartment, EcoreCompartmentView);
         configureModelElement(context, 'comp:attributes', GCompartment, EcoreCompartmentView);
         configureModelElement(context, 'comp:references', GCompartment, EcoreCompartmentView);
@@ -130,6 +148,7 @@ export const metamodelDiagramModule = new FeatureModule(
         configureActionHandler(context, 'instancesOverviewResponse', InstancesOverviewResponseHandler);
         configureCommand(context, SetCompositeComponentCommand);
         configureCommand(context, InstanceZoomCommand);
+        configureCommand(context, PreviewDiagramTextStyleCommand);
     },
     { featureId: Symbol('metamodelDiagram') }
 );
