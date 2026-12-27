@@ -1,11 +1,14 @@
 name: Build and Deploy
 
+#disabled to use docker instead
+#on:
+#  push:
+#    branches:
+#      - main
+#  workflow_dispatch: */
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
-
+  
 env:
   NODE_VERSION: '20'
 
