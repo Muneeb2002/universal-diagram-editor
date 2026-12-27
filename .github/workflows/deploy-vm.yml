@@ -31,4 +31,4 @@ jobs:
         run: docker compose up -d --no-build --wait --wait-timeout 120
 
       - name: Check the editor page
-        run: curl -fsS -o /dev/null http://127.0.0.1:3000/app/
+        run: curl -fsS -o /dev/null "http://${EDITOR_BIND_ADDRESS}:3000/app/"
