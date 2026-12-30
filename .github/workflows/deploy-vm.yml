@@ -1,4 +1,4 @@
-name: Deploy editor to VM
+name: Deploy editor to VMs
 
 on:
   push:
@@ -14,11 +14,22 @@ concurrency:
 
 jobs:
   deploy:
+    name: Deploy to ${{ matrix.runner }}
     if: github.ref == 'refs/heads/main'
-    runs-on: [self-hosted, linux, universal-editor]
+
+    strategy:
+      fail-fast: false
+      matrix:
+        runner:
+          - universal-editor
+          - universal-editor-vm119
+
+    runs-on: [self-hosted, linux, "${{ matrix.runner }}"]
+
     env:
       COMPOSE_PROJECT_NAME: universal-diagram-editor
       EDITOR_BIND_ADDRESS: ${{ secrets.EDITOR_BIND_ADDRESS || '127.0.0.1' }}
+
     steps:
       - uses: actions/checkout@v6
         with:
