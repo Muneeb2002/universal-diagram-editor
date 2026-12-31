@@ -28,7 +28,7 @@ jobs:
 
     env:
       COMPOSE_PROJECT_NAME: universal-diagram-editor
-      EDITOR_BIND_ADDRESS: ${{ secrets.EDITOR_BIND_ADDRESS || '127.0.0.1' }}
+      EDITOR_BIND_ADDRESS: ${{ matrix.runner == 'universal-editor-vm119' && '127.0.0.1' || secrets.EDITOR_BIND_ADDRESS || '127.0.0.1' }}
 
     steps:
       - uses: actions/checkout@v6
