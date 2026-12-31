@@ -12,6 +12,7 @@ import {
     ShapeConfig, ShapeMapping, ShapeMappingStorage
 } from './shape-mapping-storage';
 import type { CreationContainerPath } from './ecore-actions';
+import type { ConnectionAnchor } from './instance-connection-actions';
 import * as path from 'path';
 import * as fs from 'fs';
 
@@ -95,19 +96,11 @@ export class InstanceModelStorage {
             }
             const isAbstract = eClass.get ? eClass.get('abstract') : eClass.abstract;
             const isInterface = eClass.get ? eClass.get('interface') : eClass.interface;
-            if (isAbstract || isInterface) {
+            if (isAbstract || isInterface || !this.hasContainmentReferences(eClass) || this.findRootInstance(className, instanceModel)) {
                 continue;
             }
             const incoming = this.findIncomingContainmentRequirements(className);
             if (incoming.length > 0) {
-                continue;
-            }
-            if (this.findRootInstance(className, instanceModel)) {
-                continue;
-            }
-
-            const hasContainmentRefs = this.hasContainmentReferences(eClass);
-            if (!hasContainmentRefs) {
                 continue;
             }
 
@@ -158,6 +151,10 @@ export class InstanceModelStorage {
             placementTargetId?: string;
             defaultContainerPath?: CreationContainerPath;
             graphicalClasses?: string[];
+            initialReferences?: Record<string, string>;
+            useDiagramPosition?: boolean;
+            skipRootSetup?: boolean;
+            skipLayout?: boolean;
         }
     ): EcoreInstance {
         const activeKey = this.metamodelRegistry.getActiveMetamodelKey();
@@ -170,11 +167,11 @@ export class InstanceModelStorage {
             throw new Error(`EClass '${eClassName}' not found in active metamodel`);
         }
 
-        if (eClass.abstract) {
-            throw new Error(`Cannot instantiate abstract class '${eClassName}'`);
+        if (eClass.abstract || eClass.interface) {
+            throw new Error(`Cannot instantiate abstract class or interface '${eClassName}'`);
         }
 
-        this.ensureRootContainers();
+        if (!opts?.skipRootSetup) this.ensureRootContainers();
         const instanceModel = this.getOrCreateActiveInstanceModel();
         let containerInstanceId = opts?.containerInstanceId;
         let containmentReferenceName = opts?.containmentReferenceName;
@@ -182,7 +179,8 @@ export class InstanceModelStorage {
         if (graphicalClasses && !graphicalClasses.has(eClassName)) {
             throw new Error(`'${eClassName}' is outside the selected graphical model.`);
         }
-        const bpmnPlacement = this.getBpmnCreationPlacement(eClassName, containerInstanceId, graphicalClasses);
+        const explicitFlowContainer = opts?.initialReferences && eClassName === 'SequenceFlow' && containmentReferenceName === 'flowElements';
+        const bpmnPlacement = explicitFlowContainer ? undefined : this.getBpmnCreationPlacement(eClassName, containerInstanceId, graphicalClasses);
         const defaultPath = opts?.defaultContainerPath;
         const incomingContainments = this.findIncomingContainmentRequirements(eClassName);
         // A class targeted by a composition belongs to one of those containers even when the
@@ -202,7 +200,9 @@ export class InstanceModelStorage {
         }
         if (requiredPlacementRefs.length === 1 && !hasPlacement) {
             const requiredName = requiredPlacementRefs[0].name || requiredPlacementRefs[0].get?.('name');
-            throw new Error(`Creating '${eClassName}' requires selecting a target for '${requiredName}'.`);
+            if (!opts?.initialReferences?.[requiredName]) {
+                throw new Error(`Creating '${eClassName}' requires selecting a target for '${requiredName}'.`);
+            }
         }
         if (!bpmnPlacement && !defaultPath && hasPlacement && !containerInstanceId && !containmentReferenceName && incomingContainments.length > 0) {
             const defaultContainer = this.findDefaultContainer(incomingContainments, instanceModel);
@@ -236,7 +236,7 @@ export class InstanceModelStorage {
 
         try {
             if (bpmnPlacement) {
-                this.attachBpmnInstance(instance, bpmnPlacement.parent, instanceModel, createdContainers);
+                this.attachBpmnInstance(instance, bpmnPlacement.parent, instanceModel, createdContainers, opts?.skipLayout || opts?.useDiagramPosition);
             } else if (defaultPath) {
                 if (!containmentReferenceName) {
                     throw new Error('A default container path requires a containment reference.');
@@ -258,7 +258,7 @@ export class InstanceModelStorage {
             }
             if (!bpmnPlacement && containerInstanceId && containmentReferenceName) {
                 const containerInstance = this.getInstance(opts?.containerInstanceId ?? containerInstanceId);
-                if (containerInstance && !containerInstance.hidden && containerInstance.position) {
+                if (!opts?.skipLayout && !opts?.useDiagramPosition && containerInstance && !containerInstance.hidden && containerInstance.position) {
                     const existingChildrenCount = this.getDiagramChildren(containerInstance.id).length;
 
                     instance.position = {
@@ -288,6 +288,27 @@ export class InstanceModelStorage {
                 };
             }
 
+            for (const [refName, targetId] of Object.entries(opts?.initialReferences ?? {})) {
+                this.createReference(instance.id, refName, targetId);
+            }
+
+            if (opts?.skipLayout) return instance;
+
+            if (position && opts?.useDiagramPosition && !(bpmnPlacement && ['Participant', 'Lane'].includes(eClassName))) {
+                let localX = position.x;
+                let localY = position.y;
+                const visited = new Set([instance.id]);
+                let parent = this.getDiagramParent(instance.id);
+                while (parent && !visited.has(parent.id)) {
+                    visited.add(parent.id);
+                    localX -= parent.position?.x ?? 0;
+                    localY -= parent.position?.y ?? 0;
+                    parent = this.getDiagramParent(parent.id);
+                }
+                const size = this.getMappedSize(instance);
+                instance.position = { x: localX - size.width / 2, y: localY - size.height / 2 };
+            }
+
             const stackedPool = instance.eClassName === 'Lane' && bpmnPlacement?.parent &&
                 this.getStackedBpmnPool(instance);
             if (stackedPool) {
@@ -304,8 +325,51 @@ export class InstanceModelStorage {
             throw error;
         }
 
-        console.log(`Created instance ${instance.id} of class ${eClassName}`);
         return instance;
+    }
+
+    /** Stage connected creation so a failed endpoint or edge leaves the original diagram intact. */
+    withInstanceModelCopy<T>(commit: boolean, operation: () => T): T {
+        const model = this.getActiveInstanceModel();
+        if (!model) throw new Error('No active instance diagram.');
+        const factory = this.instanceFactory;
+        const copy = structuredClone(model);
+        this.instanceFactory = factory.copy();
+        this.instanceModels.set(model.metamodelKey, copy);
+        let completed = false;
+        try {
+            const result = operation();
+            completed = true;
+            return result;
+        } finally {
+            if (!commit || !completed) {
+                this.instanceModels.set(model.metamodelKey, model);
+                this.instanceFactory = factory;
+            }
+        }
+    }
+
+    getReferenceFeatures(className: string): Array<{
+        name: string; type: string; containment: boolean; lowerBound: number; upperBound: number;
+    }> {
+        const eClass = this.metamodelRegistry.findEClass(className);
+        return this.collectAllStructuralFeatures(eClass).filter(isEReference).reverse().map(ref => {
+            const type = ref.get ? ref.get('eType') : ref.eType;
+            return {
+                name: ref.get ? ref.get('name') : ref.name,
+                type: typeof type === 'string' ? type : type?.get ? type.get('name') : type?.name,
+                containment: (ref.get ? ref.get('containment') : ref.containment) === true,
+                lowerBound: (ref.get ? ref.get('lowerBound') : ref.lowerBound) ?? 0,
+                upperBound: (ref.get ? ref.get('upperBound') : ref.upperBound) ?? 1
+            };
+        });
+    }
+
+    checkRequiredReferences(instance: EcoreInstance): void {
+        const missing = this.getReferenceFeatures(instance.eClassName).find(ref =>
+            this.countRefValue(instance.references.get(ref.name)) < ref.lowerBound
+        );
+        if (missing) throw new Error(`'${instance.eClassName}' requires a value for '${missing.name}'.`);
     }
 
     private usesBpmnMetamodel(): boolean {
@@ -336,7 +400,7 @@ export class InstanceModelStorage {
     }
 
     private attachBpmnInstance(
-        instance: EcoreInstance, parent: EcoreInstance | undefined, model: InstanceModel, created: string[]
+        instance: EcoreInstance, parent: EcoreInstance | undefined, model: InstanceModel, created: string[], skipNodeGrid = false
     ): void {
         if (!parent) {
             const otherPools = this.getAllInstances().filter(pool =>
@@ -357,8 +421,8 @@ export class InstanceModelStorage {
             return;
         }
 
-        const siblings = this.getDiagramChildren(parent.id);
         if (instance.eClassName === 'Lane') {
+            const siblings = this.getDiagramChildren(parent.id);
             const laneSet = this.getOrCreateBpmnLaneSet(parent, model, created);
             const padding = this.getStackedBpmnPool(parent) ? 0 : 10;
             instance.position = {
@@ -378,10 +442,13 @@ export class InstanceModelStorage {
             if (!process) throw new Error('The lane must belong to a process.');
             this.createReference(process.id, 'flowElements', instance.id);
             if (instance.eClassName !== 'SequenceFlow') {
-                instance.position = {
-                    x: 36 + (siblings.length % 4) * 145,
-                    y: 20 + Math.floor(siblings.length / 4) * 85
-                };
+                if (!skipNodeGrid) {
+                    const siblings = this.getDiagramChildren(parent.id);
+                    instance.position = {
+                        x: 36 + (siblings.length % 4) * 145,
+                        y: 20 + Math.floor(siblings.length / 4) * 85
+                    };
+                }
                 this.createReference(lane.id, 'flowNodeRefs', instance.id);
             }
         }
@@ -1106,7 +1173,6 @@ export class InstanceModelStorage {
             }
         }
 
-        console.log(`Initializing attributes for ${instance.eClassName}, found ${structuralFeatures.length} structural features`);
 
         const attributes = structuralFeatures.filter(isEAttribute);
         for (const attr of attributes) {
@@ -1293,10 +1359,6 @@ export class InstanceModelStorage {
 
         const references = this.collectAllStructuralFeatures(eClass).filter(isEReference).reverse();
         
-        console.log(`Found ${references.length} references in class '${sourceInstance.eClassName}':`, references.map(r => {
-            const name = r.get ? r.get('name') : r.name;
-            return name;
-        }));
         const ref = references.find((r: any) => {
             const name = r.get ? r.get('name') : r.name;
             return name === referenceName;
@@ -1377,8 +1439,6 @@ export class InstanceModelStorage {
                 }
             }
         }
-
-        console.log(`Created reference ${referenceName} from ${sourceInstanceId} to ${targetInstanceId}`);
 
         if (lower === 1 && upper === 1) {
             const afterCount = this.countRefValue(sourceInstance.references.get(referenceName));
@@ -1477,7 +1537,7 @@ export class InstanceModelStorage {
         console.log('Cleared all instance models');
     }
 
-    private isSubtypeOf(className: string, superTypeName: string): boolean {
+    isSubtypeOf(className: string, superTypeName: string): boolean {
         if (className === superTypeName) {
             return true;
         }
@@ -1603,6 +1663,7 @@ export class InstanceModelStorage {
                     ? { x: instanceObj.nameLabelPosition.x, y: instanceObj.nameLabelPosition.y }
                     : undefined,
                 nameLabelStyle: readDiagramTextStyle(instanceObj.nameLabelStyle),
+                connectionAnchors: this.readConnectionAnchors(instanceObj.connectionAnchors),
                 size: instanceObj.size,
                 componentBounds: instanceObj.componentBounds,
                 hidden: instanceObj.hidden ?? false,
@@ -1648,6 +1709,18 @@ export class InstanceModelStorage {
             }
         }
         return instanceModel;
+    }
+
+    private readConnectionAnchors(value: any): EcoreInstance['connectionAnchors'] {
+        const read = (anchor: any): ConnectionAnchor | undefined => {
+            const { x, y } = anchor?.point ?? {};
+            return typeof anchor?.instanceId === 'string' && Number.isFinite(x) && Number.isFinite(y)
+                && x >= 0 && x <= 1 && y >= 0 && y <= 1
+                ? { instanceId: anchor.instanceId, point: { x, y } }
+                : undefined;
+        };
+        const source = read(value?.source);
+        return source && { source, target: read(value?.target) };
     }
 
     installPreparedInstanceModel(instanceModel: InstanceModel): void {

@@ -7,6 +7,7 @@ import { svg } from '@eclipse-glsp/sprotty';
 import type { Point } from '@eclipse-glsp/sprotty';
 import { injectable } from 'inversify';
 import { VNode } from 'snabbdom';
+import type { EcoreInstanceEdge } from './metamodel-diagram-module';
 
 interface EdgeShapeStyle {
     stroke?: string;
@@ -33,6 +34,8 @@ export class EcoreEdgeView extends PolylineEdgeView {
             if (edge.type === 'edge:instance') {
                 vnode.data!.attrs = vnode.data!.attrs || {};
                 vnode.data!.attrs['data-edge-type'] = 'instance';
+                const instanceId = (edge as EcoreInstanceEdge).args?.instanceId;
+                if (typeof instanceId === 'string') vnode.data!.attrs['data-instance-id'] = instanceId;
             }
         }
 

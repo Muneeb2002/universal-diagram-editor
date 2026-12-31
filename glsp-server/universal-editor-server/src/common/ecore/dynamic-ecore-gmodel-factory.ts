@@ -760,6 +760,7 @@ export class DynamicEcoreGModelFactory implements GModelFactory {
             lineThickness: config.lineThickness,
             lineStyle: config.lineStyle,
             svgContent: config.svgContent,
+            connectionPoints: config.connectionPoints,
             components: resolveShapeComponents(config, componentBounds, stackedSize)
         };
 
@@ -849,6 +850,16 @@ export class DynamicEcoreGModelFactory implements GModelFactory {
         edge.type = 'edge:instance';
         edge.id = `${instance.id}_${sourceId}_to_${targetId}`;
         edge.args = { instanceId: instance.id };
+        const sourcePin = instance.connectionAnchors?.source;
+        const targetPin = instance.connectionAnchors?.target;
+        if (sourcePin?.instanceId === sourceId) {
+            edge.args.sourcePortX = sourcePin.point.x;
+            edge.args.sourcePortY = sourcePin.point.y;
+        }
+        if (targetPin?.instanceId === targetId) {
+            edge.args.targetPortX = targetPin.point.x;
+            edge.args.targetPortY = targetPin.point.y;
+        }
         edge.sourceId = sourceId;
         edge.targetId = targetId;
         edge.routerKind = 'manhattan';

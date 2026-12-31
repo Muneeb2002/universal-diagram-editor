@@ -72,6 +72,14 @@
       "size": {
         "width": 2260,
         "height": 94
+      },
+      "nameLabelPosition": {
+        "x": 10,
+        "y": 21
+      },
+      "nameLabelStyle": {
+        "fontSize": 13,
+        "rotation": -90
       }
     },
     {
@@ -94,6 +102,14 @@
       "size": {
         "width": 2260,
         "height": 565
+      },
+      "nameLabelPosition": {
+        "x": 10,
+        "y": 246
+      },
+      "nameLabelStyle": {
+        "fontSize": 13,
+        "rotation": -90
       }
     },
     {
@@ -210,6 +226,10 @@
       "size": {
         "width": 2225,
         "height": 270
+      },
+      "nameLabelPosition": {
+        "x": 8,
+        "y": 126
       }
     },
     {
@@ -243,6 +263,10 @@
       "size": {
         "width": 2225,
         "height": 295
+      },
+      "nameLabelPosition": {
+        "x": 8,
+        "y": 141
       }
     },
     {
@@ -275,6 +299,10 @@
       "size": {
         "width": 46,
         "height": 46
+      },
+      "nameLabelPosition": {
+        "x": -17,
+        "y": 52
       }
     },
     {
@@ -308,6 +336,10 @@
       "size": {
         "width": 129,
         "height": 60
+      },
+      "nameLabelPosition": {
+        "x": 29,
+        "y": 23
       }
     },
     {
@@ -341,6 +373,10 @@
       "size": {
         "width": 58,
         "height": 58
+      },
+      "nameLabelPosition": {
+        "x": -3,
+        "y": -22
       }
     },
     {
@@ -375,6 +411,10 @@
       "size": {
         "width": 129,
         "height": 60
+      },
+      "nameLabelPosition": {
+        "x": 34,
+        "y": 23
       }
     },
     {
@@ -403,12 +443,16 @@
       "hidden": false,
       "isRoot": false,
       "position": {
-        "x": 548,
-        "y": 181
+        "x": 622,
+        "y": 198
       },
       "size": {
         "width": 129,
         "height": 60
+      },
+      "nameLabelPosition": {
+        "x": 27,
+        "y": 23
       }
     },
     {
@@ -430,12 +474,16 @@
       "hidden": false,
       "isRoot": false,
       "position": {
-        "x": 725,
-        "y": 188
+        "x": 765,
+        "y": 205
       },
       "size": {
         "width": 46,
         "height": 46
+      },
+      "nameLabelPosition": {
+        "x": 0,
+        "y": 49
       }
     },
     {
@@ -470,6 +518,10 @@
       "size": {
         "width": 58,
         "height": 58
+      },
+      "nameLabelPosition": {
+        "x": -23,
+        "y": -22
       }
     },
     {
@@ -505,6 +557,10 @@
       "size": {
         "width": 129,
         "height": 60
+      },
+      "nameLabelPosition": {
+        "x": 6,
+        "y": 23
       }
     },
     {
@@ -534,11 +590,15 @@
       "isRoot": false,
       "position": {
         "x": 847,
-        "y": 187
+        "y": 165
       },
       "size": {
         "width": 46,
         "height": 46
+      },
+      "nameLabelPosition": {
+        "x": -23,
+        "y": 52
       }
     },
     {
@@ -561,11 +621,15 @@
       "isRoot": false,
       "position": {
         "x": 1002,
-        "y": 187
+        "y": 165
       },
       "size": {
         "width": 46,
         "height": 46
+      },
+      "nameLabelPosition": {
+        "x": -13,
+        "y": 52
       }
     },
     {
@@ -599,6 +663,10 @@
       "size": {
         "width": 58,
         "height": 58
+      },
+      "nameLabelPosition": {
+        "x": -20,
+        "y": -22
       }
     },
     {
@@ -632,6 +700,10 @@
       "size": {
         "width": 129,
         "height": 60
+      },
+      "nameLabelPosition": {
+        "x": 33,
+        "y": 23
       }
     },
     {
@@ -665,6 +737,10 @@
       "size": {
         "width": 129,
         "height": 60
+      },
+      "nameLabelPosition": {
+        "x": 23,
+        "y": 23
       }
     },
     {
@@ -698,6 +774,10 @@
       "size": {
         "width": 129,
         "height": 60
+      },
+      "nameLabelPosition": {
+        "x": 24,
+        "y": 23
       }
     },
     {
@@ -732,6 +812,10 @@
       "size": {
         "width": 58,
         "height": 58
+      },
+      "nameLabelPosition": {
+        "x": -25,
+        "y": -22
       }
     },
     {
@@ -766,6 +850,10 @@
       "size": {
         "width": 58,
         "height": 58
+      },
+      "nameLabelPosition": {
+        "x": -18,
+        "y": -22
       }
     },
     {
@@ -799,6 +887,10 @@
       "size": {
         "width": 129,
         "height": 60
+      },
+      "nameLabelPosition": {
+        "x": 30,
+        "y": 23
       }
     },
     {
@@ -832,6 +924,10 @@
       "size": {
         "width": 129,
         "height": 60
+      },
+      "nameLabelPosition": {
+        "x": 29,
+        "y": 23
       }
     },
     {
@@ -865,6 +961,10 @@
       "size": {
         "width": 58,
         "height": 58
+      },
+      "nameLabelPosition": {
+        "x": 40,
+        "y": -22
       }
     },
     {
@@ -899,6 +999,10 @@
       "size": {
         "width": 129,
         "height": 60
+      },
+      "nameLabelPosition": {
+        "x": 10,
+        "y": 23
       }
     },
     {
@@ -926,6 +1030,10 @@
       "size": {
         "width": 46,
         "height": 46
+      },
+      "nameLabelPosition": {
+        "x": -19,
+        "y": 52
       }
     },
     {
@@ -1092,7 +1200,11 @@
         "conditionExpression": "Flow_Accept_condition"
       },
       "hidden": false,
-      "isRoot": false
+      "isRoot": false,
+      "nameLabelPosition": {
+        "x": 0,
+        "y": -14
+      }
     },
     {
       "id": "Flow_Reject",
@@ -1107,7 +1219,11 @@
         "targetRef": "RejectOrder"
       },
       "hidden": false,
-      "isRoot": false
+      "isRoot": false,
+      "nameLabelPosition": {
+        "x": 58,
+        "y": -8
+      }
     },
     {
       "id": "Flow_Rejected",
@@ -1317,7 +1433,11 @@
         "conditionExpression": "Flow_GiftWrap_condition"
       },
       "hidden": false,
-      "isRoot": false
+      "isRoot": false,
+      "nameLabelPosition": {
+        "x": 6,
+        "y": -38
+      }
     },
     {
       "id": "Flow_Insure_condition",
@@ -1345,7 +1465,11 @@
         "conditionExpression": "Flow_Insure_condition"
       },
       "hidden": false,
-      "isRoot": false
+      "isRoot": false,
+      "nameLabelPosition": {
+        "x": 15,
+        "y": 0
+      }
     },
     {
       "id": "Flow_NoExtras",
@@ -1360,7 +1484,11 @@
         "targetRef": "JoinExtras"
       },
       "hidden": false,
-      "isRoot": false
+      "isRoot": false,
+      "nameLabelPosition": {
+        "x": 0,
+        "y": -14
+      }
     },
     {
       "id": "Flow_Wrapped",
@@ -1432,7 +1560,11 @@
         "targetRef": "OrderReceived"
       },
       "hidden": false,
-      "isRoot": false
+      "isRoot": false,
+      "nameLabelPosition": {
+        "x": 45,
+        "y": -58
+      }
     },
     {
       "id": "MessageFlow_Quote",
@@ -1448,7 +1580,11 @@
         "targetRef": "Customer"
       },
       "hidden": false,
-      "isRoot": false
+      "isRoot": false,
+      "nameLabelPosition": {
+        "x": -38,
+        "y": -30
+      }
     },
     {
       "id": "MessageFlow_Rejection",
@@ -1464,7 +1600,11 @@
         "targetRef": "Customer"
       },
       "hidden": false,
-      "isRoot": false
+      "isRoot": false,
+      "nameLabelPosition": {
+        "x": 45,
+        "y": -95
+      }
     },
     {
       "id": "MessageFlow_Confirmation",
@@ -1480,7 +1620,11 @@
         "targetRef": "ReceiveConfirmation"
       },
       "hidden": false,
-      "isRoot": false
+      "isRoot": false,
+      "nameLabelPosition": {
+        "x": 46,
+        "y": -45
+      }
     },
     {
       "id": "MessageFlow_Dispatch",
@@ -1496,7 +1640,24 @@
         "targetRef": "Customer"
       },
       "hidden": false,
-      "isRoot": false
+      "isRoot": false,
+      "nameLabelPosition": {
+        "x": 45,
+        "y": -201
+      }
+    }
+  ],
+  "diagramTexts": [
+    {
+      "id": "diagram-text-order-fulfilment-title",
+      "text": "Order fulfilment",
+      "position": {
+        "x": 45,
+        "y": 1
+      },
+      "textStyle": {
+        "fontSize": 17
+      }
     }
   ]
 }

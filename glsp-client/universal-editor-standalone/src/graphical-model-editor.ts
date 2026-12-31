@@ -6,6 +6,8 @@ import { createSaveGraphicalModelAction } from './ecore-client-actions';
 import { parseGraphicalModel, serializeGraphicalEcore } from './graphical-model-format';
 import { getVisualSize, isQuarterTurn, resizeGroupProperty, resizeLinkedComponents, CompositeGrowth, ResizeDimension, ResizeLinks } from './composite-resize';
 import type { ChildBindingMode } from './child-binding';
+import { ConnectionPoint, getConnectionPointFrame, readConnectionPoints, resolveConnectionPoint } from './connection-points';
+import { getCircleRadius } from './instance-shape-anchor';
 
 export const SUPPORTED_SHAPE_TYPES = ['rectangle', 'circle', 'line', 'arrow', 'custom-svg', 'composite'] as const;
 export type SupportedShapeType = typeof SUPPORTED_SHAPE_TYPES[number];
@@ -23,6 +25,7 @@ export interface GraphicalElement extends ResizeLinks, CompositeGrowth {
     childBinding?: ChildBindingMode;
     laneLayout?: 'stack';
     laneLayoutBand?: string;
+    connectionPoints?: ConnectionPoint[];
     color: string;
     fillColor: string;
     filled?: boolean;
@@ -72,6 +75,7 @@ export class GraphicalModelEditor {
     private selectedElement: GraphicalElement | null = null;
     private selectedElements: Set<string> = new Set();
     private isCombineMode = false;
+    private placingConnectionPoint = false;
     private nextElementId = 1;
     private isDragging = false;
     private dragOffset = { x: 0, y: 0 };
@@ -140,6 +144,7 @@ export class GraphicalModelEditor {
     }
 
     public show(mode: 'create' | 'edit' = 'edit', profile?: { name: string; content: string }): void {
+        this.placingConnectionPoint = false;
         this.editedProfileName = profile?.name;
         if (profile) {
             this.elements.clear();
@@ -521,6 +526,7 @@ export class GraphicalModelEditor {
         this.canvas.style.width = `${100 / this.zoom}%`;
         this.canvas.style.height = `${100 / this.zoom}%`;
         this.canvasContainer.style.backgroundSize = `${20 * this.zoom}px ${20 * this.zoom}px`;
+        this.canvas.querySelectorAll('.graphical-connection-points circle').forEach(marker => marker.setAttribute('r', String(5 / this.zoom)));
 
         this.canvasContainer.scrollLeft = logicalX * this.zoom - screenX;
         this.canvasContainer.scrollTop = logicalY * this.zoom - screenY;
@@ -554,6 +560,8 @@ export class GraphicalModelEditor {
 
         const elementDiv = document.createElement('div');
         elementDiv.id = element.id;
+        const placingPoint = this.placingConnectionPoint && this.selectedElement === element;
+        const showConnectionPoints = element.selected && !!element.connectionPoints?.length;
         const isRectangle = element.type === 'rectangle';
         const isCustomSvg = element.type === 'custom-svg';
         const shouldShowBackground = isRectangle && element.filled !== false;
@@ -565,7 +573,7 @@ export class GraphicalModelEditor {
             height: ${element.height}px;
             border: ${isRectangle ? `${element.lineThickness}px ${element.lineStyle} ${element.color}` : 'none'};
             background: ${shouldShowBackground ? element.fillColor : 'transparent'};
-            cursor: move;
+            cursor: ${placingPoint ? 'crosshair' : 'move'};
             display: ${isCustomSvg ? 'block' : 'flex'};
             align-items: ${isCustomSvg ? 'stretch' : 'center'};
             justify-content: ${isCustomSvg ? 'flex-start' : 'center'};
@@ -573,15 +581,14 @@ export class GraphicalModelEditor {
             color: ${element.color};
             font-weight: 500;
             user-select: none;
-            overflow: ${isCustomSvg ? 'visible' : 'hidden'};
+            overflow: ${isCustomSvg || showConnectionPoints ? 'visible' : 'hidden'};
             transform-origin: 50% 50%;
             transform: rotate(${element.rotation ?? 0}deg);
             ${element.selected ? 'box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.5);' : ''}
         `;
 
         this.drawShape(elementDiv, element);
-
-       
+        const pointLayer = placingPoint || showConnectionPoints ? this.drawConnectionPoints(elementDiv, element) : undefined;
 
         let mouseDownTime = 0;
         let mouseDownX = 0;
@@ -591,6 +598,11 @@ export class GraphicalModelEditor {
         const CLICK_TIME_THRESHOLD = 300;
 
         elementDiv.addEventListener('mousedown', (e) => {
+            if (placingPoint && pointLayer && e.button === 0) {
+                e.preventDefault();
+                this.placeConnectionPoint(e, element, pointLayer);
+                return;
+            }
             if (e.target === elementDiv || elementDiv.contains(e.target as Node)) {
                 mouseDownTime = Date.now();
                 mouseDownX = e.clientX;
@@ -633,6 +645,43 @@ export class GraphicalModelEditor {
         });
 
         this.canvas.appendChild(elementDiv);
+    }
+
+    private drawConnectionPoints(container: HTMLElement, element: GraphicalElement): SVGSVGElement {
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.classList.add('graphical-connection-points');
+        svg.setAttribute('width', String(element.width));
+        svg.setAttribute('height', String(element.height));
+        const frame = getConnectionPointFrame(element);
+        element.connectionPoints?.forEach((point, index) => {
+            const { x, y } = resolveConnectionPoint(point, frame);
+            const marker = document.createElementNS(svg.namespaceURI, 'circle');
+            marker.setAttribute('cx', String(x));
+            marker.setAttribute('cy', String(y));
+            marker.setAttribute('r', String(5 / this.zoom));
+            const title = document.createElementNS(svg.namespaceURI, 'title');
+            title.textContent = `Connection point ${index + 1}`;
+            marker.append(title);
+            svg.append(marker);
+        });
+        container.append(svg);
+        return svg;
+    }
+
+    private placeConnectionPoint(event: MouseEvent, element: GraphicalElement, layer: SVGSVGElement): void {
+        const transform = layer.getScreenCTM();
+        const frame = getConnectionPointFrame(element);
+        if (!transform || frame.width <= 0 || frame.height <= 0) return;
+        const position = new DOMPoint(event.clientX, event.clientY).matrixTransform(transform.inverse());
+        const fraction = (value: number): number => Math.round(Math.min(1, Math.max(0, value)) * 1000) / 1000;
+        const x = fraction((position.x - frame.x) / frame.width);
+        const y = fraction((position.y - frame.y) / frame.height);
+        if (!element.connectionPoints?.some(point => point.x === x && point.y === y)) {
+            (element.connectionPoints ??= []).push({ x, y });
+        }
+        this.placingConnectionPoint = false;
+        this.renderElement(element);
+        this.updatePropertiesPanel();
     }
 
     private drawShape(container: HTMLElement, element: GraphicalElement): void {
@@ -680,7 +729,7 @@ export class GraphicalModelEditor {
             case 'circle':
                 (shape as SVGCircleElement).setAttribute('cx', cx.toString());
                 (shape as SVGCircleElement).setAttribute('cy', cy.toString());
-                (shape as SVGCircleElement).setAttribute('r', Math.min(width, height) / 2 - element.lineThickness + '');
+                (shape as SVGCircleElement).setAttribute('r', String(getCircleRadius(width, height)));
                 break;
             case 'rectangle':
             default:
@@ -876,6 +925,7 @@ export class GraphicalModelEditor {
     }
 
     private selectElement(element: GraphicalElement): void {
+        if (this.selectedElement !== element) this.placingConnectionPoint = false;
         if (this.selectedElement) {
             this.selectedElement.selected = false;
             this.renderElement(this.selectedElement);
@@ -923,6 +973,7 @@ export class GraphicalModelEditor {
     }
 
     private deselectElement(): void {
+        this.placingConnectionPoint = false;
         if (this.selectedElement) {
             this.selectedElement.selected = false;
             this.renderElement(this.selectedElement);
@@ -1012,12 +1063,30 @@ export class GraphicalModelEditor {
 
         const combinedWidth = maxX - minX;
         const combinedHeight = maxY - minY;
+        const connectionPoints = elementsToCombine.flatMap(element => {
+            const frame = getConnectionPointFrame(element);
+            const cx = element.width / 2;
+            const cy = element.height / 2;
+            const transform = new DOMMatrix()
+                .translate(element.x - minX + cx, element.y - minY + cy)
+                .rotate(element.rotation ?? 0)
+                .translate(-cx, -cy);
+            return (element.connectionPoints ?? []).map(point => {
+                const { x, y } = resolveConnectionPoint(point, frame);
+                const projected = new DOMPoint(x, y).matrixTransform(transform);
+                return {
+                    x: Math.min(1, Math.max(0, projected.x / combinedWidth)),
+                    y: Math.min(1, Math.max(0, projected.y / combinedHeight))
+                };
+            });
+        });
         const components = elementsToCombine.map(element => {
             const isDefaultLineResize = element.type === 'line'
                 && element.resizeHorizontal !== false
                 && element.resizeVertical !== false;
             return {
                 ...element,
+                connectionPoints: undefined,
                 x: element.x - minX,
                 y: element.y - minY,
                 resizeHorizontal: isDefaultLineResize ? !isQuarterTurn(element.rotation) : element.resizeHorizontal,
@@ -1043,6 +1112,7 @@ export class GraphicalModelEditor {
             filled: false,
             lineThickness: 2,
             lineStyle: 'solid',
+            connectionPoints: readConnectionPoints(connectionPoints),
             components,
             rotation: 0
         };
@@ -1166,6 +1236,7 @@ export class GraphicalModelEditor {
                     </select>
                 </label>
                 ` : ''}
+                ${element.type === 'arrow' ? '' : this.renderConnectionPointProperties(element)}
                 ${element.type === 'composite' ? this.renderCompositeProperties(element) : ''}
                 <div>
                     <button id="deleteElement" style="
@@ -1271,9 +1342,11 @@ export class GraphicalModelEditor {
         }
         startMarkerSelect?.addEventListener('change', updateElement);
         this.setupCompositePropertyListeners(element, widthInput, heightInput);
+        this.setupConnectionPointListeners(element);
 
         deleteBtn.addEventListener('click', () => {
             if (this.selectedElement && this.canvas) {
+                this.placingConnectionPoint = false;
                 const elementId = this.selectedElement.id;
                 
                 // Clear selection first (before removing from DOM)
@@ -1297,6 +1370,53 @@ export class GraphicalModelEditor {
                 // Remove from the elements Map after DOM removal
                 this.elements.delete(elementId);
             }
+        });
+    }
+
+    private renderConnectionPointProperties(element: GraphicalElement): string {
+        return `<fieldset class="connection-point-properties">
+            <legend>Connection points</legend>
+            <button type="button" id="addConnectionPoint" aria-pressed="${this.placingConnectionPoint}">
+                ${this.placingConnectionPoint ? 'Cancel placement' : 'Add connection point'}
+            </button>
+            ${this.placingConnectionPoint ? '<p>Click the shape to place the point.</p>' : ''}
+            ${(element.connectionPoints ?? []).map((point, index) => `<div class="connection-point-row">
+                ${(['x', 'y'] as const).map(axis => `<label>${axis.toUpperCase()} (%)
+                    <input type="number" min="0" max="100" step="0.1" value="${Math.round(point[axis] * 1000) / 10}"
+                        data-connection-point="${index}" data-axis="${axis}" aria-label="Point ${index + 1} ${axis.toUpperCase()} (%)">
+                </label>`).join('')}
+                <button type="button" data-remove-connection-point="${index}" aria-label="Remove point ${index + 1}">Remove</button>
+            </div>`).join('')}
+        </fieldset>`;
+    }
+
+    private setupConnectionPointListeners(element: GraphicalElement): void {
+        const panel = this.propertiesPanel!;
+        panel.querySelector('#addConnectionPoint')?.addEventListener('click', () => {
+            this.placingConnectionPoint = !this.placingConnectionPoint;
+            this.renderElement(element);
+            this.updatePropertiesPanel();
+        });
+        panel.querySelectorAll<HTMLInputElement>('[data-connection-point]').forEach(input => {
+            input.addEventListener('change', () => {
+                const index = Number(input.dataset.connectionPoint);
+                const points = element.connectionPoints;
+                const point = points?.[index];
+                const axis = input.dataset.axis;
+                if (!points || !point || (axis !== 'x' && axis !== 'y')) return;
+                if (input.validity.valid && Number.isFinite(input.valueAsNumber)) {
+                    points[index] = { ...point, [axis]: input.valueAsNumber / 100 };
+                    this.renderElement(element);
+                }
+                input.valueAsNumber = Math.round(points[index][axis] * 1000) / 10;
+            });
+        });
+        panel.querySelectorAll<HTMLButtonElement>('[data-remove-connection-point]').forEach(button => {
+            button.addEventListener('click', () => {
+                element.connectionPoints?.splice(Number(button.dataset.removeConnectionPoint), 1);
+                this.renderElement(element);
+                this.updatePropertiesPanel();
+            });
         });
     }
 
@@ -1903,6 +2023,7 @@ export class GraphicalModelEditor {
             childBinding,
             laneLayout: raw?.laneLayout === 'stack' ? 'stack' : undefined,
             laneLayoutBand: typeof raw?.laneLayoutBand === 'string' ? raw.laneLayoutBand : undefined,
+            connectionPoints: readConnectionPoints(raw?.connectionPoints),
             color: typeof raw?.color === 'string' ? raw.color : '#333333',
             fillColor: typeof raw?.fillColor === 'string' ? raw.fillColor : '#E3F2FD',
             filled: typeof raw?.filled === 'boolean' ? raw.filled : false,

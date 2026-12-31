@@ -44,6 +44,7 @@ import { ZoomIndependentResizeHandleView } from './zoom-independent-resize-handl
 import { SetCompositeComponentCommand } from './composite-component-actions';
 import { InstanceZoomCommand } from './instance-zoom-command';
 import { InstanceShapeAnchor } from './instance-shape-anchor';
+import type { ConnectionPointShape } from './connection-points';
 import { DIAGRAM_NOTE_LABEL_TYPE, DiagramTextLabel, DiagramTextLabelView, INSTANCE_NAME_LABEL_TYPE } from './diagram-text-label-view';
 import { PreviewDiagramTextStyleCommand } from './diagram-text-style-actions';
 
@@ -78,7 +79,7 @@ export class EcoreBidirectionalEdge extends GEdge {
 export class EcoreInstanceNode extends GNode {
     static readonly TYPE = 'ecore:instance';
     declare readonly eClassName?: string;
-    declare readonly shapeConfig?: { type: string; svgContent?: string };
+    declare readonly shapeConfig?: ConnectionPointShape;
 
     override get anchorKind(): string {
         return InstanceShapeAnchor.SHAPE_KIND;
@@ -87,6 +88,13 @@ export class EcoreInstanceNode extends GNode {
 
 export class EcoreInstanceEdge extends GEdge {
     static readonly TYPE = 'edge:instance';
+    declare readonly args?: {
+        instanceId?: string;
+        sourcePortX?: number;
+        sourcePortY?: number;
+        targetPortX?: number;
+        targetPortY?: number;
+    };
 }
 
 export const metamodelDiagramModule = new FeatureModule(

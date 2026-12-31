@@ -39,8 +39,54 @@
     border: 1px solid #dcdfe4;
 }
 
-.graphical-class-selection-dialog::backdrop {
+.graphical-class-selection-dialog::backdrop,
+.instance-attribute-dialog::backdrop {
     background: #0006;
+}
+
+.instance-attribute-dialog {
+    box-sizing: border-box;
+    width: min(520px, calc(100vw - 32px));
+    min-width: 0;
+    border: 1px solid #dcdfe4;
+}
+
+.instance-attribute-dialog-fields {
+    max-height: min(55vh, 480px);
+    overflow: auto;
+    padding: 2px;
+}
+
+.instance-attribute-dialog .dialog-button-danger {
+    margin-inline-end: auto;
+}
+
+.instance-attributes-heading {
+    margin: 8px 0;
+    color: #555;
+    font-size: 13px;
+}
+
+.instance-attribute-field {
+    display: grid;
+    grid-template-columns: minmax(100px, 1fr) minmax(0, 3fr);
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    color: #444;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.instance-attribute-field small {
+    display: block;
+    color: #666;
+}
+
+.instance-attribute-field .dialog-input {
+    min-width: 0;
+    padding: 6px 8px;
+    font-size: 12px;
 }
 
 .graphical-class-checklist {

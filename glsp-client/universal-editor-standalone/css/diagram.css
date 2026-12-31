@@ -7,6 +7,132 @@
     display: none;
 }
 
+.graphical-connection-points {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    overflow: visible;
+    pointer-events: none;
+}
+
+.graphical-connection-points circle,
+.instance-connection-point {
+    fill: #007acc;
+    stroke: white;
+    stroke-width: 1.5px;
+    vector-effect: non-scaling-stroke;
+    pointer-events: none;
+}
+
+.instance-connection-port {
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.instance-connection-port.selected,
+.instance-connecting .instance-connection-port {
+    visibility: visible;
+}
+
+.instance-connection-arrow {
+    fill: #0069a6;
+    opacity: 0.5;
+    pointer-events: all;
+    cursor: crosshair;
+}
+
+.instance-connection-port.selected .instance-connection-point {
+    pointer-events: all;
+    cursor: crosshair;
+}
+
+.instance-connection-port.connection-hover circle {
+    fill: #005889;
+    r: 6px;
+}
+
+.instance-connection-preview {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 905;
+    pointer-events: none;
+}
+
+.instance-connection-preview .instance-connection-line {
+    fill: none;
+    stroke: #0069a6;
+    stroke-width: 2;
+    opacity: 0.7;
+}
+
+.instance-connection-menu {
+    position: fixed;
+    z-index: 1100;
+    min-width: 170px;
+    max-width: min(320px, calc(100vw - 16px));
+    max-height: min(340px, calc(100vh - 16px));
+    overflow: auto;
+    overscroll-behavior: contain;
+    box-sizing: border-box;
+    padding: 8px;
+    border: 1px solid #bacbd8;
+    border-radius: 6px;
+    background: white;
+    color: #172f43;
+    box-shadow: 0 4px 16px #16324c33;
+    font: 13px system-ui, sans-serif;
+}
+
+.instance-connection-menu strong {
+    display: block;
+    padding: 4px 6px 6px;
+}
+
+.instance-connection-menu button {
+    display: block;
+    width: 100%;
+    padding: 6px;
+    border: 0;
+    border-radius: 3px;
+    background: white;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.instance-connection-menu button:hover,
+.instance-connection-menu button:focus-visible {
+    background: #e7f2fa;
+}
+
+.connection-point-properties {
+    min-width: 0;
+    padding: 8px;
+    border: 1px solid #d7d7d7;
+    border-radius: 4px;
+}
+
+.connection-point-properties button {
+    cursor: pointer;
+}
+
+.connection-point-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    gap: 5px;
+    align-items: end;
+    margin-top: 8px;
+    font-size: 11px;
+}
+
+.connection-point-row input {
+    box-sizing: border-box;
+    width: 100%;
+}
+
 .instance-text-tool {
     width: 100%;
     text-align: left;

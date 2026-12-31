@@ -1345,6 +1345,7 @@ export class ShapeMappingDialog {
             childBinding: shape.childBinding,
             laneLayout: shape.laneLayout,
             laneLayoutBand: shape.laneLayoutBand,
+            connectionPoints: shape.connectionPoints,
             color: shape.color,
             fillColor: shape.fillColor,
             filled: shape.filled,

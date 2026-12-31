@@ -1,5 +1,6 @@
 import type { GraphicalElement } from './graphical-model-editor';
 import type { CreationContainerPath } from './ecore-client-actions';
+import { readConnectionPoints } from './connection-points';
 
 const ECORE_NS = 'http://www.eclipse.org/emf/2002/Ecore';
 const XSI_NS = 'http://www.w3.org/2001/XMLSchema-instance';
@@ -71,6 +72,8 @@ function readShape(element: Element): Record<string, unknown> {
     if (components.length) {
         shape.components = components.map(readShape);
     }
+    const points = details.get('connectionPoints');
+    if (points !== undefined) shape.connectionPoints = readConnectionPoints(JSON.parse(points));
     return shape;
 }
 
@@ -151,6 +154,9 @@ function writeShape(shape: GraphicalElement, source: string, indent: string): st
     }
     for (const component of shape.components ?? []) {
         lines.push(...writeShape(component, COMPONENT, indent + '  '));
+    }
+    if (shape.connectionPoints?.length) {
+        lines.push(`${indent}  <details key="connectionPoints" value="${escapeXml(JSON.stringify(shape.connectionPoints))}"/>`);
     }
     lines.push(`${indent}</eAnnotations>`);
     return lines;

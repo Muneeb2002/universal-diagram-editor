@@ -4,6 +4,10 @@ Use **Import ZIP** to open `bpmn-order-fulfilment.zip`. The ZIP includes the exi
 
 The customer pool is a black box. The store pool shows two lanes for the order desk and fulfilment. Five named message flows cross the pool boundary. Each flow references a `Message` in the model. The order message starts the store process. An exclusive event-based gateway then waits for either an acceptance message or a timer after the store sends the quote.
 
+The five message flows use separate connection points along the bottom of the customer pool. Tasks, events, and gateways also have connection points. The diagram stores label positions for task names, event and gateway captions, and the named flows. The pool names are rotated in their name bands.
+
+To try creating a sequence flow, set **Order desk** as the container, choose **SequenceFlow**, then select a source and target such as **StartEvent (OrderReceived)** and **SendTask (QuoteOrder)**.
+
 | Gateway | Role in the example |
 |---|---|
 | Exclusive | Route a valid order to quoting or take the default rejection path. |

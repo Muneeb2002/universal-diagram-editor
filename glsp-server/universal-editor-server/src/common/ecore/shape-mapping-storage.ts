@@ -2,6 +2,7 @@
  * @author Abigail Sotomayor <s205720@dtu.dk>
  */
 import { injectable } from 'inversify';
+import type { Point } from '@eclipse-glsp/protocol';
 import type { EcoreInstance } from './instance-model-types';
 
 export type ChildBindingMode = 'none' | 'inside' | 'on' | 'both';
@@ -26,6 +27,7 @@ export interface ShapeConfig {
     childBinding?: ChildBindingMode;
     laneLayout?: 'stack';
     laneLayoutBand?: string;
+    connectionPoints?: Point[];
     color: string;
     fillColor: string;
     filled?: boolean;

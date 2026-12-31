@@ -15,6 +15,8 @@ import {
 } from '@eclipse-glsp/server';
 import { injectable, interfaces } from 'inversify';
 import { CreateInstanceActionHandler } from './handlers/create-instance-action-handler';
+import { InstanceConnectionActionHandler } from './handlers/instance-connection-action-handler';
+import { InstanceConnectionService } from './instance-connection-service';
 import { DynamicEcoreDiagramConfiguration } from './dynamic-ecore-diagram-configuration';
 import { DynamicEcoreGModelFactory } from './dynamic-ecore-gmodel-factory';
 import { EcoreModelStorage } from './ecore-model-storage';
@@ -104,6 +106,7 @@ export class EcoreDiagramModule extends GModelDiagramModule {
         binding.add(LoadMetamodelResponseHandler);
         binding.add(SwitchModeActionHandler);
         binding.add(CreateInstanceActionHandler);
+        binding.add(InstanceConnectionActionHandler);
         binding.add(SetInstanceAttributeActionHandler);
         binding.add(CreateInstanceReferenceActionHandler);
         binding.add(SaveGraphicalModelActionHandler);
@@ -145,5 +148,6 @@ export class EcoreDiagramModule extends GModelDiagramModule {
         bind(InstanceModelStorage).toSelf().inSingletonScope();
         bind(DiagramPositionStorage).toSelf().inSingletonScope();
         bind(ShapeMappingStorage).toSelf().inSingletonScope();
+        bind(InstanceConnectionService).toSelf().inSingletonScope();
     }
 }

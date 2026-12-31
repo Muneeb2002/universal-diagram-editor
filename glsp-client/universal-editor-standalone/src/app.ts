@@ -48,14 +48,17 @@ import { ShapeMappingDialog } from './ui/dialogs/shape-mapping-dialog';
 import { InstanceManagementPanel } from './instance-management-panel';
 import { InstanceZoomAction, InstanceZoomCommand } from './instance-zoom-command';
 import { bindDiagramTextControls } from './diagram-text-controls';
+import { InstanceConnectionController } from './instance-connection-controller';
 
 let editorContextServiceRef: EditorContextService | undefined;
 let diagramTextControls: Disposable | undefined;
+let instanceConnections: Disposable | undefined;
 let lastKnownModelRoot: GModelRoot | undefined;
 let currentMetamodelPackages: PackageInfo[] = [];
 
 declare global {
     interface Window {
+        currentViewMode?: 'metamodel' | 'instance';
         showEClassCreationDialog?: () => void;
         showEEnumCreationDialog?: () => void;
         showEPackageCreationDialog?: () => void;
@@ -99,6 +102,18 @@ let paletteObserver: MutationObserver | undefined;
 document.addEventListener('DOMContentLoaded', () => {
     leftSidebar.attach();
     setupContainerShortcuts();
+    document.addEventListener('contextmenu', event => {
+        const panel = instanceManagementPanel;
+        if (!panel?.isVisible() || !(event.target instanceof Element)) return;
+        const instance = event.target.closest(`#${clientId} [data-instance-id]`);
+        const instanceId = instance?.getAttribute('data-instance-id');
+        if (!instanceId || container.get(EditorContextService).isReadonly) return;
+
+        event.preventDefault();
+        event.stopPropagation();
+        edgeContextMenu.hide();
+        void panel.openAttributeEditor(instanceId);
+    }, { capture: true });
 });
 
 instanceZoomControls.addEventListener('click', event => {
@@ -234,6 +249,8 @@ async function initialize(connectionProvider: MessageConnection, isReconnecting 
     editorContextServiceRef = editorContextService;
     diagramTextControls?.dispose();
     diagramTextControls = bindDiagramTextControls(container.get(EditorContextService), actionDispatcher);
+    instanceConnections?.dispose();
+    instanceConnections = new InstanceConnectionController(container.get(EditorContextService), actionDispatcher, toolbar);
 
     (window as any).editorContextServiceRef = editorContextService;
 
@@ -393,6 +410,23 @@ function setupCustomActionHandling(): void {
     const viewerOptions = container.get<ViewerOptions>(TYPES.ViewerOptions);
     const defaultZoomLimits = viewerOptions.zoomLimits;
     const originalDispatchAll = (actionDispatcher as any).dispatchAll?.bind(actionDispatcher);
+    let awaitingLoadedDiagram = false;
+
+    const showInstanceView = (): void => {
+        window.currentViewMode = 'instance';
+        toolbar.setMode('instance');
+        instanceZoomControls.hidden = false;
+        // Use a finite numeric limit so the viewport always has a valid SVG scale.
+        viewerOptions.zoomLimits = { ...defaultZoomLimits, max: Number.MAX_SAFE_INTEGER };
+
+        forwardSelectionToClassProperties(null);
+        document.getElementById('class-properties-panel')?.remove();
+        setToolPaletteVisible(metamodelAvailable);
+        instanceManagementPanel ??= new InstanceManagementPanel(actionDispatcher, toolbar);
+        if (!instanceManagementPanel.isVisible()) {
+            instanceManagementPanel.show();
+        }
+    };
 
     if (originalDispatchAll) {
         (actionDispatcher as any).dispatchAll = async (...args: any[]) => {
@@ -420,31 +454,19 @@ function setupCustomActionHandling(): void {
                 forwardSelectionToClassProperties(null);
             }
         }
+        else if (action.kind === 'loadInstance') {
+            awaitingLoadedDiagram = window.currentViewMode !== 'instance';
+        }
         else if (action.kind === 'switchMode') {
+            awaitingLoadedDiagram = false;
             const mode = action.mode as 'metamodel' | 'instance';
-            (window as any).currentViewMode = mode;
-            instanceZoomControls.hidden = mode !== 'instance';
-            // Use a finite numeric limit so the viewport always has a valid SVG scale.
-            viewerOptions.zoomLimits = mode === 'instance'
-                ? { ...defaultZoomLimits, max: Number.MAX_SAFE_INTEGER }
-                : defaultZoomLimits;
-
             if (mode === 'instance') {
-                forwardSelectionToClassProperties(null);
-                const panel = document.getElementById('class-properties-panel');
-                if (panel && panel.parentElement) panel.parentElement.removeChild(panel);
-                document.body.style.paddingBottom = '0px';
-                document.body.style.setProperty('--bottom-panel-height', '0px');
-                setToolPaletteVisible(metamodelAvailable);
-
-                if (!instanceManagementPanel) {
-                    instanceManagementPanel = new InstanceManagementPanel(actionDispatcher);
-                }
-                instanceManagementPanel.show();
+                showInstanceView();
             } else if (mode === 'metamodel') {
-                if (instanceManagementPanel) {
-                    instanceManagementPanel.hide();
-                }
+                window.currentViewMode = mode;
+                instanceZoomControls.hidden = true;
+                viewerOptions.zoomLimits = defaultZoomLimits;
+                instanceManagementPanel?.hide();
                 try { await actionDispatcher.dispatch({ kind: 'openClassProperties' }); } catch { }
                 setToolPaletteVisible(metamodelAvailable);
                 forceEditableMode();
@@ -578,13 +600,19 @@ function setupCustomActionHandling(): void {
             return result;
         }
         else if (SetModelAction.is(action)) {
+            const root = action.newRoot as unknown as GModelRoot & { args?: { diagramTextModelKey?: string } };
+            // Loading a diagram can deliver the instance graph without a client switchMode action.
+            if (awaitingLoadedDiagram && typeof root.args?.diagramTextModelKey === 'string') {
+                awaitingLoadedDiagram = false;
+                showInstanceView();
+            }
             const result = originalDispatch(action);
             result.then(async () => {
                 const contextRoot = editorContextServiceRef?.modelRoot as unknown as GModelRoot | undefined;
-                lastKnownModelRoot = contextRoot ?? (action.newRoot as unknown as GModelRoot);
+                lastKnownModelRoot = contextRoot ?? root;
                 scheduleBoundsUpdate();
 
-                const currentMode = (window as any).currentViewMode || 'metamodel';
+                const currentMode = window.currentViewMode ?? 'metamodel';
                 if (currentMode === 'instance' && instanceManagementPanel && instanceManagementPanel.isVisible()) {
                     instanceManagementPanel.refreshInstances();
                 }
@@ -622,7 +650,7 @@ function setupCustomActionHandling(): void {
                 lastKnownModelRoot = contextRoot ?? (action.newRoot as unknown as GModelRoot);
                 scheduleBoundsUpdate();
 
-                const currentMode = (window as any).currentViewMode || 'metamodel';
+                const currentMode = window.currentViewMode ?? 'metamodel';
                 if (currentMode === 'instance' && instanceManagementPanel && instanceManagementPanel.isVisible()) {
                     instanceManagementPanel.refreshInstances();
                 }

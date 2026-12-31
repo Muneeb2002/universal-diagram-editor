@@ -8,6 +8,7 @@
   <eClassifiers xsi:type="ecore:EClass" name="Message_start_event_1">
     <eAnnotations source="urn:universal-diagram-editor:shape">
       <details key="id" value="order-bpmn-StartEvent"/>
+      <details key="connectionPoints" value="[{&quot;x&quot;:0.0652174,&quot;y&quot;:0.5},{&quot;x&quot;:0.9347826,&quot;y&quot;:0.5},{&quot;x&quot;:0.5,&quot;y&quot;:0.0652174},{&quot;x&quot;:0.5,&quot;y&quot;:0.9347826}]"/>
       <details key="name" value="Message start event"/>
       <details key="type" value="custom-svg"/>
       <details key="color" value="#23282d"/>
@@ -27,6 +28,7 @@
   <eClassifiers xsi:type="ecore:EClass" name="Intermediate_timer_catch_event_2">
     <eAnnotations source="urn:universal-diagram-editor:shape">
       <details key="id" value="order-bpmn-IntermediateCatchEvent"/>
+      <details key="connectionPoints" value="[{&quot;x&quot;:0.0652174,&quot;y&quot;:0.5},{&quot;x&quot;:0.9347826,&quot;y&quot;:0.5},{&quot;x&quot;:0.5,&quot;y&quot;:0.0652174},{&quot;x&quot;:0.5,&quot;y&quot;:0.9347826}]"/>
       <details key="name" value="Intermediate timer catch event"/>
       <details key="type" value="custom-svg"/>
       <details key="color" value="#23282d"/>
@@ -46,6 +48,7 @@
   <eClassifiers xsi:type="ecore:EClass" name="End_event_3">
     <eAnnotations source="urn:universal-diagram-editor:shape">
       <details key="id" value="order-bpmn-EndEvent"/>
+      <details key="connectionPoints" value="[{&quot;x&quot;:0.0652174,&quot;y&quot;:0.5},{&quot;x&quot;:0.9347826,&quot;y&quot;:0.5},{&quot;x&quot;:0.5,&quot;y&quot;:0.0652174},{&quot;x&quot;:0.5,&quot;y&quot;:0.9347826}]"/>
       <details key="name" value="End event"/>
       <details key="type" value="custom-svg"/>
       <details key="color" value="#23282d"/>
@@ -65,6 +68,7 @@
   <eClassifiers xsi:type="ecore:EClass" name="Exclusive_gateway_4">
     <eAnnotations source="urn:universal-diagram-editor:shape">
       <details key="id" value="order-bpmn-ExclusiveGateway"/>
+      <details key="connectionPoints" value="[{&quot;x&quot;:0.0344828,&quot;y&quot;:0.5},{&quot;x&quot;:0.9655172,&quot;y&quot;:0.5},{&quot;x&quot;:0.5,&quot;y&quot;:0.0344828},{&quot;x&quot;:0.5,&quot;y&quot;:0.9655172}]"/>
       <details key="name" value="Exclusive gateway"/>
       <details key="type" value="custom-svg"/>
       <details key="color" value="#23282d"/>
@@ -84,6 +88,7 @@
   <eClassifiers xsi:type="ecore:EClass" name="Parallel_gateway_5">
     <eAnnotations source="urn:universal-diagram-editor:shape">
       <details key="id" value="order-bpmn-ParallelGateway"/>
+      <details key="connectionPoints" value="[{&quot;x&quot;:0.0344828,&quot;y&quot;:0.5},{&quot;x&quot;:0.9655172,&quot;y&quot;:0.5},{&quot;x&quot;:0.5,&quot;y&quot;:0.0344828},{&quot;x&quot;:0.5,&quot;y&quot;:0.9655172}]"/>
       <details key="name" value="Parallel gateway"/>
       <details key="type" value="custom-svg"/>
       <details key="color" value="#23282d"/>
@@ -103,6 +108,7 @@
   <eClassifiers xsi:type="ecore:EClass" name="Inclusive_gateway_6">
     <eAnnotations source="urn:universal-diagram-editor:shape">
       <details key="id" value="order-bpmn-InclusiveGateway"/>
+      <details key="connectionPoints" value="[{&quot;x&quot;:0.0344828,&quot;y&quot;:0.5},{&quot;x&quot;:0.9655172,&quot;y&quot;:0.5},{&quot;x&quot;:0.5,&quot;y&quot;:0.0344828},{&quot;x&quot;:0.5,&quot;y&quot;:0.9655172}]"/>
       <details key="name" value="Inclusive gateway"/>
       <details key="type" value="custom-svg"/>
       <details key="color" value="#23282d"/>
@@ -122,6 +128,7 @@
   <eClassifiers xsi:type="ecore:EClass" name="Event_based_gateway_7">
     <eAnnotations source="urn:universal-diagram-editor:shape">
       <details key="id" value="order-bpmn-EventBasedGateway"/>
+      <details key="connectionPoints" value="[{&quot;x&quot;:0.0344828,&quot;y&quot;:0.5},{&quot;x&quot;:0.9655172,&quot;y&quot;:0.5},{&quot;x&quot;:0.5,&quot;y&quot;:0.0344828},{&quot;x&quot;:0.5,&quot;y&quot;:0.9655172}]"/>
       <details key="name" value="Event-based gateway"/>
       <details key="type" value="custom-svg"/>
       <details key="color" value="#23282d"/>
@@ -141,6 +148,7 @@
   <eClassifiers xsi:type="ecore:EClass" name="Complex_gateway_8">
     <eAnnotations source="urn:universal-diagram-editor:shape">
       <details key="id" value="order-bpmn-ComplexGateway"/>
+      <details key="connectionPoints" value="[{&quot;x&quot;:0.0344828,&quot;y&quot;:0.5},{&quot;x&quot;:0.9655172,&quot;y&quot;:0.5},{&quot;x&quot;:0.5,&quot;y&quot;:0.0344828},{&quot;x&quot;:0.5,&quot;y&quot;:0.9655172}]"/>
       <details key="name" value="Complex gateway"/>
       <details key="type" value="custom-svg"/>
       <details key="color" value="#23282d"/>
@@ -160,6 +168,7 @@
   <eClassifiers xsi:type="ecore:EClass" name="Task_9">
     <eAnnotations source="urn:universal-diagram-editor:shape">
       <details key="id" value="order-bpmn-Task"/>
+      <details key="connectionPoints" value="[{&quot;x&quot;:0.0116279,&quot;y&quot;:0.5},{&quot;x&quot;:0.9883721,&quot;y&quot;:0.5}]"/>
       <details key="name" value="Task"/>
       <details key="type" value="custom-svg"/>
       <details key="color" value="#23282d"/>
@@ -179,6 +188,7 @@
   <eClassifiers xsi:type="ecore:EClass" name="User_task_10">
     <eAnnotations source="urn:universal-diagram-editor:shape">
       <details key="id" value="order-bpmn-UserTask"/>
+      <details key="connectionPoints" value="[{&quot;x&quot;:0.0116279,&quot;y&quot;:0.5},{&quot;x&quot;:0.9883721,&quot;y&quot;:0.5}]"/>
       <details key="name" value="User task"/>
       <details key="type" value="custom-svg"/>
       <details key="color" value="#23282d"/>
@@ -198,6 +208,7 @@
   <eClassifiers xsi:type="ecore:EClass" name="Service_task_11">
     <eAnnotations source="urn:universal-diagram-editor:shape">
       <details key="id" value="order-bpmn-ServiceTask"/>
+      <details key="connectionPoints" value="[{&quot;x&quot;:0.0116279,&quot;y&quot;:0.5},{&quot;x&quot;:0.9883721,&quot;y&quot;:0.5}]"/>
       <details key="name" value="Service task"/>
       <details key="type" value="custom-svg"/>
       <details key="color" value="#23282d"/>
@@ -217,6 +228,7 @@
   <eClassifiers xsi:type="ecore:EClass" name="Send_task_12">
     <eAnnotations source="urn:universal-diagram-editor:shape">
       <details key="id" value="order-bpmn-SendTask"/>
+      <details key="connectionPoints" value="[{&quot;x&quot;:0.0116279,&quot;y&quot;:0.5},{&quot;x&quot;:0.9883721,&quot;y&quot;:0.5},{&quot;x&quot;:0.5,&quot;y&quot;:0.025}]"/>
       <details key="name" value="Send task"/>
       <details key="type" value="custom-svg"/>
       <details key="color" value="#23282d"/>
@@ -236,6 +248,7 @@
   <eClassifiers xsi:type="ecore:EClass" name="Receive_task_13">
     <eAnnotations source="urn:universal-diagram-editor:shape">
       <details key="id" value="order-bpmn-ReceiveTask"/>
+      <details key="connectionPoints" value="[{&quot;x&quot;:0.0116279,&quot;y&quot;:0.5},{&quot;x&quot;:0.9883721,&quot;y&quot;:0.5},{&quot;x&quot;:0.5,&quot;y&quot;:0.025}]"/>
       <details key="name" value="Receive task"/>
       <details key="type" value="custom-svg"/>
       <details key="color" value="#23282d"/>
@@ -255,6 +268,7 @@
   <eClassifiers xsi:type="ecore:EClass" name="Participant_pool_14">
     <eAnnotations source="urn:universal-diagram-editor:shape">
       <details key="id" value="order-bpmn-Participant"/>
+      <details key="connectionPoints" value="[{&quot;x&quot;:0.0765487,&quot;y&quot;:1},{&quot;x&quot;:0.2865044,&quot;y&quot;:1},{&quot;x&quot;:0.3192478,&quot;y&quot;:1},{&quot;x&quot;:0.434292,&quot;y&quot;:1},{&quot;x&quot;:0.9205752,&quot;y&quot;:1}]"/>
       <details key="name" value="Participant pool"/>
       <details key="type" value="composite"/>
       <details key="color" value="#23282d"/>

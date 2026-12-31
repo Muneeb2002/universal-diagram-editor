@@ -162,6 +162,17 @@ export class EcoreToolbar {
         this.updateAvailableClassesForMode();
     }
 
+    public getClassInfo(): readonly ClassInfo[] {
+        return this.allClasses;
+    }
+
+    public getConnectionCreationScope(): { graphicalClasses?: string[]; creationContainers: CreationContainerPath[] } {
+        return {
+            graphicalClasses: this.graphicalCreationClasses && [...this.graphicalCreationClasses],
+            creationContainers: this.creationContainers
+        };
+    }
+
     public updateEnumNames(enumNames: string[]): void {
         this.allEnumNames = enumNames || [];
     }
@@ -318,10 +329,7 @@ export class EcoreToolbar {
             return;
         }
 
-        this.currentMode = mode;
-        this.notifyModeChange();
-        this.updateAvailableClassesForMode();
-
+        this.setMode(mode);
         try {
             const action = createSwitchModeAction(mode);
             await this.actionDispatcher.dispatch(action);
@@ -472,6 +480,13 @@ export class EcoreToolbar {
 
     public switchToMode(mode: 'metamodel' | 'instance'): Promise<void> {
         return this.switchMode(mode);
+    }
+
+    public setMode(mode: 'metamodel' | 'instance'): void {
+        if (this.currentMode === mode) return;
+        this.currentMode = mode;
+        this.notifyModeChange();
+        this.updateAvailableClassesForMode();
     }
 
     public onModeChange(listener: (mode: 'metamodel' | 'instance') => void): void {
@@ -664,12 +679,12 @@ export class EcoreToolbar {
         const hasPairs = pairs.length > 0;
 
         const sources = hasPairs
-            ? instances.filter(inst => pairs.some(p => p.sourceClass === inst.className))
+            ? instances.filter(inst => pairs.some(p => isSubtypeOf(inst.className, p.sourceClass, this.allClasses)))
             : mapping.sourceClass
                 ? instances.filter(inst => isSubtypeOf(inst.className, mapping.sourceClass!, this.allClasses))
                 : instances;
         const targets = hasPairs
-            ? instances.filter(inst => pairs.some(p => p.targetClass === inst.className))
+            ? instances.filter(inst => pairs.some(p => isSubtypeOf(inst.className, p.targetClass, this.allClasses)))
             : mapping.targetClass
                 ? instances.filter(inst => isSubtypeOf(inst.className, mapping.targetClass!, this.allClasses))
                 : instances;
@@ -703,7 +718,15 @@ export class EcoreToolbar {
                 return;
             }
 
-            const selected = await this.showSourceTargetPicker(className, mapping, instances, sources, targets);
+            const targetClasses = [...new Set(targets.map(target => target.className))];
+            const compatibleSources = sources.filter(source =>
+                targetClasses.some(targetClass => this.isPairAllowed(source.className, targetClass, mapping))
+            );
+            if (compatibleSources.length === 0) {
+                alert(`No available instances form an allowed ${className} source and target pair.`);
+                return;
+            }
+            const selected = await this.showSourceTargetPicker(className, mapping, instances, compatibleSources, targets);
             if (!selected) {
                 return;
             }
@@ -739,7 +762,8 @@ export class EcoreToolbar {
         if (pairs.length === 0) {
             return true;
         }
-        return pairs.some(p => p.sourceClass === sourceClassName && p.targetClass === targetClassName);
+        return pairs.some(p => isSubtypeOf(sourceClassName, p.sourceClass, this.allClasses) &&
+            isSubtypeOf(targetClassName, p.targetClass, this.allClasses));
     }
 
     private showSourceTargetPicker(
@@ -787,16 +811,13 @@ export class EcoreToolbar {
             const targetSelect = document.createElement('select');
             targetSelect.style.cssText = 'width:100%;padding:8px;margin-bottom:16px;border:1px solid #ddd;border-radius:4px;';
 
-            function updateTargetOptions(): void {
+            const updateTargetOptions = (): void => {
                 targetSelect.innerHTML = '';
                 const sourceId = sourceSelect.value;
                 const sourceInst = idToInstance.get(sourceId);
                 let allowedTargets = targets;
                 if (restrictByPairs && sourceInst) {
-                    const allowedClasses = new Set(
-                        pairs.filter(p => p.sourceClass === sourceInst.className).map(p => p.targetClass)
-                    );
-                    allowedTargets = targets.filter(t => allowedClasses.has(t.className));
+                    allowedTargets = targets.filter(t => this.isPairAllowed(sourceInst.className, t.className, mapping));
                 }
                 allowedTargets.forEach(t => {
                     const opt = document.createElement('option');
@@ -804,7 +825,7 @@ export class EcoreToolbar {
                     opt.textContent = `${t.className} (${t.id})`;
                     targetSelect.appendChild(opt);
                 });
-            }
+            };
 
             sourceSelect.addEventListener('change', updateTargetOptions);
             updateTargetOptions();

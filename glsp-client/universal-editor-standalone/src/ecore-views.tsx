@@ -27,6 +27,7 @@ import { getCompositeSize, getVisualSize, growComponent, resizeLinkedComponents 
 import type { ComponentBounds, ResizableComponent } from './composite-resize';
 import type { EcoreInstanceNode } from './metamodel-diagram-module';
 import { getCircleRadius } from './instance-shape-anchor';
+import { getConnectionPointFrame, getConnectionSide, readConnectionPoints, resolveConnectionPoint } from './connection-points';
 
 @injectable()
 export class DiagramTextView extends ShapeView {
@@ -241,6 +242,11 @@ export class EcoreInstanceNodeView extends RectangularNodeView {
         }
 
         const hasMapping = cssClasses.includes('color-mapped');
+        const points = context.targetKind === 'main' ? readConnectionPoints(node.shapeConfig?.connectionPoints) : undefined;
+        const connectionFrame = points && node.shapeConfig
+            ? getConnectionPointFrame(node.shapeConfig, { width: nodeWidth, height: nodeHeight })
+            : undefined;
+        const zoom = Math.max(0.01, Number((node.root as { zoom?: number }).zoom) || 1);
 
         const groupAttrs: any = {
             'class-node': true,
@@ -264,7 +270,7 @@ export class EcoreInstanceNodeView extends RectangularNodeView {
 
         const vnode = (
             <g {...groupAttrs}>
-                <rect {...{ [ATTR_BBOX_ELEMENT]: '' }} width={nodeWidth} height={nodeHeight} fill="none" pointer-events="none" />
+                <rect {...{ [ATTR_BBOX_ELEMENT]: '' }} class-instance-bounds={true} width={nodeWidth} height={nodeHeight} fill="none" pointer-events="none" />
                 {shapeElement}
                 {node.selected ? (
                     <rect
@@ -280,11 +286,26 @@ export class EcoreInstanceNodeView extends RectangularNodeView {
                     />
                 ) : undefined}
                 {context.renderChildren(node)}
+                {connectionFrame && points?.map(point => {
+                    const { x, y } = resolveConnectionPoint(point, connectionFrame);
+                    const angles = { left: 180, right: 0, top: -90, bottom: 90 };
+                    const angle = angles[getConnectionSide({ x, y }, connectionFrame)];
+                    const port = (
+                        <g class-instance-connection-port={true} class-selected={node.selected}
+                            transform={`translate(${x} ${y}) rotate(${angle}) scale(${1 / zoom})`}>
+                            <circle class-instance-connection-point={true} r="4" />
+                        </g>
+                    );
+                    setAttr(port, 'data-port-x', point.x);
+                    setAttr(port, 'data-port-y', point.y);
+                    return port;
+                })}
             </g>
         );
 
         setAttr(vnode, 'data-svg-metadata-type', node.type);
         if (node.eClassName) setAttr(vnode, 'data-ecore-class-name', node.eClassName);
+        setAttr(vnode, 'data-instance-id', node.id);
         setClass(vnode, 'ecore-instance', true);
         return vnode;
     }

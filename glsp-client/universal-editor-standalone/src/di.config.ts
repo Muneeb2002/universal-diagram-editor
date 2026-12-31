@@ -6,6 +6,7 @@ import {
     BringToFrontCommand,
     ConsoleLogger,
     EditMode,
+    GLSPManhattanEdgeRouter,
     IDiagramOptions,
     LogLevel,
     STANDALONE_MODULE_CONFIG,
@@ -22,6 +23,7 @@ import '../css/diagram.css';
 import '../css/ecore-styles.css';
 import { getParameters } from './url-parameters';
 import { EcoreChangeBoundsManager } from './ecore-change-bounds-manager';
+import { InstanceConnectionRouter } from './instance-connection-router';
 
 @injectable()
 class DiagramBringToFrontCommand extends BringToFrontCommand {
@@ -55,6 +57,7 @@ export default function createContainer(options: IDiagramOptions): Container {
     bindOrRebind(container, TYPES.LogLevel).toConstantValue(LogLevel.warn);
     bindOrRebind(container, TYPES.IChangeBoundsManager).to(EcoreChangeBoundsManager).inSingletonScope();
     bindOrRebind(container, BringToFrontCommand).to(DiagramBringToFrontCommand);
+    bindOrRebind(container, GLSPManhattanEdgeRouter).to(InstanceConnectionRouter).inSingletonScope();
     container.bind(TYPES.IMarqueeBehavior).toConstantValue({ entireEdge: true, entireElement: true });
     if (parameters.inversifyLog) {
         configureInversifyLogger(container);

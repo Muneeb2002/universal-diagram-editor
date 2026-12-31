@@ -7,9 +7,12 @@ import {
     createRequestInstancesOverviewAction,
     InstanceOverviewEntry,
     InstancesOverviewResponse,
+    ClassInfo,
+    SetInstanceAttributeAction,
     createSetInstanceAttributeAction,
     moveStackedLaneAction
 } from './ecore-client-actions';
+import type { EcoreToolbar } from './ecore-toolbar';
 
 export class InstanceManagementPanel {
     private root: HTMLDivElement | null = null;
@@ -19,6 +22,7 @@ export class InstanceManagementPanel {
     private height = 350;
     private readonly onViewportResize = (): void => this.setHeight(this.height);
     private instances: InstanceOverviewEntry[] = [];
+    private attributeDialog?: HTMLDialogElement;
     private requestCounter = 0;
     private pendingRequests: Map<string, {
         resolve: (instances: InstanceOverviewEntry[]) => void;
@@ -26,7 +30,7 @@ export class InstanceManagementPanel {
         timeoutHandle: number;
     }> = new Map();
 
-    constructor(private readonly dispatcher: GLSPActionDispatcher) {}
+    constructor(private readonly dispatcher: GLSPActionDispatcher, private readonly toolbar: EcoreToolbar) {}
 
     public show(): void {
         if (!this.root) {
@@ -45,6 +49,7 @@ export class InstanceManagementPanel {
     }
 
     public hide(): void {
+        this.attributeDialog?.close();
         this.resizeDrag?.abort();
         if (this.root && document.body.contains(this.root)) {
             document.body.removeChild(this.root);
@@ -61,6 +66,15 @@ export class InstanceManagementPanel {
     }
 
     public refreshInstances(): void {
+        this.requestInstancesOverview().then(instances => {
+            this.instances = instances.filter(inst => !inst.hidden);
+            this.renderInstances();
+        }).catch(error => {
+            console.error('Error refreshing instances:', error);
+        });
+    }
+
+    private requestInstancesOverview(): Promise<InstanceOverviewEntry[]> {
         const requestId = `instances-${++this.requestCounter}`;
         
         const promise = new Promise<InstanceOverviewEntry[]>((resolve, reject) => {
@@ -86,12 +100,115 @@ export class InstanceManagementPanel {
                 }
             });
 
-        promise.then(instances => {
-            this.instances = instances.filter(inst => !inst.hidden);
-            this.renderInstances();
-        }).catch(error => {
-            console.error('Error refreshing instances:', error);
-        });
+        return promise;
+    }
+
+    public async openAttributeEditor(instanceId: string): Promise<void> {
+        if (this.attributeDialog?.open) return;
+
+        const dialog = document.createElement('dialog');
+        this.attributeDialog = dialog;
+        dialog.className = 'dialog-container instance-attribute-dialog';
+        dialog.setAttribute('aria-labelledby', 'instance-attribute-dialog-title');
+        const title = document.createElement('h2');
+        title.className = 'dialog-title';
+        title.id = 'instance-attribute-dialog-title';
+        title.textContent = 'Edit attributes';
+        const identifier = document.createElement('p');
+        identifier.className = 'dialog-input-hint';
+        identifier.textContent = instanceId;
+
+        const form = document.createElement('form');
+        const fields = document.createElement('div');
+        fields.className = 'instance-attribute-dialog-fields';
+        const status = document.createElement('p');
+        status.setAttribute('role', 'status');
+        status.textContent = 'Loading attributes…';
+        const actions = document.createElement('div');
+        actions.className = 'dialog-buttons';
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'dialog-button dialog-button-danger';
+        remove.textContent = 'Delete';
+        remove.disabled = true;
+        const cancel = document.createElement('button');
+        cancel.type = 'button';
+        cancel.className = 'dialog-button dialog-button-secondary';
+        cancel.textContent = 'Cancel';
+        cancel.addEventListener('click', () => dialog.close());
+        const save = document.createElement('button');
+        save.type = 'submit';
+        save.className = 'dialog-button dialog-button-primary';
+        save.textContent = 'Save';
+        save.disabled = true;
+        actions.append(remove, cancel, save);
+        form.append(fields, status, actions);
+        dialog.append(title, identifier, form);
+        dialog.addEventListener('close', () => {
+            if (this.attributeDialog === dialog) this.attributeDialog = undefined;
+            dialog.remove();
+        }, { once: true });
+
+        document.body.append(dialog);
+        dialog.showModal();
+        try {
+            const instance = (await this.requestInstancesOverview()).find(entry => entry.id === instanceId && !entry.hidden);
+            if (!dialog.open) return;
+            if (!instance) {
+                status.textContent = 'This instance is no longer available.';
+                return;
+            }
+            identifier.textContent = `${instance.id} · ${instance.className}`;
+            const editor = this.createAttributeFields(instance, false);
+            fields.append(editor.element);
+            status.hidden = true;
+            save.disabled = !editor.hasFields;
+            remove.disabled = false;
+            fields.querySelector<HTMLElement>('input, select')?.focus();
+            dialog.addEventListener('cancel', event => { if (cancel.disabled) event.preventDefault(); });
+            const finishAction = async (operation: () => Promise<void>, fallbackMessage: string): Promise<void> => {
+                save.disabled = true;
+                remove.disabled = true;
+                cancel.disabled = true;
+                try {
+                    await operation();
+                    dialog.close();
+                } catch (error) {
+                    status.hidden = false;
+                    status.textContent = error instanceof Error ? error.message : fallbackMessage;
+                    save.disabled = !editor.hasFields;
+                    remove.disabled = false;
+                    cancel.disabled = false;
+                }
+            };
+            remove.addEventListener('click', () => {
+                if (!confirm(`Are you sure you want to delete "${instanceId}"?`)) return;
+                void finishAction(async () => {
+                    await this.dispatcher.dispatch(DeleteElementOperation.create([instanceId]));
+                    const instances = await this.requestInstancesOverview();
+                    if (instances.some(entry => entry.id === instanceId)) {
+                        throw new Error(`Could not delete "${instanceId}".`);
+                    }
+                }, 'Could not delete this instance.');
+            });
+            form.addEventListener('submit', async event => {
+                event.preventDefault();
+                if (save.disabled) return;
+                const changes = editor.readChanges();
+                if (!changes) return;
+                await finishAction(async () => {
+                    for (const change of changes) await this.dispatcher.dispatch(change);
+                    if (changes.length) {
+                        const saved = (await this.requestInstancesOverview()).find(entry => entry.id === instanceId);
+                        const failed = changes.find(change => JSON.stringify(saved?.attributes?.[change.attributeName] ?? null)
+                            !== JSON.stringify(change.value));
+                        if (!saved || failed) throw new Error(failed ? `Could not save ${failed.attributeName}.` : 'Instance no longer available.');
+                    }
+                }, 'Could not save attributes.');
+            });
+        } catch (error) {
+            status.textContent = error instanceof Error ? error.message : 'Could not load attributes.';
+        }
     }
 
     public handleInstancesOverviewResponse(response: InstancesOverviewResponse): void {
@@ -245,45 +362,136 @@ export class InstanceManagementPanel {
         });
     }
 
-    private collectAllAttributes(className: string): Array<{ attr: any; sourceClass: string }> {
-        const toolbar = (window as any).globalToolbar;
-        if (!toolbar || !toolbar.allClasses) {
-            return [];
-        }
-
-        const classInfoList = toolbar.allClasses || [];
-        const classInfo = classInfoList.find((c: any) => c.className === className);
-        if (!classInfo) {
-            return [];
-        }
-
+    private collectAllAttributes(className: string): Array<{ attr: ClassInfo['attributes'][number]; sourceClass: string }> {
+        const classes = new Map(this.toolbar.getClassInfo().map(info => [info.className, info]));
         const visited = new Set<string>();
-        const allAttrs: Array<{ attr: any; sourceClass: string }> = [];
+        const attributes = new Map<string, { attr: ClassInfo['attributes'][number]; sourceClass: string }>();
+        const collect = (name: string): void => {
+            const info = classes.get(name);
+            if (!info || visited.has(name)) return;
+            visited.add(name);
+            info.eSuperTypes?.forEach(collect);
+            info.attributes.forEach(attr => attributes.set(attr.name, { attr, sourceClass: name }));
+        };
+        collect(className);
+        return [...attributes.values()];
+    }
 
-        const collect = (cls: any): void => {
-            if (!cls || visited.has(cls.className)) {
-                return;
+    private createAttributeFields(instance: InstanceOverviewEntry, applyImmediately: boolean): {
+        element: HTMLDivElement;
+        hasFields: boolean;
+        readChanges: () => SetInstanceAttributeAction[] | undefined;
+    } {
+        const element = document.createElement('div');
+        const enumNames = this.toolbar.getEnumNames();
+        const fields = this.collectAllAttributes(instance.className).map(({ attr, sourceClass }) => {
+            const current = instance.attributes?.[attr.name];
+            const multiple = attr.upperBound > 1 || attr.upperBound === -1;
+            const boolean = attr.type === 'EBoolean' || attr.type === 'boolean';
+            const isEnum = enumNames.includes(attr.type);
+            const options = boolean ? ['true', 'false'] : isEnum ? this.toolbar.getEnumLiterals(attr.type) : undefined;
+            const label = document.createElement('label');
+            label.className = 'instance-attribute-field';
+            const name = document.createElement('span');
+            name.textContent = attr.name;
+            if (sourceClass !== instance.className) {
+                const inherited = document.createElement('small');
+                inherited.textContent = sourceClass;
+                name.append(inherited);
             }
-            visited.add(cls.className);
 
-            if (cls.eSuperTypes && Array.isArray(cls.eSuperTypes)) {
-                for (const superTypeName of cls.eSuperTypes) {
-                    const superType = classInfoList.find((c: any) => c.className === superTypeName);
-                    if (superType) {
-                        collect(superType);
+            let field: HTMLInputElement | HTMLSelectElement;
+            if (options && !multiple) {
+                const select = document.createElement('select');
+                select.add(new Option('(none)', ''));
+                options.forEach(value => select.add(new Option(value, value)));
+                const value = current == null ? '' : String(current);
+                if (value && !options.includes(value)) select.add(new Option(value, value));
+                select.value = value;
+                field = select;
+            } else {
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.value = current == null ? '' : Array.isArray(current) ? JSON.stringify(current) : String(current);
+                input.placeholder = multiple ? 'JSON list' : attr.type;
+                field = input;
+            }
+            field.className = 'dialog-input';
+            label.append(name, field);
+            element.append(label);
+
+            let initial = field.value;
+            const read = (): SetInstanceAttributeAction | null | undefined => {
+                if (field.value === initial) return undefined;
+                const text = field.value.trim();
+                try {
+                    const value = text === '' ? null : this.parseAttributeValue(text, attr, multiple, boolean, isEnum);
+                    field.setCustomValidity('');
+                    return createSetInstanceAttributeAction(instance.id, attr.name, value);
+                } catch (error) {
+                    field.setCustomValidity(error instanceof Error ? error.message : 'Invalid attribute value.');
+                    field.reportValidity();
+                    return null;
+                }
+            };
+            field.addEventListener('input', () => field.setCustomValidity(''));
+            if (applyImmediately) {
+                field.addEventListener('change', () => {
+                    const change = read();
+                    if (change) {
+                        initial = field.value;
+                        void this.dispatcher.dispatch(change);
                     }
-                }
+                });
+                field.addEventListener('keydown', event => {
+                    if (event instanceof KeyboardEvent && event.key === 'Enter') field.blur();
+                });
             }
+            return read;
+        });
 
-            if (cls.attributes && Array.isArray(cls.attributes)) {
-                for (const attr of cls.attributes) {
-                    allAttrs.push({ attr, sourceClass: cls.className });
+        if (!fields.length) {
+            const empty = document.createElement('p');
+            empty.className = 'dialog-input-hint';
+            empty.textContent = 'This class has no attributes.';
+            element.append(empty);
+        }
+        return {
+            element,
+            hasFields: fields.length > 0,
+            readChanges: () => {
+                const changes: SetInstanceAttributeAction[] = [];
+                for (const read of fields) {
+                    const change = read();
+                    if (change === null) return undefined;
+                    if (change) changes.push(change);
                 }
+                return changes;
             }
         };
+    }
 
-        collect(classInfo);
-        return allAttrs;
+    private parseAttributeValue(
+        text: string, attribute: ClassInfo['attributes'][number], multiple: boolean, boolean: boolean, isEnum: boolean
+    ): unknown {
+        if (multiple) {
+            const values: unknown = JSON.parse(text);
+            if (!Array.isArray(values)) throw new Error('Enter a JSON list.');
+            return values;
+        }
+        if (isEnum) return text;
+        if (boolean) return text === 'true';
+        if (attribute.type === 'EInt' || attribute.type === 'ELong') {
+            const number = Number(text);
+            if (!Number.isSafeInteger(number)) throw new Error('Enter a whole number.');
+            return number;
+        }
+        if (attribute.type === 'EDouble' || attribute.type === 'EFloat') {
+            const number = Number(text);
+            if (!Number.isFinite(number)) throw new Error('Enter a finite number.');
+            return number;
+        }
+        return text;
     }
 
     private createInstanceCard(instance: InstanceOverviewEntry): HTMLDivElement {
@@ -389,150 +597,10 @@ export class InstanceManagementPanel {
         card.appendChild(header);
 
         const attributesSection = document.createElement('div');
-        attributesSection.style.cssText = 'margin-top: 8px;';
-        
-        const attributesTitle = document.createElement('div');
-        attributesTitle.textContent = 'Attributes:';
-        attributesTitle.style.cssText = 'font-weight: bold; margin-bottom: 8px; color: #555; font-size: 13px;';
-        attributesSection.appendChild(attributesTitle);
-
-        const allAttributes = this.collectAllAttributes(instance.className);
-        const currentAttributes = instance.attributes || {};
-
-        if (allAttributes.length === 0) {
-            const noAttrs = document.createElement('div');
-            noAttrs.textContent = 'No attributes available for this class';
-            noAttrs.style.cssText = 'color: #999; font-style: italic; font-size: 12px;';
-            attributesSection.appendChild(noAttrs);
-        } else {
-            allAttributes.forEach(({ attr, sourceClass }) => {
-                const attrRow = document.createElement('div');
-                attrRow.style.cssText = 'display: flex; align-items: center; gap: 8px; margin-bottom: 8px;';
-                
-                const attrLabel = document.createElement('label');
-                const isInherited = sourceClass !== instance.className;
-                attrLabel.textContent = `${attr.name}${isInherited ? ` [${sourceClass}]` : ''}:`;
-                attrLabel.style.cssText = `
-                    min-width: 120px;
-                    color: ${isInherited ? '#666' : '#555'};
-                    font-weight: 500;
-                    font-size: 12px;
-                    font-style: ${isInherited ? 'italic' : 'normal'};
-                `;
-                attrRow.appendChild(attrLabel);
-
-                const toolbar = (window as any).globalToolbar;
-                const isEnum = toolbar && typeof toolbar.getEnumNames === 'function' 
-                    ? toolbar.getEnumNames().includes(attr.type)
-                    : false;
-
-                if (isEnum) {
-                    const enumSelect = document.createElement('select');
-                    const enumLiterals = toolbar && typeof toolbar.getEnumLiterals === 'function'
-                        ? toolbar.getEnumLiterals(attr.type)
-                        : [];
-                    
-                    const emptyOption = document.createElement('option');
-                    emptyOption.value = '';
-                    emptyOption.textContent = '(none)';
-                    enumSelect.appendChild(emptyOption);
-                    
-                    enumLiterals.forEach((literal: string) => {
-                        const option = document.createElement('option');
-                        option.value = literal;
-                        option.textContent = literal;
-                        enumSelect.appendChild(option);
-                    });
-                    
-                    const currentValue = currentAttributes[attr.name];
-                    if (currentValue !== undefined && currentValue !== null) {
-                        enumSelect.value = String(currentValue);
-                    } else {
-                        enumSelect.value = '';
-                    }
-                    
-                    enumSelect.style.cssText = `
-                        flex: 1;
-                        padding: 6px 8px;
-                        border: 1px solid #ddd;
-                        border-radius: 4px;
-                        font-size: 12px;
-                        background: white;
-                    `;
-                    
-                    enumSelect.addEventListener('change', () => {
-                        const value = enumSelect.value === '' ? null : enumSelect.value;
-                        const currentValue = currentAttributes[attr.name];
-                        if (value !== currentValue) {
-                            this.dispatcher.dispatch(createSetInstanceAttributeAction(instance.id, attr.name, value));
-                        }
-                    });
-
-                    attrRow.appendChild(enumSelect);
-                } else {
-                    const attrInput = document.createElement('input');
-                    attrInput.type = 'text';
-                    attrInput.value = currentAttributes[attr.name] !== undefined && currentAttributes[attr.name] !== null 
-                        ? String(currentAttributes[attr.name]) 
-                        : '';
-                    attrInput.placeholder = `Enter ${attr.type} value`;
-                    attrInput.style.cssText = `
-                        flex: 1;
-                        padding: 6px 8px;
-                        border: 1px solid #ddd;
-                        border-radius: 4px;
-                        font-size: 12px;
-                    `;
-
-                    attrInput.addEventListener('blur', () => {
-                        const value = attrInput.value.trim();
-                        let parsedValue: any = null;
-                        
-                        if (value === '') {
-                            parsedValue = null;
-                        } else if (attr.type === 'EInt' || attr.type === 'ELong') {
-                            parsedValue = parseInt(value, 10);
-                            if (isNaN(parsedValue)) {
-                                alert(`Invalid ${attr.type} value: ${value}`);
-                                attrInput.value = currentAttributes[attr.name] !== undefined && currentAttributes[attr.name] !== null 
-                                    ? String(currentAttributes[attr.name]) 
-                                    : '';
-                                return;
-                            }
-                        } else if (attr.type === 'EDouble' || attr.type === 'EFloat') {
-                            parsedValue = parseFloat(value);
-                            if (isNaN(parsedValue)) {
-                                alert(`Invalid ${attr.type} value: ${value}`);
-                                attrInput.value = currentAttributes[attr.name] !== undefined && currentAttributes[attr.name] !== null 
-                                    ? String(currentAttributes[attr.name]) 
-                                    : '';
-                                return;
-                            }
-                        } else if (attr.type === 'EBoolean' || attr.type === 'boolean') {
-                            parsedValue = value === 'true' || value === 'True' || value === '1';
-                        } else {
-                            parsedValue = value;
-                        }
-                        
-                        const currentValue = currentAttributes[attr.name];
-                        if (parsedValue !== currentValue) {
-                            this.dispatcher.dispatch(createSetInstanceAttributeAction(instance.id, attr.name, parsedValue));
-                        }
-                    });
-
-                    attrInput.addEventListener('keypress', (e) => {
-                        if (e.key === 'Enter') {
-                            attrInput.blur();
-                        }
-                    });
-
-                    attrRow.appendChild(attrInput);
-                }
-
-                attributesSection.appendChild(attrRow);
-            });
-        }
-
+        const attributesTitle = document.createElement('h4');
+        attributesTitle.className = 'instance-attributes-heading';
+        attributesTitle.textContent = 'Attributes';
+        attributesSection.append(attributesTitle, this.createAttributeFields(instance, true).element);
         card.appendChild(attributesSection);
 
         return card;

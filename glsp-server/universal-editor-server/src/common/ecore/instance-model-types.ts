@@ -3,6 +3,7 @@
  */
 import type { DiagramText } from './diagram-text';
 import type { DiagramTextStyle } from './diagram-text-style';
+import type { ConnectionAnchor } from './instance-connection-actions';
 
 export const INSTANCE_NAME_LABEL_TYPE = 'label:instance-name';
 export const DEFAULT_INSTANCE_NAME_POSITION = { x: 5, y: 5 };
@@ -24,6 +25,8 @@ export interface EcoreInstance {
     /** Relative to the node's origin or the midpoint of the routed edge. */
     nameLabelPosition?: { x: number; y: number };
     nameLabelStyle?: DiagramTextStyle;
+
+    connectionAnchors?: { source: ConnectionAnchor; target?: ConnectionAnchor };
     
     size?: { width: number; height: number };
 
@@ -46,6 +49,12 @@ export interface InstanceModel {
 
 export class InstanceFactory {
     private instanceCounter = 0;
+
+    copy(): InstanceFactory {
+        const factory = new InstanceFactory();
+        factory.instanceCounter = this.instanceCounter;
+        return factory;
+    }
 
     createInstance(
         eClassName: string,

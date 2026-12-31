@@ -24,7 +24,9 @@ export class ClassPropertiesResponseHandler implements IActionHandler {
 		if (action.kind === 'classPropertiesResponse') {
 			const a = action as ClassPropertiesResponse;
 			if (a.success) {
-				this.panel!.show(a);
+				if (window.currentViewMode !== 'instance') {
+					this.panel!.show(a);
+				}
 				const toolbar = (window as any).globalToolbar;
 				if (toolbar) {
 					if (a.enums && typeof toolbar.updateEnums === 'function') {
