@@ -23,7 +23,10 @@ import {
 } from '@eclipse-glsp/sprotty';
 import { ChangeBoundsOperation } from '@eclipse-glsp/client';
 import { SetCompositeComponentAction } from './composite-component-actions';
-import { getCompositeSize, getVisualSize, growComponent, resizeLinkedComponents } from './composite-resize';
+import {
+    getCompositeSize, getLineExtension, getLineGrowthAxis, getVisibleLineHalfLength, getVisualSize, growComponent, resizeLinkedComponents
+} from './composite-resize';
+import { appliesToComponent, ChildBindingRule } from './child-binding';
 import type { ComponentBounds, ResizableComponent } from './composite-resize';
 import type { EcoreInstanceNode } from './metamodel-diagram-module';
 import { getCircleRadius } from './instance-shape-anchor';
@@ -52,10 +55,13 @@ interface NodeShapeConfig {
     lineThickness: number;
     lineStyle: 'solid' | 'dashed' | 'dotted';
     svgContent?: string;
+    childBindings?: ChildBindingRule[];
     components?: NodeShapeComponent[];
 }
 
-interface NodeShapeComponent extends NodeShapeConfig, ResizableComponent {}
+interface NodeShapeComponent extends NodeShapeConfig, ResizableComponent {
+    id?: string;
+}
 
 interface ShapeRenderStyle {
     fill?: string;
@@ -196,6 +202,7 @@ export class EcoreEnumNodeView extends RectangularNodeView {
 @injectable()
 export class EcoreInstanceNodeView extends RectangularNodeView {
     @inject(TYPES.IActionDispatcher) protected actionDispatcher: IActionDispatcher;
+    private readonly svgImages = new Map<string, string | undefined>();
 
     override render(node: Readonly<EcoreInstanceNode & Hoverable & Selectable>, context: RenderingContext): VNode | undefined {
         if (!this.isVisible(node, context)) {
@@ -210,7 +217,9 @@ export class EcoreInstanceNodeView extends RectangularNodeView {
         const cssShapeClass = cssClasses.find((cls: string) => cls.startsWith('shape-'));
 
         const customSize = (node as any).customSize ?? shapeConfig ?? { width: 0, height: 0 };
-        const { width: nodeWidth, height: nodeHeight } = getCompositeSize(node, customSize);
+        const size = getCompositeSize(node, customSize);
+        const { width: nodeWidth, height: nodeHeight } = shapeConfig?.type === 'composite'
+            ? this.getCompositePreviewSize(node, shapeConfig, size) : size;
 
         let shapeType = shapeConfig?.type;
         if (!shapeType && cssShapeClass) {
@@ -242,10 +251,11 @@ export class EcoreInstanceNodeView extends RectangularNodeView {
         }
 
         const hasMapping = cssClasses.includes('color-mapped');
-        const points = context.targetKind === 'main' ? readConnectionPoints(node.shapeConfig?.connectionPoints) : undefined;
-        const connectionFrame = points && node.shapeConfig
+        const showConnectionHandles = context.targetKind === 'main';
+        const points = showConnectionHandles ? readConnectionPoints(node.shapeConfig?.connectionPoints) : undefined;
+        const connectionFrame = showConnectionHandles && node.shapeConfig
             ? getConnectionPointFrame(node.shapeConfig, { width: nodeWidth, height: nodeHeight })
-            : undefined;
+            : { x: 0, y: 0, width: nodeWidth, height: nodeHeight };
         const zoom = Math.max(0.01, Number((node.root as { zoom?: number }).zoom) || 1);
 
         const groupAttrs: any = {
@@ -270,11 +280,20 @@ export class EcoreInstanceNodeView extends RectangularNodeView {
 
         const vnode = (
             <g {...groupAttrs}>
-                <rect {...{ [ATTR_BBOX_ELEMENT]: '' }} class-instance-bounds={true} width={nodeWidth} height={nodeHeight} fill="none" pointer-events="none" />
+                <rect
+                    {...{ [ATTR_BBOX_ELEMENT]: '' }}
+                    class-instance-bounds={true}
+                    width={nodeWidth}
+                    height={nodeHeight}
+                    fill="none"
+                    stroke="none"
+                    pointer-events="none"
+                />
                 {shapeElement}
-                {node.selected ? (
+                {context.renderChildren(node)}
+                {context.targetKind === 'main' && (
                     <rect
-                        class-instance-selection-border={true}
+                        class-instance-container-border={true}
                         x="-3"
                         y="-3"
                         width={nodeWidth + 6}
@@ -284,9 +303,8 @@ export class EcoreInstanceNodeView extends RectangularNodeView {
                         fill="none"
                         pointer-events="none"
                     />
-                ) : undefined}
-                {context.renderChildren(node)}
-                {connectionFrame && points?.map(point => {
+                )}
+                {points?.map(point => {
                     const { x, y } = resolveConnectionPoint(point, connectionFrame);
                     const angles = { left: 180, right: 0, top: -90, bottom: 90 };
                     const angle = angles[getConnectionSide({ x, y }, connectionFrame)];
@@ -300,6 +318,10 @@ export class EcoreInstanceNodeView extends RectangularNodeView {
                     setAttr(port, 'data-port-y', point.y);
                     return port;
                 })}
+                {showConnectionHandles && !points && (
+                    <g class-instance-connection-port={true} class-selected={node.selected}
+                        transform={`translate(${connectionFrame.x + connectionFrame.width} ${connectionFrame.y + connectionFrame.height / 2})`} />
+                )}
             </g>
         );
 
@@ -316,8 +338,7 @@ export class EcoreInstanceNodeView extends RectangularNodeView {
         const strokeDasharray = this.resolveDashArray(style.lineStyle, borderClass);
         const attrs: any = {
             'class-sprotty-node': true,
-            'class-selected': node.selected,
-            'class-mouseover': node.hoverFeedback,
+            'class-mouseover': node.hoverFeedback && !node.selected,
             x: "0",
             y: "0",
             width: width,
@@ -358,8 +379,7 @@ export class EcoreInstanceNodeView extends RectangularNodeView {
 
         const attrs: any = {
             'class-sprotty-node': true,
-            'class-selected': node.selected,
-            'class-mouseover': node.hoverFeedback,
+            'class-mouseover': node.hoverFeedback && !node.selected,
             cx: centerX,
             cy: centerY,
             r: radius,
@@ -411,8 +431,7 @@ export class EcoreInstanceNodeView extends RectangularNodeView {
         return (
             <path
                 class-sprotty-node={true}
-                class-selected={node.selected}
-                class-mouseover={node.hoverFeedback}
+                class-mouseover={node.hoverFeedback && !node.selected}
                 d={arrowPath}
                 stroke={style.stroke || 'black'}
                 strokeWidth={style.strokeWidth || 3}
@@ -426,24 +445,23 @@ export class EcoreInstanceNodeView extends RectangularNodeView {
 
     private renderLine(node: Readonly<GNode & Hoverable & Selectable>, width: number, height: number, style: ShapeRenderStyle): VNode {
         const lineY = height / 2;
-        const margin = Math.max(style.strokeWidth || 2, 4);
-        const x1 = margin;
-        const x2 = width - margin;
+        const halfLength = getVisibleLineHalfLength(width, style.strokeWidth);
+        const x1 = width / 2 - halfLength;
+        const x2 = width / 2 + halfLength;
         const cssClasses = (node as any).cssClasses || [];
         const borderClass = cssClasses.find((cls: string) => cls.startsWith('border-'));
         const strokeDasharray = this.resolveDashArray(style.lineStyle, borderClass);
         return (
             <line
                 class-sprotty-node={true}
-                class-selected={node.selected}
-                class-mouseover={node.hoverFeedback}
+                class-mouseover={node.hoverFeedback && !node.selected}
                 x1={x1}
                 y1={lineY}
                 x2={x2}
                 y2={lineY}
                 stroke={style.stroke || 'black'}
                 strokeWidth={style.strokeWidth || 2}
-                strokeDasharray={strokeDasharray}
+                stroke-dasharray={strokeDasharray}
             />
         );
     }
@@ -511,6 +529,29 @@ export class EcoreInstanceNodeView extends RectangularNodeView {
                 })}
             </g>
         );
+    }
+
+    private getCompositePreviewSize(node: EcoreInstanceNode, config: NodeShapeConfig, size: Dimension): Dimension {
+        const growingLines = (config.components ?? []).map((component, index) => ({ component, index }))
+            .filter(({ component }) => getLineGrowthAxis(component))
+            .map(({ component, index }) => ({ component: growComponent(component, config, size), index }));
+        if (!growingLines.length) return size;
+        const previewSize = { ...size };
+        for (const child of node.children) {
+            if (child.type !== 'ecore:instance' || !(child instanceof GNode)) continue;
+            const rule = config.childBindings?.find(binding => binding.childClass === (child as EcoreInstanceNode).eClassName);
+            if (rule?.mode === 'none') continue;
+            const center = {
+                x: child.position.x + child.bounds.width / 2,
+                y: child.position.y + child.bounds.height / 2
+            };
+            const extension = growingLines
+                .filter(({ component, index }) => rule ? appliesToComponent(rule, component, index) : component.childBinding !== 'none')
+                .map(({ component }) => getLineExtension(component, center))
+                .find(candidate => candidate !== undefined);
+            if (extension) previewSize[extension.axis] = Math.max(previewSize[extension.axis], size[extension.axis] + extension.amount);
+        }
+        return previewSize;
     }
 
     private selectCompositeComponent(event: Event, node: Readonly<GNode & Hoverable & Selectable>, componentIndex: number): void {
@@ -646,21 +687,41 @@ export class EcoreInstanceNodeView extends RectangularNodeView {
     }
 
     private renderCustomSvg(node: Readonly<GNode & Hoverable & Selectable>, width: number, height: number, shapeConfig?: NodeShapeConfig): VNode {
-        if (!shapeConfig?.svgContent) {
+        const content = shapeConfig?.svgContent;
+        if (!content) {
             return this.renderRectangle(node, width, height, {});
         }
 
-        const parser = new DOMParser();
-        const svgDoc = parser.parseFromString(shapeConfig.svgContent, 'image/svg+xml');
-        const parseError = svgDoc.querySelector('parsererror');
-        if (parseError) {
-            return this.renderRectangle(node, width, height, {});
+        const key = `${width}:${height}:${content}`;
+        if (!this.svgImages.has(key)) {
+            if (this.svgImages.size >= 256) this.svgImages.delete(this.svgImages.keys().next().value!);
+            this.svgImages.set(key, this.createSvgImage(content, width, height));
         }
+        const dataUri = this.svgImages.get(key);
+        if (!dataUri) return this.renderRectangle(node, width, height, {});
+
+        return (
+            <image
+                class-sprotty-node={true}
+                class-mouseover={node.hoverFeedback && !node.selected}
+                href={dataUri}
+                x="0"
+                y="0"
+                width={width}
+                height={height}
+                preserveAspectRatio="xMidYMid meet"
+            />
+        );
+    }
+
+    private createSvgImage(content: string, width: number, height: number): string | undefined {
+        const parser = new DOMParser();
+        const svgDoc = parser.parseFromString(content, 'image/svg+xml');
+        const parseError = svgDoc.querySelector('parsererror');
+        if (parseError) return undefined;
 
         const sourceSvg = svgDoc.querySelector('svg');
-        if (!sourceSvg) {
-            return this.renderRectangle(node, width, height, {});
-        }
+        if (!sourceSvg) return undefined;
 
         let viewBox = sourceSvg.getAttribute('viewBox');
         if (!viewBox) {
@@ -678,31 +739,12 @@ export class EcoreInstanceNodeView extends RectangularNodeView {
             }
         }
 
-        const svgElement = sourceSvg.cloneNode(true) as SVGSVGElement;
-        svgElement.removeAttribute('width');
-        svgElement.removeAttribute('height');
-        svgElement.setAttribute('viewBox', viewBox);
-        svgElement.setAttribute('width', width.toString());
-        svgElement.setAttribute('height', height.toString());
-        svgElement.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+        sourceSvg.setAttribute('viewBox', viewBox);
+        sourceSvg.setAttribute('width', width.toString());
+        sourceSvg.setAttribute('height', height.toString());
+        sourceSvg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
 
-        const svgString = new XMLSerializer().serializeToString(svgElement);
-        const encodedSvg = encodeURIComponent(svgString);
-        const dataUri = `data:image/svg+xml,${encodedSvg}`;
-
-        return (
-            <image
-                class-sprotty-node={true}
-                class-selected={node.selected}
-                class-mouseover={node.hoverFeedback}
-                href={dataUri}
-                x="0"
-                y="0"
-                width={width}
-                height={height}
-                preserveAspectRatio="xMidYMid meet"
-            />
-        );
+        return `data:image/svg+xml,${encodeURIComponent(new XMLSerializer().serializeToString(sourceSvg))}`;
     }
 }
 

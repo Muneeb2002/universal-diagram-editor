@@ -15,6 +15,7 @@
     "watch:bundle": "webpack -w"
   },
   "dependencies": {
+    "@codemirror/commands": "^6.0.0",
     "@codemirror/lang-xml": "^6.1.0",
     "@codemirror/lint": "^6.0.0",
     "@codemirror/state": "^6.7.6",

@@ -5,7 +5,7 @@ import { injectable, inject } from 'inversify';
 import { ActionDispatcher, ModelState, GModelOperationHandler, Command, MaybePromise, GModelFactory, GModelSerializer } from '@eclipse-glsp/server';
 import { GModelRoot, GModelElement } from '@eclipse-glsp/server';
 import { DeleteElementOperation, Operation, GModelRootSchema, MessageAction, UpdateModelAction } from '@eclipse-glsp/protocol';
-import { DeleteEdgeAction } from '../ecore-actions';
+import { DeleteClassAction, DeleteEdgeAction } from '../ecore-actions';
 import { InstanceModelStorage } from '../instance-model-storage';
 import { AbstractRecordingCommand, CompoundCommand } from '@eclipse-glsp/server';
 import { DIAGRAM_TEXT_TYPE } from '../diagram-text';
@@ -63,7 +63,7 @@ export class EcoreDeleteOperationHandler extends GModelOperationHandler {
 
         const edgeIds: string[] = [];
         const instanceIds: string[] = [];
-        const otherElementIds: string[] = [];
+        const classIds: string[] = [];
 
         // Separate element IDs by type
         elementIds.forEach(elementId => {
@@ -111,57 +111,23 @@ export class EcoreDeleteOperationHandler extends GModelOperationHandler {
                         return;
                     }
                 }
-                otherElementIds.push(elementId);
                 return;
             }
             
             // In instance mode, arc instances are edges with type 'edge:instance'
             // They need to be deleted from instance storage, not as regular edges
             if (isInstanceMode && element.type === 'edge:instance') {
-                // Extract instance ID from edge ID using the same logic as findInstanceIdByName
-                // Edge ID format: `${instance.id}_${sourceId}_to_${targetId}`
-                const cleanElementId = elementId.startsWith('sprotty_') ? elementId.substring(8) : elementId;
-                const foundInstanceId = this.findInstanceIdFromEdgeId(cleanElementId);
-                if (foundInstanceId) {
-                    instanceIds.push(foundInstanceId);
-                } else {
-                    otherElementIds.push(elementId);
-                }
+                const instanceId = element.args?.instanceId;
+                const id = typeof instanceId === 'string' ? instanceId : this.findInstanceIdFromEdgeId(element.id);
+                if (id) instanceIds.push(id);
             } else if (element.type?.startsWith('edge:')) {
                 edgeIds.push(elementId);
             } else if (isInstanceMode && (element.type === 'ecore:instance' || element.type?.startsWith('inst:'))) {
                 instanceIds.push(elementId);
-            } else {
-                otherElementIds.push(elementId);
+            } else if (!isInstanceMode && element.type === 'ecore:class') {
+                classIds.push(element.id);
             }
         });
-
-        // If we have other elements, use the standard delete operation
-        // BUT: In instance mode, we need to use our safe command to avoid root issues
-        if (otherElementIds.length > 0) {
-            if (isInstanceMode) {
-            // Use safe command for instance mode to avoid root issues
-            const currentGmodel = this.modelState.get('gmodel') as GModelRoot;
-            if (!currentGmodel) {
-                return undefined;
-            }
-            if (!currentGmodel.children) {
-                currentGmodel.children = [];
-            }
-            this.modelState.updateRoot(currentGmodel);
-            
-            return new SafeInstanceDeleteCommand(
-                this.modelState,
-                this.serializer,
-                this.actionDispatcher,
-                () => this.deleteNonEdgeElements(otherElementIds)
-            );
-            } else {
-                // For non-edge elements, we need to create a command that deletes them
-                // Since we can't call super.createCommand, we'll create a simple command
-                return this.commandOf(() => this.deleteNonEdgeElements(otherElementIds));
-            }
-        }
 
         // If we have instances to delete in instance mode
         if (instanceIds.length > 0) {
@@ -222,13 +188,12 @@ export class EcoreDeleteOperationHandler extends GModelOperationHandler {
             return command;
         }
         
-        // If we have edges to delete, dispatch DeleteEdgeAction (for metamodel mode)
-        if (edgeIds.length > 0) {
-            edgeIds.forEach(edgeId => {
-                this.actionDispatcher.dispatch(DeleteEdgeAction.create(edgeId));
-            });
-            // For edges, DeleteEdgeActionHandler will handle the model update
-            return undefined;
+        // Use the metamodel actions so deletion changes the saved model as well as the canvas.
+        for (const id of edgeIds) {
+            void this.actionDispatcher.dispatch(DeleteEdgeAction.create(id));
+        }
+        for (const id of classIds) {
+            void this.actionDispatcher.dispatch(DeleteClassAction.create(id));
         }
 
         return undefined;
@@ -335,14 +300,6 @@ export class EcoreDeleteOperationHandler extends GModelOperationHandler {
         };
         
         return findInstanceEdge(root);
-    }
-
-    private deleteNonEdgeElements(elementIds: string[]): void {
-        // Use the standard GLSP delete operation for non-edge elements
-        // We'll delegate to the standard delete operation handler
-        const deleteOperation = DeleteElementOperation.create(elementIds);
-        // Dispatch the operation to be handled by the standard delete handler
-        this.actionDispatcher.dispatch(deleteOperation);
     }
 
     override handles(operation: Operation): boolean {

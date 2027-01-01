@@ -1,0 +1,503 @@
+{
+  "ePackages": [
+    {
+      "name": "uml_component",
+      "nsURI": "urn:universal-diagram-editor:uml-component",
+      "nsPrefix": "uml_component",
+      "eClassifiers": [
+        {
+          "name": "ComponentDiagram",
+          "eSuperTypes": [],
+          "eAttributes": [
+            {
+              "name": "name",
+              "eType": {
+                "name": "EString"
+              },
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "components",
+              "eType": {
+                "name": "Component"
+              },
+              "lowerBound": 0,
+              "upperBound": -1,
+              "containment": true,
+              "container": false,
+              "unique": true,
+              "ordered": true
+            },
+            {
+              "name": "interfaces",
+              "eType": {
+                "name": "Interface"
+              },
+              "lowerBound": 0,
+              "upperBound": -1,
+              "containment": true,
+              "container": false,
+              "unique": true,
+              "ordered": true
+            },
+            {
+              "name": "dependencies",
+              "eType": {
+                "name": "Dependency"
+              },
+              "lowerBound": 0,
+              "upperBound": -1,
+              "containment": true,
+              "container": false,
+              "unique": true,
+              "ordered": true
+            },
+            {
+              "name": "realizations",
+              "eType": {
+                "name": "InterfaceRealization"
+              },
+              "lowerBound": 0,
+              "upperBound": -1,
+              "containment": true,
+              "container": false,
+              "unique": true,
+              "ordered": true
+            }
+          ]
+        },
+        {
+          "name": "Component",
+          "eSuperTypes": [],
+          "eAttributes": [
+            {
+              "name": "name",
+              "eType": {
+                "name": "EString"
+              },
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false
+            },
+            {
+              "name": "responsibility",
+              "eType": {
+                "name": "EString"
+              },
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "ownedComponents",
+              "eType": {
+                "name": "Component"
+              },
+              "lowerBound": 0,
+              "upperBound": -1,
+              "containment": true,
+              "container": false,
+              "unique": true,
+              "ordered": true
+            },
+            {
+              "name": "ports",
+              "eType": {
+                "name": "Port"
+              },
+              "lowerBound": 0,
+              "upperBound": -1,
+              "containment": true,
+              "container": false,
+              "unique": true,
+              "ordered": true
+            },
+            {
+              "name": "connectors",
+              "eType": {
+                "name": "Connector"
+              },
+              "lowerBound": 0,
+              "upperBound": -1,
+              "containment": true,
+              "container": false,
+              "unique": true,
+              "ordered": true
+            }
+          ]
+        },
+        {
+          "name": "Port",
+          "abstract": true,
+          "eSuperTypes": [],
+          "eAttributes": [
+            {
+              "name": "name",
+              "eType": {
+                "name": "EString"
+              },
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "contract",
+              "eType": {
+                "name": "Interface"
+              },
+              "lowerBound": 0,
+              "upperBound": 1,
+              "containment": false,
+              "container": false,
+              "unique": true,
+              "ordered": false
+            }
+          ]
+        },
+        {
+          "name": "ProvidedPort",
+          "eSuperTypes": [
+            {
+              "name": "Port"
+            }
+          ],
+          "eAttributes": [],
+          "eReferences": []
+        },
+        {
+          "name": "RequiredPort",
+          "eSuperTypes": [
+            {
+              "name": "Port"
+            }
+          ],
+          "eAttributes": [],
+          "eReferences": []
+        },
+        {
+          "name": "Interface",
+          "eSuperTypes": [],
+          "eAttributes": [
+            {
+              "name": "name",
+              "eType": {
+                "name": "EString"
+              },
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false
+            },
+            {
+              "name": "operation",
+              "eType": {
+                "name": "EString"
+              },
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false
+            }
+          ],
+          "eReferences": []
+        },
+        {
+          "name": "Connector",
+          "abstract": true,
+          "eSuperTypes": [],
+          "eAttributes": [
+            {
+              "name": "name",
+              "eType": {
+                "name": "EString"
+              },
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false
+            }
+          ],
+          "eReferences": []
+        },
+        {
+          "name": "AssemblyConnector",
+          "eSuperTypes": [
+            {
+              "name": "Connector"
+            }
+          ],
+          "eAttributes": [],
+          "eReferences": [
+            {
+              "name": "required",
+              "eType": {
+                "name": "RequiredPort"
+              },
+              "lowerBound": 1,
+              "upperBound": 1,
+              "containment": false,
+              "container": false,
+              "unique": true,
+              "ordered": false
+            },
+            {
+              "name": "provided",
+              "eType": {
+                "name": "ProvidedPort"
+              },
+              "lowerBound": 1,
+              "upperBound": 1,
+              "containment": false,
+              "container": false,
+              "unique": true,
+              "ordered": false
+            }
+          ]
+        },
+        {
+          "name": "DelegationConnector",
+          "eSuperTypes": [
+            {
+              "name": "Connector"
+            }
+          ],
+          "eAttributes": [],
+          "eReferences": [
+            {
+              "name": "boundary",
+              "eType": {
+                "name": "Port"
+              },
+              "lowerBound": 1,
+              "upperBound": 1,
+              "containment": false,
+              "container": false,
+              "unique": true,
+              "ordered": false
+            },
+            {
+              "name": "internal",
+              "eType": {
+                "name": "Port"
+              },
+              "lowerBound": 1,
+              "upperBound": 1,
+              "containment": false,
+              "container": false,
+              "unique": true,
+              "ordered": false
+            }
+          ]
+        },
+        {
+          "name": "Dependency",
+          "eSuperTypes": [],
+          "eAttributes": [
+            {
+              "name": "name",
+              "eType": {
+                "name": "EString"
+              },
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "client",
+              "eType": {
+                "name": "Component"
+              },
+              "lowerBound": 1,
+              "upperBound": 1,
+              "containment": false,
+              "container": false,
+              "unique": true,
+              "ordered": false
+            },
+            {
+              "name": "supplier",
+              "eType": {
+                "name": "Component"
+              },
+              "lowerBound": 1,
+              "upperBound": 1,
+              "containment": false,
+              "container": false,
+              "unique": true,
+              "ordered": false
+            }
+          ]
+        },
+        {
+          "name": "InterfaceRealization",
+          "eSuperTypes": [],
+          "eAttributes": [
+            {
+              "name": "name",
+              "eType": {
+                "name": "EString"
+              },
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "implementingComponent",
+              "eType": {
+                "name": "Component"
+              },
+              "lowerBound": 1,
+              "upperBound": 1,
+              "containment": false,
+              "container": false,
+              "unique": true,
+              "ordered": false
+            },
+            {
+              "name": "contract",
+              "eType": {
+                "name": "Interface"
+              },
+              "lowerBound": 1,
+              "upperBound": 1,
+              "containment": false,
+              "container": false,
+              "unique": true,
+              "ordered": false
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "diagramPositions": {
+    "ComponentDiagram": {
+      "position": {
+        "x": 296,
+        "y": 42
+      },
+      "size": {
+        "width": 210,
+        "height": 110
+      }
+    },
+    "Component": {
+      "position": {
+        "x": 310,
+        "y": 243
+      },
+      "size": {
+        "width": 210,
+        "height": 115
+      }
+    },
+    "Port": {
+      "position": {
+        "x": 587,
+        "y": 188
+      },
+      "size": {
+        "width": 160,
+        "height": 103
+      }
+    },
+    "ProvidedPort": {
+      "position": {
+        "x": 540,
+        "y": 497
+      },
+      "size": {
+        "width": 168,
+        "height": 103
+      }
+    },
+    "RequiredPort": {
+      "position": {
+        "x": 730,
+        "y": 420
+      },
+      "size": {
+        "width": 162,
+        "height": 100
+      }
+    },
+    "Interface": {
+      "position": {
+        "x": 738,
+        "y": 95
+      },
+      "size": {
+        "width": 185,
+        "height": 115
+      }
+    },
+    "Connector": {
+      "position": {
+        "x": 910,
+        "y": 301
+      },
+      "size": {
+        "width": 173,
+        "height": 100
+      }
+    },
+    "AssemblyConnector": {
+      "position": {
+        "x": 930,
+        "y": 523
+      },
+      "size": {
+        "width": 205,
+        "height": 100
+      }
+    },
+    "DelegationConnector": {
+      "position": {
+        "x": 1150,
+        "y": 486
+      },
+      "size": {
+        "width": 212,
+        "height": 100
+      }
+    },
+    "Dependency": {
+      "position": {
+        "x": 1120,
+        "y": 157
+      },
+      "size": {
+        "width": 172,
+        "height": 105
+      }
+    },
+    "InterfaceRealization": {
+      "position": {
+        "x": 1130,
+        "y": 42
+      },
+      "size": {
+        "width": 205,
+        "height": 100
+      }
+    }
+  }
+}

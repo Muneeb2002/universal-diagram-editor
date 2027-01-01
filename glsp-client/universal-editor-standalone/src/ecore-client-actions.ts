@@ -319,6 +319,7 @@ export function createRequestEnumNamesAction(
 export interface ClassPropertiesResponse extends Action {
     kind: 'classPropertiesResponse';
     success: boolean;
+    packageInfo?: PackageInfo[];
     metamodel: {
         name: string;
         nsURI: string;

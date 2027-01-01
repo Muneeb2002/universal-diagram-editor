@@ -1,0 +1,462 @@
+{
+  "ePackages": [
+    {
+      "name": "uml_package",
+      "nsURI": "urn:universal-diagram-editor:uml-package",
+      "nsPrefix": "uml_package",
+      "eClassifiers": [
+        {
+          "name": "PackageDiagram",
+          "eSuperTypes": [],
+          "eAttributes": [
+            {
+              "name": "name",
+              "eType": {
+                "name": "EString"
+              },
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "packages",
+              "eType": {
+                "name": "Package"
+              },
+              "lowerBound": 0,
+              "upperBound": -1,
+              "containment": true,
+              "container": false,
+              "unique": true,
+              "ordered": true
+            }
+          ]
+        },
+        {
+          "name": "PackageableElement",
+          "abstract": true,
+          "eSuperTypes": [],
+          "eAttributes": [
+            {
+              "name": "name",
+              "eType": {
+                "name": "EString"
+              },
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false
+            }
+          ],
+          "eReferences": []
+        },
+        {
+          "name": "Package",
+          "eSuperTypes": [
+            {
+              "name": "PackageableElement"
+            }
+          ],
+          "eAttributes": [],
+          "eReferences": [
+            {
+              "name": "packagedElements",
+              "eType": {
+                "name": "PackageableElement"
+              },
+              "lowerBound": 0,
+              "upperBound": -1,
+              "containment": true,
+              "container": false,
+              "unique": true,
+              "ordered": true
+            },
+            {
+              "name": "packageImports",
+              "eType": {
+                "name": "PackageImport"
+              },
+              "lowerBound": 0,
+              "upperBound": -1,
+              "containment": true,
+              "container": false,
+              "unique": true,
+              "ordered": true
+            },
+            {
+              "name": "packageMerges",
+              "eType": {
+                "name": "PackageMerge"
+              },
+              "lowerBound": 0,
+              "upperBound": -1,
+              "containment": true,
+              "container": false,
+              "unique": true,
+              "ordered": true
+            }
+          ]
+        },
+        {
+          "name": "Classifier",
+          "abstract": true,
+          "eSuperTypes": [
+            {
+              "name": "PackageableElement"
+            }
+          ],
+          "eAttributes": [],
+          "eReferences": []
+        },
+        {
+          "name": "Class",
+          "eSuperTypes": [
+            {
+              "name": "Classifier"
+            }
+          ],
+          "eAttributes": [],
+          "eReferences": []
+        },
+        {
+          "name": "Interface",
+          "eSuperTypes": [
+            {
+              "name": "Classifier"
+            }
+          ],
+          "eAttributes": [],
+          "eReferences": []
+        },
+        {
+          "name": "DataType",
+          "eSuperTypes": [
+            {
+              "name": "Classifier"
+            }
+          ],
+          "eAttributes": [],
+          "eReferences": []
+        },
+        {
+          "name": "PackageImport",
+          "abstract": true,
+          "eSuperTypes": [],
+          "eAttributes": [
+            {
+              "name": "name",
+              "eType": {
+                "name": "EString"
+              },
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false
+            },
+            {
+              "name": "visibility",
+              "eType": {
+                "name": "ImportVisibility"
+              },
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "importingNamespace",
+              "eType": {
+                "name": "Package"
+              },
+              "lowerBound": 1,
+              "upperBound": 1,
+              "containment": false,
+              "container": false,
+              "unique": true,
+              "ordered": false
+            },
+            {
+              "name": "importedPackage",
+              "eType": {
+                "name": "Package"
+              },
+              "lowerBound": 1,
+              "upperBound": 1,
+              "containment": false,
+              "container": false,
+              "unique": true,
+              "ordered": false
+            }
+          ]
+        },
+        {
+          "name": "PublicPackageImport",
+          "eSuperTypes": [
+            {
+              "name": "PackageImport"
+            }
+          ],
+          "eAttributes": [],
+          "eReferences": []
+        },
+        {
+          "name": "PrivatePackageImport",
+          "eSuperTypes": [
+            {
+              "name": "PackageImport"
+            }
+          ],
+          "eAttributes": [],
+          "eReferences": []
+        },
+        {
+          "name": "PackageMerge",
+          "eSuperTypes": [],
+          "eAttributes": [
+            {
+              "name": "name",
+              "eType": {
+                "name": "EString"
+              },
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "receivingPackage",
+              "eType": {
+                "name": "Package"
+              },
+              "lowerBound": 1,
+              "upperBound": 1,
+              "containment": false,
+              "container": false,
+              "unique": true,
+              "ordered": false
+            },
+            {
+              "name": "mergedPackage",
+              "eType": {
+                "name": "Package"
+              },
+              "lowerBound": 1,
+              "upperBound": 1,
+              "containment": false,
+              "container": false,
+              "unique": true,
+              "ordered": false
+            }
+          ]
+        },
+        {
+          "name": "Dependency",
+          "eSuperTypes": [
+            {
+              "name": "PackageableElement"
+            }
+          ],
+          "eAttributes": [],
+          "eReferences": [
+            {
+              "name": "client",
+              "eType": {
+                "name": "PackageableElement"
+              },
+              "lowerBound": 1,
+              "upperBound": 1,
+              "containment": false,
+              "container": false,
+              "unique": true,
+              "ordered": false
+            },
+            {
+              "name": "supplier",
+              "eType": {
+                "name": "PackageableElement"
+              },
+              "lowerBound": 1,
+              "upperBound": 1,
+              "containment": false,
+              "container": false,
+              "unique": true,
+              "ordered": false
+            }
+          ]
+        },
+        {
+          "name": "Usage",
+          "eSuperTypes": [
+            {
+              "name": "Dependency"
+            }
+          ],
+          "eAttributes": [],
+          "eReferences": []
+        },
+        {
+          "name": "ImportVisibility",
+          "eLiterals": [
+            {
+              "name": "public",
+              "value": 0
+            },
+            {
+              "name": "private",
+              "value": 1
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "diagramPositions": {
+    "PackageDiagram": {
+      "position": {
+        "x": 295,
+        "y": 50
+      },
+      "size": {
+        "width": 190,
+        "height": 105
+      }
+    },
+    "Package": {
+      "position": {
+        "x": 295,
+        "y": 200
+      },
+      "size": {
+        "width": 175,
+        "height": 100
+      }
+    },
+    "PackageableElement": {
+      "position": {
+        "x": 550,
+        "y": 196
+      },
+      "size": {
+        "width": 215,
+        "height": 100
+      }
+    },
+    "PackageImport": {
+      "position": {
+        "x": 300,
+        "y": 347
+      },
+      "size": {
+        "width": 190,
+        "height": 114
+      }
+    },
+    "PackageMerge": {
+      "position": {
+        "x": 684,
+        "y": 45
+      },
+      "size": {
+        "width": 180,
+        "height": 116
+      }
+    },
+    "PublicPackageImport": {
+      "position": {
+        "x": 285,
+        "y": 520
+      },
+      "size": {
+        "width": 192,
+        "height": 105
+      }
+    },
+    "PrivatePackageImport": {
+      "position": {
+        "x": 505,
+        "y": 520
+      },
+      "size": {
+        "width": 192,
+        "height": 105
+      }
+    },
+    "ImportVisibility": {
+      "position": {
+        "x": 565,
+        "y": 362
+      },
+      "size": {
+        "width": 165,
+        "height": 105
+      }
+    },
+    "Dependency": {
+      "position": {
+        "x": 805,
+        "y": 362
+      },
+      "size": {
+        "width": 170,
+        "height": 100
+      }
+    },
+    "Usage": {
+      "position": {
+        "x": 805,
+        "y": 511
+      },
+      "size": {
+        "width": 155,
+        "height": 100
+      }
+    },
+    "Classifier": {
+      "position": {
+        "x": 1004,
+        "y": 195
+      },
+      "size": {
+        "width": 170,
+        "height": 100
+      }
+    },
+    "Class": {
+      "position": {
+        "x": 970,
+        "y": 368
+      },
+      "size": {
+        "width": 155,
+        "height": 100
+      }
+    },
+    "Interface": {
+      "position": {
+        "x": 1085,
+        "y": 368
+      },
+      "size": {
+        "width": 155,
+        "height": 100
+      }
+    },
+    "DataType": {
+      "position": {
+        "x": 1220,
+        "y": 368
+      },
+      "size": {
+        "width": 155,
+        "height": 100
+      }
+    }
+  }
+}

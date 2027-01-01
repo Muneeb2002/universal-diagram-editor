@@ -4,10 +4,12 @@
 
 import { injectable, inject } from 'inversify';
 import { ModelState } from '@eclipse-glsp/server';
+import type { Point } from '@eclipse-glsp/protocol';
 
 @injectable()
 export class DiagramPositionStorage {
     private readonly STORAGE_KEY = 'diagramPositions';
+    private routes = new Map<string, Point[]>();
 
     @inject(ModelState)
     protected modelState: ModelState;
@@ -56,5 +58,18 @@ export class DiagramPositionStorage {
 
     restorePositions(positionsMap: Map<string, { position?: { x: number; y: number }; size?: { width: number; height: number } }>): void {
         this.modelState.set(this.STORAGE_KEY, positionsMap);
+    }
+
+    getAllRoutes(): ReadonlyMap<string, Point[]> {
+        return this.routes;
+    }
+
+    updateRoute(id: string, points: Point[]): void {
+        if (points.length) this.routes.set(id, points.map(({ x, y }) => ({ x, y })));
+        else this.routes.delete(id);
+    }
+
+    restoreRoutes(routes: Map<string, Point[]>): void {
+        this.routes = routes;
     }
 }

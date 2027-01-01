@@ -2,6 +2,7 @@
  * @author Abigail Sotomayor <s205720@dtu.dk>
  */
 import { injectable, inject } from 'inversify';
+import { DiagramPositionStorage } from '../diagram-position-storage';
 import { Action } from '@eclipse-glsp/protocol';
 import { ModelState, ActionHandler, GModelFactory, GModelSerializer, GModelRoot } from '@eclipse-glsp/server';
 import { SetModelAction } from '@eclipse-glsp/protocol';
@@ -18,6 +19,8 @@ import {
 
 @injectable()
 export class CreateCustomMetamodelActionHandler implements ActionHandler {
+    @inject(DiagramPositionStorage) private readonly positions: DiagramPositionStorage;
+
     actionKinds = [
         CreateCustomMetamodelAction.KIND,
         CreateEPackageAction.KIND,
@@ -57,6 +60,7 @@ export class CreateCustomMetamodelActionHandler implements ActionHandler {
             }
 
             if (success) {
+                if (CreateCustomMetamodelAction.is(action)) this.positions.restoreRoutes(new Map());
                 this.gmodelFactory.createModel();
                 const gmodel = this.modelState.get('gmodel') as GModelRoot;
                 if (gmodel && gmodel.type && gmodel.id) {

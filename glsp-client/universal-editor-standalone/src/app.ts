@@ -41,7 +41,7 @@ import {
 import { RequestAction } from '@eclipse-glsp/protocol';
 import { setGlobalToolbar } from './handlers/load-metamodel-response-handler';
 import { LeftSidebar } from './left-sidebar';
-import { SelectAction, SetModelAction, UpdateModelAction, SetEditModeAction, EditMode, TriggerEdgeCreationAction } from '@eclipse-glsp/protocol';
+import { RedoAction, SelectAction, SetModelAction, UndoAction, UpdateModelAction, SetEditModeAction, EditMode, TriggerEdgeCreationAction } from '@eclipse-glsp/protocol';
 import { EnableDefaultToolsAction } from '@eclipse-glsp/client';
 import { GraphicalModelEditor } from './graphical-model-editor';
 import { ShapeMappingDialog } from './ui/dialogs/shape-mapping-dialog';
@@ -49,6 +49,7 @@ import { InstanceManagementPanel } from './instance-management-panel';
 import { InstanceZoomAction, InstanceZoomCommand } from './instance-zoom-command';
 import { bindDiagramTextControls } from './diagram-text-controls';
 import { InstanceConnectionController } from './instance-connection-controller';
+import { getHistoryKey, isTextEditing } from './editor-history-keys';
 
 let editorContextServiceRef: EditorContextService | undefined;
 let diagramTextControls: Disposable | undefined;
@@ -102,6 +103,15 @@ let paletteObserver: MutationObserver | undefined;
 document.addEventListener('DOMContentLoaded', () => {
     leftSidebar.attach();
     setupContainerShortcuts();
+    document.addEventListener('keydown', event => {
+        const target = event.target;
+        if (!(target instanceof Element) || !target.closest('#instance-management-panel, #class-properties-panel') ||
+            isTextEditing(target) || !editorContextServiceRef || editorContextServiceRef.isReadonly) return;
+        const key = getHistoryKey(event);
+        if (!key) return;
+        event.preventDefault();
+        void actionDispatcher.dispatch(key === 'undo' ? UndoAction.create() : RedoAction.create());
+    });
     document.addEventListener('contextmenu', event => {
         const panel = instanceManagementPanel;
         if (!panel?.isVisible() || !(event.target instanceof Element)) return;
@@ -644,7 +654,7 @@ function setupCustomActionHandling(): void {
             return result;
         }
         else if (UpdateModelAction.is(action)) {
-            const result = originalDispatch(action);
+            const result = originalDispatch(window.currentViewMode === 'instance' ? { ...action, animate: false } : action);
             result.then(() => {
                 const contextRoot = editorContextServiceRef?.modelRoot as unknown as GModelRoot | undefined;
                 lastKnownModelRoot = contextRoot ?? (action.newRoot as unknown as GModelRoot);
@@ -669,6 +679,9 @@ function setupCustomActionHandling(): void {
                 instanceManagementPanel.handleInstancesOverviewResponse(action as InstancesOverviewResponse);
             }
             return originalDispatch(action);
+        }
+        else if (action.kind === 'classPropertiesResponse' && Array.isArray(action.packageInfo)) {
+            currentMetamodelPackages = action.packageInfo;
         }
 
         return originalDispatch(action);
@@ -1376,11 +1389,6 @@ function showDeleteAttributeDialog(className: string, attributes: Array<{ name: 
     selectionButtons.appendChild(deselectAllButton);
     dialog.appendChild(selectionButtons);
 
-    const warning = document.createElement('p');
-    warning.textContent = 'This action cannot be undone.';
-    warning.style.cssText = 'margin: 10px 0; color: #d9534f; font-size: 12px; font-weight: bold;';
-    dialog.appendChild(warning);
-
     const buttonContainer = document.createElement('div');
     buttonContainer.style.cssText = 'margin-top: 20px; text-align: right;';
 
@@ -1403,7 +1411,7 @@ function showDeleteAttributeDialog(className: string, attributes: Array<{ name: 
 
         const attributeList = Array.from(selectedAttributes).join(', ');
         const pluralSuffix = selectedAttributes.size > 1 ? 's' : '';
-        const confirmed = confirm(`Are you sure you want to delete ${selectedAttributes.size} attribute${pluralSuffix} (${attributeList}) from class "${className}"?\n\nThis action cannot be undone.`);
+        const confirmed = confirm(`Delete ${selectedAttributes.size} attribute${pluralSuffix} (${attributeList}) from class "${className}"?`);
 
         if (confirmed && actionDispatcher) {
             for (const attributeName of selectedAttributes) {
@@ -1413,6 +1421,7 @@ function showDeleteAttributeDialog(className: string, attributes: Array<{ name: 
 
             document.body.removeChild(backdrop);
             document.body.removeChild(dialog);
+            document.getElementById(`${clientId}_${clientId}`)?.focus({ preventScroll: true });
         }
     });
 

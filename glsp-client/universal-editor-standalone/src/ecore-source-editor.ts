@@ -1,10 +1,12 @@
 import { Compartment, EditorState } from '@codemirror/state';
+import { isolateHistory, redo, undo } from '@codemirror/commands';
 import { xml } from '@codemirror/lang-xml';
 import { lintGutter, setDiagnostics } from '@codemirror/lint';
 import { basicSetup, EditorView } from 'codemirror';
 import { renderEcoreModel } from './ecore-model-view';
 import type { EcoreModelElement } from './ecore-model-view';
 import { modelAttributeChanges, showEcoreModelProperties } from './ecore-model-properties';
+import { getHistoryKey, isTextEditing } from './editor-history-keys';
 import '../css/ecore-source-editor.css';
 
 export interface EcoreSourceFile {
@@ -35,6 +37,7 @@ export class EcoreSourceEditor {
     private readonly editModelButton = document.createElement('button');
     private readonly modelViews = new Map<number, { source: string; outline: HTMLElement }>();
     private readonly editor: EditorView;
+    private readonly fileStates = new Map<number, EditorState>();
     private readonly editability = new Compartment();
     private readonly status = document.createElement('div');
     private readonly validationSummary = document.createElement('div');
@@ -108,8 +111,6 @@ export class EcoreSourceEditor {
         this.modelHost.setAttribute('aria-labelledby', this.filename.id);
         this.modelHost.tabIndex = 0;
         this.modelHost.hidden = true;
-        // Keep source editing keys out of the diagram's global shortcuts.
-        textPane.addEventListener('keydown', event => event.stopPropagation());
         textPane.append(this.filename, this.editorHost, this.modelHost);
         content.append(filesPane, textPane);
 
@@ -129,6 +130,16 @@ export class EcoreSourceEditor {
         this.editModelButton.textContent = 'Edit properties';
         this.modelMenu.append(this.editModelButton);
         this.root.append(content, footer, this.modelMenu);
+        this.root.addEventListener('keydown', event => {
+            event.stopPropagation();
+            if (this.applying || isTextEditing(event.target)) return;
+            const key = getHistoryKey(event);
+            if (!key) return;
+            event.preventDefault();
+            this.closeModelEditing();
+            (key === 'undo' ? undo : redo)(this.editor);
+            if (this.view === 'model') this.modelHost.focus({ preventScroll: true });
+        });
     }
 
     attach(): void {
@@ -139,6 +150,7 @@ export class EcoreSourceEditor {
         this.validation = undefined;
         this.files = files.map(file => ({ ...file })).sort((left, right) => left.filename.localeCompare(right.filename));
         this.modelViews.clear();
+        this.fileStates.clear();
         this.fileList.replaceChildren();
         this.files.forEach((file, index) => {
             const button = document.createElement('button');
@@ -182,11 +194,17 @@ export class EcoreSourceEditor {
 
     private selectFile(index: number): void {
         this.closeModelEditing();
+        if (this.files[this.selectedIndex] && this.fileStates.has(this.selectedIndex)) {
+            this.fileStates.set(this.selectedIndex, this.editor.state);
+        }
         const file = this.files[index];
         this.selectedIndex = index;
         this.filename.textContent = file?.filename ?? '';
         this.downloadButton.disabled = !file;
-        this.editor.setState(this.createEditorState(file?.content ?? ''));
+        const state = this.fileStates.get(index) ?? this.createEditorState(file?.content ?? '');
+        this.editor.setState(state);
+        if (file) this.fileStates.set(index, state);
+        this.editor.dispatch({ effects: this.editability.reconfigure(this.editabilityExtensions()) });
         this.showXmlDiagnostic();
         this.editor.scrollDOM.scrollTo(0, 0);
         if (this.view === 'model') {
@@ -211,8 +229,10 @@ export class EcoreSourceEditor {
         this.modelHost.hidden = view === 'xml';
         if (view === 'model') {
             this.updateModelView();
+            this.modelHost.focus({ preventScroll: true });
         } else {
             this.editor.requestMeasure();
+            this.editor.focus();
         }
     }
 
@@ -252,8 +272,7 @@ export class EcoreSourceEditor {
                 try {
                     const changes = modelAttributeChanges(this.editor.state.doc.toString(), edits);
                     if (!changes.length) return;
-                    this.editor.dispatch({ changes, userEvent: 'input' });
-                    this.updateModelView(true);
+                    this.editor.dispatch({ changes, userEvent: 'input', annotations: isolateHistory.of('full') });
                 } catch (error) {
                     this.setStatus(error instanceof Error ? error.message : String(error), true);
                 }
@@ -290,6 +309,7 @@ export class EcoreSourceEditor {
                     const file = this.files[this.selectedIndex];
                     if (update.docChanged && file) {
                         file.content = update.state.doc.toString();
+                        if (this.view === 'model') this.updateModelView(true);
                         this.onEdit();
                         this.scheduleValidation();
                     }

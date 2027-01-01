@@ -245,9 +245,12 @@ export class EcoreParser {
 
             if (classifier.eAttributes && Array.isArray(classifier.eAttributes)) {
                 classifier.eAttributes.forEach((attr: any) => {
-                    const eattribute = this.convertJsonToEAttribute(attr, false);
-                    if (eattribute) {
-                        (eclass as any).get('eStructuralFeatures').add(eattribute);
+                    // Older exports sometimes placed references to E-prefixed classes in eAttributes.
+                    const feature = typeof attr.containment === 'boolean' || typeof attr.container === 'boolean'
+                        ? this.convertJsonToEReference(attr, false)
+                        : this.convertJsonToEAttribute(attr, false);
+                    if (feature) {
+                        (eclass as any).get('eStructuralFeatures').add(feature);
                     }
                 });
             }

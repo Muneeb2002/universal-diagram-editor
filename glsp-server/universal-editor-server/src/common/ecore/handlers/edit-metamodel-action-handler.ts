@@ -4,7 +4,8 @@
 import { injectable, inject } from 'inversify';
 import { Action } from '@eclipse-glsp/protocol';
 import { ModelState, ActionHandler, GModelFactory, GModelSerializer, GModelRoot } from '@eclipse-glsp/server';
-import { SetModelAction } from '@eclipse-glsp/protocol';
+import { SetDirtyStateAction, SetModelAction } from '@eclipse-glsp/protocol';
+import { CommandStack } from '@eclipse-glsp/server';
 import { MetamodelRegistry } from '../metamodel-registry';
 import { DiagramPositionStorage } from '../diagram-position-storage';
 import { 
@@ -55,6 +56,9 @@ export class EditMetamodelActionHandler implements ActionHandler {
     @inject(DiagramPositionStorage)
     protected diagramPositionStorage: DiagramPositionStorage;
 
+    @inject(CommandStack)
+    private readonly commands: CommandStack;
+
     async execute(action: Action): Promise<Action[]> {
         try {
             let success = false;
@@ -76,7 +80,9 @@ export class EditMetamodelActionHandler implements ActionHandler {
                 success = result.success;
             } else if (SaveMetamodelAction.is(action)) {
                 const result = await this.handleSaveMetamodel(action);
-                success = result.success;
+                if (!result.success) return [];
+                this.commands.saveIsDone();
+                return [SetDirtyStateAction.create(this.commands.isDirty, { reason: 'save' })];
             } else if (ChangeClassTypeAction.is(action)) {
                 const result = await this.handleChangeClassType(action);
                 success = result.success;

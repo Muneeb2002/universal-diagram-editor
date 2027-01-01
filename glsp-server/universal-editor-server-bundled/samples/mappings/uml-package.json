@@ -1,0 +1,314 @@
+{
+  "version": "1.0",
+  "mappings": [
+    {
+      "className": "Package",
+      "shapeId": "Package",
+      "shapeName": "Package",
+      "shapeConfig": {
+        "type": "composite",
+        "width": 170,
+        "height": 108,
+        "color": "#273745",
+        "fillColor": "#ffffff",
+        "filled": false,
+        "lineThickness": 1.5,
+        "lineStyle": "solid",
+        "resizeHorizontal": true,
+        "resizeVertical": true,
+        "connectionPoints": [
+          {
+            "x": 0,
+            "y": 0.5
+          },
+          {
+            "x": 1,
+            "y": 0.5
+          },
+          {
+            "x": 0.16,
+            "y": 0
+          },
+          {
+            "x": 0.5,
+            "y": 1
+          }
+        ],
+        "components": [
+          {
+            "id": "package-body",
+            "name": "package-body",
+            "x": 0,
+            "y": 22,
+            "type": "rectangle",
+            "width": 170,
+            "height": 86,
+            "color": "#273745",
+            "fillColor": "#f5f8fc",
+            "filled": true,
+            "lineThickness": 1.5,
+            "lineStyle": "solid",
+            "resizeHorizontal": true,
+            "resizeVertical": true,
+            "growWidthWithComposite": true,
+            "growHeightWithComposite": true
+          },
+          {
+            "id": "package-tab",
+            "name": "package-tab",
+            "x": 0,
+            "y": 0,
+            "type": "custom-svg",
+            "width": 82,
+            "height": 24,
+            "color": "#273745",
+            "fillColor": "#ffffff",
+            "filled": true,
+            "lineThickness": 1.5,
+            "lineStyle": "solid",
+            "resizeHorizontal": true,
+            "resizeVertical": true,
+            "svgContent": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 82 24\"><path d=\"M1 23V1H67L81 12V23Z\" stroke=\"#273745\" stroke-width=\"1.5\" fill=\"#dbe9f5\"/></svg>"
+          }
+        ]
+      },
+      "childBindings": [
+        {
+          "childClass": "Package",
+          "mode": "inside",
+          "componentId": "package-body"
+        },
+        {
+          "childClass": "Class",
+          "mode": "inside",
+          "componentId": "package-body"
+        },
+        {
+          "childClass": "Interface",
+          "mode": "inside",
+          "componentId": "package-body"
+        },
+        {
+          "childClass": "DataType",
+          "mode": "inside",
+          "componentId": "package-body"
+        }
+      ]
+    },
+    {
+      "className": "Class",
+      "shapeId": "Class",
+      "shapeName": "Class",
+      "shapeConfig": {
+        "type": "rectangle",
+        "width": 120,
+        "height": 35,
+        "color": "#273745",
+        "fillColor": "#ffffff",
+        "filled": true,
+        "lineThickness": 1.5,
+        "lineStyle": "solid",
+        "resizeHorizontal": true,
+        "resizeVertical": true,
+        "connectionPoints": [
+          {
+            "x": 0,
+            "y": 0.5
+          },
+          {
+            "x": 1,
+            "y": 0.5
+          },
+          {
+            "x": 0.5,
+            "y": 0
+          },
+          {
+            "x": 0.5,
+            "y": 1
+          }
+        ]
+      }
+    },
+    {
+      "className": "Interface",
+      "shapeId": "Interface",
+      "shapeName": "Interface",
+      "shapeConfig": {
+        "type": "rectangle",
+        "width": 120,
+        "height": 35,
+        "color": "#273745",
+        "fillColor": "#e5f3ee",
+        "filled": true,
+        "lineThickness": 1.5,
+        "lineStyle": "solid",
+        "resizeHorizontal": true,
+        "resizeVertical": true,
+        "connectionPoints": [
+          {
+            "x": 0,
+            "y": 0.5
+          },
+          {
+            "x": 1,
+            "y": 0.5
+          },
+          {
+            "x": 0.5,
+            "y": 0
+          },
+          {
+            "x": 0.5,
+            "y": 1
+          }
+        ]
+      }
+    },
+    {
+      "className": "DataType",
+      "shapeId": "DataType",
+      "shapeName": "DataType",
+      "shapeConfig": {
+        "type": "rectangle",
+        "width": 120,
+        "height": 35,
+        "color": "#273745",
+        "fillColor": "#fff4d9",
+        "filled": true,
+        "lineThickness": 1.5,
+        "lineStyle": "solid",
+        "resizeHorizontal": true,
+        "resizeVertical": true,
+        "connectionPoints": [
+          {
+            "x": 0,
+            "y": 0.5
+          },
+          {
+            "x": 1,
+            "y": 0.5
+          },
+          {
+            "x": 0.5,
+            "y": 0
+          },
+          {
+            "x": 0.5,
+            "y": 1
+          }
+        ]
+      }
+    },
+    {
+      "className": "PublicPackageImport",
+      "shapeId": "PublicPackageImport",
+      "shapeName": "PublicPackageImport",
+      "shapeConfig": {
+        "type": "arrow",
+        "width": 52,
+        "height": 18,
+        "color": "#273745",
+        "fillColor": "#273745",
+        "filled": false,
+        "lineThickness": 1.5,
+        "lineStyle": "dashed",
+        "resizeHorizontal": true,
+        "resizeVertical": true,
+        "arrowType": "open-arrow"
+      },
+      "sourceReferenceName": "importingNamespace",
+      "sourceClass": "Package",
+      "targetReferenceName": "importedPackage",
+      "targetClass": "Package"
+    },
+    {
+      "className": "PrivatePackageImport",
+      "shapeId": "PrivatePackageImport",
+      "shapeName": "PrivatePackageImport",
+      "shapeConfig": {
+        "type": "arrow",
+        "width": 52,
+        "height": 18,
+        "color": "#273745",
+        "fillColor": "#273745",
+        "filled": false,
+        "lineThickness": 1.5,
+        "lineStyle": "dashed",
+        "resizeHorizontal": true,
+        "resizeVertical": true,
+        "arrowType": "open-arrow"
+      },
+      "sourceReferenceName": "importingNamespace",
+      "sourceClass": "Package",
+      "targetReferenceName": "importedPackage",
+      "targetClass": "Package"
+    },
+    {
+      "className": "PackageMerge",
+      "shapeId": "PackageMerge",
+      "shapeName": "PackageMerge",
+      "shapeConfig": {
+        "type": "arrow",
+        "width": 52,
+        "height": 18,
+        "color": "#273745",
+        "fillColor": "#273745",
+        "filled": false,
+        "lineThickness": 1.5,
+        "lineStyle": "dashed",
+        "resizeHorizontal": true,
+        "resizeVertical": true,
+        "arrowType": "open-arrow"
+      },
+      "sourceReferenceName": "receivingPackage",
+      "sourceClass": "Package",
+      "targetReferenceName": "mergedPackage",
+      "targetClass": "Package"
+    },
+    {
+      "className": "Dependency",
+      "shapeId": "Dependency",
+      "shapeName": "Dependency",
+      "shapeConfig": {
+        "type": "arrow",
+        "width": 52,
+        "height": 18,
+        "color": "#273745",
+        "fillColor": "#273745",
+        "filled": false,
+        "lineThickness": 1.5,
+        "lineStyle": "dashed",
+        "resizeHorizontal": true,
+        "resizeVertical": true,
+        "arrowType": "open-arrow"
+      },
+      "sourceReferenceName": "client",
+      "sourceClass": "PackageableElement",
+      "targetReferenceName": "supplier",
+      "targetClass": "PackageableElement"
+    },
+    {
+      "className": "Usage",
+      "shapeId": "Usage",
+      "shapeName": "Usage",
+      "shapeConfig": {
+        "type": "arrow",
+        "width": 52,
+        "height": 18,
+        "color": "#273745",
+        "fillColor": "#273745",
+        "filled": false,
+        "lineThickness": 1.5,
+        "lineStyle": "dashed",
+        "resizeHorizontal": true,
+        "resizeVertical": true,
+        "arrowType": "open-arrow"
+      },
+      "sourceReferenceName": "client",
+      "sourceClass": "PackageableElement",
+      "targetReferenceName": "supplier",
+      "targetClass": "PackageableElement"
+    }
+  ]
+}

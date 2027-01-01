@@ -3,9 +3,19 @@ import type { Disposable, Point } from '@eclipse-glsp/sprotty';
 import type { RequestAction, ResponseAction } from '@eclipse-glsp/protocol';
 import type { EcoreToolbar } from './ecore-toolbar';
 
-interface Anchor {
+interface ConnectionEndpoint {
     instanceId: string;
-    point: Point;
+    point?: Point;
+}
+
+interface CanvasDrop {
+    position: Point;
+    containerId?: string;
+}
+
+interface DropLocation {
+    target: ConnectionEndpoint | CanvasDrop;
+    containerDrop?: CanvasDrop;
 }
 
 interface Choice {
@@ -21,20 +31,21 @@ interface ConnectionResponse extends ResponseAction {
 
 interface ConnectionRequest extends RequestAction<ConnectionResponse> {
     kind: 'instanceConnection';
-    source: Anchor;
-    target: Anchor | { position: Point; containerId?: string };
+    source: ConnectionEndpoint;
+    target: DropLocation['target'];
     choice?: Choice;
 }
 
 interface Drag {
     pointerId: number;
     port: SVGGElement;
-    source: Anchor;
+    source: ConnectionEndpoint;
     start: Point;
     moved: boolean;
 }
 
 const PORT = '.instance-connection-port';
+const CUSTOM_PORT = `${PORT}[data-port-x]`;
 const NODE = '[data-svg-metadata-type="ecore:instance"][data-instance-id]';
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -50,6 +61,7 @@ export class InstanceConnectionController implements Disposable {
     private frame?: number;
     private drag?: Drag;
     private hovered?: SVGGElement;
+    private hoveredNode?: Element;
     private canvas?: HTMLElement;
     private currentDrop?: object;
     private observedView?: HTMLElement;
@@ -125,14 +137,13 @@ export class InstanceConnectionController implements Disposable {
         const canvas = document.getElementById(this.editor.clientId);
         const port = this.handlePorts.get(event.target) ?? event.target.closest<SVGGElement>(`${PORT}.selected`);
         if (!port || !canvas?.contains(port)) return;
-        const source = this.getAnchor(port);
+        const source = this.getEndpoint(port);
         if (!source) return;
 
         event.preventDefault();
         event.stopImmediatePropagation();
         this.canvas = canvas;
         this.drag = { port, source, pointerId: event.pointerId, start: { x: event.clientX, y: event.clientY }, moved: false };
-        canvas.classList.add('instance-connecting');
         this.handles.replaceChildren();
     }
 
@@ -150,11 +161,7 @@ export class InstanceConnectionController implements Disposable {
         const origin = this.getDragOrigin(drag);
         if (!origin) return;
         const target = this.findPort(point);
-        if (this.hovered !== target) {
-            this.hovered?.classList.remove('connection-hover');
-            this.hovered = target;
-            this.hovered?.classList.add('connection-hover');
-        }
+        this.setHoveredTarget(target, target?.closest(NODE) ?? this.getHitNode(point));
         const end = (target && this.screenPoint(target)) ?? point;
         const length = Math.hypot(end.x - origin.x, end.y - origin.y);
         if (length < 1) {
@@ -181,13 +188,24 @@ export class InstanceConnectionController implements Disposable {
     }
 
     private clearDrag(): void {
-        this.canvas?.classList.remove('instance-connecting');
-        this.hovered?.classList.remove('connection-hover');
+        this.setHoveredTarget();
         this.previewPath.removeAttribute('d');
-        this.hovered = undefined;
         this.drag = undefined;
         this.canvas = undefined;
         if (!this.events.signal.aborted) this.scheduleHandles();
+    }
+
+    private setHoveredTarget(port?: SVGGElement, node?: Element): void {
+        if (this.hoveredNode !== node) {
+            this.hoveredNode?.classList.remove('instance-connection-target');
+            this.hoveredNode = node;
+            this.hoveredNode?.classList.add('instance-connection-target');
+        }
+        if (this.hovered !== port) {
+            this.hovered?.classList.remove('connection-hover');
+            this.hovered = port;
+            this.hovered?.classList.add('connection-hover');
+        }
     }
 
     private scheduleHandles(): void {
@@ -225,16 +243,16 @@ export class InstanceConnectionController implements Disposable {
             this.observer.observe(view, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'transform'] });
             this.resizeObserver.observe(view);
         }
-        if (this.drag) {
-            this.canvas?.classList.remove('instance-connecting');
-            this.canvas = view;
-            this.canvas?.classList.add('instance-connecting');
-        }
+        if (this.drag) this.canvas = view;
     }
 
-    private getAnchor(port: SVGGElement): Anchor | undefined {
+    private getEndpoint(port: SVGGElement): ConnectionEndpoint | undefined {
         const instanceId = port.closest(NODE)?.getAttribute('data-instance-id');
-        return instanceId ? { instanceId, point: { x: Number(port.dataset.portX), y: Number(port.dataset.portY) } } : undefined;
+        if (!instanceId) return undefined;
+        const { portX, portY } = port.dataset;
+        return portX !== undefined && portY !== undefined
+            ? { instanceId, point: { x: Number(portX), y: Number(portY) } }
+            : { instanceId };
     }
 
     private screenPoint(port: SVGGElement): Point | undefined {
@@ -246,8 +264,9 @@ export class InstanceConnectionController implements Disposable {
         if (drag.port.isConnected) return this.screenPoint(drag.port);
         // The GLSP viewer can replace the selected node while applying a server update.
         const node = document.getElementById(`${this.editor.clientId}_${drag.source.instanceId}`);
+        const point = drag.source.point;
         const replacement = Array.from(node?.querySelectorAll<SVGGElement>(`:scope > ${PORT}`) ?? []).find(port =>
-            Number(port.dataset.portX) === drag.source.point.x && Number(port.dataset.portY) === drag.source.point.y
+            point ? Number(port.dataset.portX) === point.x && Number(port.dataset.portY) === point.y : port.dataset.portX === undefined
         );
         if (!replacement) return undefined;
         drag.port = replacement;
@@ -259,11 +278,19 @@ export class InstanceConnectionController implements Disposable {
         return hit && this.canvas?.contains(hit) && hit.closest('svg.sprotty-graph') ? hit : undefined;
     }
 
+    private getHitNode(point: Point, hit = this.getCanvasHit(point)): Element | undefined {
+        const svg = hit?.closest('svg.sprotty-graph');
+        if (!hit || !svg) return undefined;
+        return hit.closest(NODE) ?? document.elementsFromPoint(point.x, point.y)
+            .map(element => element.closest(NODE))
+            .find(element => element && svg.contains(element)) ?? undefined;
+    }
+
     private findPort(point: Point): SVGGElement | undefined {
         if (!this.getCanvasHit(point)) return undefined;
         let closest: SVGGElement | undefined;
         let distance = 12;
-        this.canvas?.querySelectorAll<SVGGElement>(`svg.sprotty-graph ${PORT}`).forEach(port => {
+        this.canvas?.querySelectorAll<SVGGElement>(`svg.sprotty-graph ${CUSTOM_PORT}`).forEach(port => {
             const center = this.screenPoint(port);
             if (!center) return;
             const candidateDistance = Math.hypot(center.x - point.x, center.y - point.y);
@@ -275,13 +302,28 @@ export class InstanceConnectionController implements Disposable {
         return closest;
     }
 
-    private getDropTarget(point: Point): ConnectionRequest['target'] | undefined {
+    private getDropTarget(point: Point): DropLocation | undefined {
         const hit = this.getCanvasHit(point);
-        const viewport = hit?.closest('svg.sprotty-graph')?.querySelector<SVGGElement>(':scope > g');
+        const svg = hit?.closest('svg.sprotty-graph');
+        const viewport = svg?.querySelector<SVGGElement>(':scope > g');
         if (!viewport) return undefined;
         const port = this.findPort(point);
-        if (port) return this.getAnchor(port);
+        const endpoint = port && this.getEndpoint(port);
+        if (endpoint) return { target: endpoint };
 
+        const node = this.getHitNode(point, hit);
+        const instanceId = node?.getAttribute('data-instance-id');
+        if (node && instanceId && !node.querySelector(`:scope > ${CUSTOM_PORT}`)) {
+            const className = node.getAttribute('data-ecore-class-name');
+            const containerDrop = className && this.toolbar.isConnectionDropContainer(className)
+                ? this.getCanvasDrop(viewport, point) : undefined;
+            return { target: { instanceId }, containerDrop };
+        }
+        const canvasDrop = this.getCanvasDrop(viewport, point);
+        return canvasDrop && { target: canvasDrop };
+    }
+
+    private getCanvasDrop(viewport: SVGGElement, point: Point): CanvasDrop | undefined {
         const matrix = viewport.getScreenCTM()?.inverse();
         if (!matrix) return undefined;
         const { x, y } = new DOMPoint(point.x, point.y).matrixTransform(matrix);
@@ -298,11 +340,11 @@ export class InstanceConnectionController implements Disposable {
         return { position: { x, y }, containerId };
     }
 
-    private async completeDrop(source: Anchor, target: ConnectionRequest['target'], point: Point): Promise<void> {
+    private async completeDrop(source: ConnectionEndpoint, location: DropLocation, point: Point): Promise<void> {
         const drop = {};
         this.currentDrop = drop;
-        const request: ConnectionRequest = {
-            kind: 'instanceConnection', requestId: '', source, target, ...this.toolbar.getConnectionCreationScope()
+        let request: ConnectionRequest = {
+            kind: 'instanceConnection', requestId: '', source, target: location.target, ...this.toolbar.getConnectionCreationScope()
         };
         this.showMenu(point, 'Checking connections…');
         const isCurrent = (): boolean => this.currentDrop === drop && window.currentViewMode === 'instance';
@@ -320,14 +362,20 @@ export class InstanceConnectionController implements Disposable {
         };
 
         try {
-            const result = await this.request(request);
+            let result = await this.request(request);
+            if (!isCurrent()) return;
+            if (!result.error && !result.choices.length && location.containerDrop) {
+                // Empty space inside a container still offers the create-and-connect menu.
+                request = { ...request, requestId: '', target: location.containerDrop };
+                result = await this.request(request);
+            }
             if (!isCurrent()) return;
             if (result.error || !result.choices.length) {
                 this.showMenu(point, result.error || 'No allowed connection at this location.');
-            } else if ('instanceId' in target && result.choices.length === 1) {
+            } else if ('instanceId' in request.target && result.choices.length === 1) {
                 await create(result.choices[0]);
             } else {
-                this.showMenu(point, 'instanceId' in target ? 'Choose flow type' : 'Create and connect', result.choices, create);
+                this.showMenu(point, 'instanceId' in request.target ? 'Choose flow type' : 'Create and connect', result.choices, create);
             }
         } catch (error) {
             if (isCurrent()) this.showMenu(point, error instanceof Error ? error.message : String(error));

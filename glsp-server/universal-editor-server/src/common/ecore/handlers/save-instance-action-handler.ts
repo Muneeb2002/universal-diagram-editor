@@ -2,8 +2,8 @@
  * @author Abigail Sotomayor <s205720@dtu.dk>
  */
 import { injectable, inject } from 'inversify';
-import { ActionHandler } from '@eclipse-glsp/server';
-import { Action, MessageAction } from '@eclipse-glsp/protocol';
+import { ActionHandler, CommandStack } from '@eclipse-glsp/server';
+import { Action, MessageAction, SetDirtyStateAction } from '@eclipse-glsp/protocol';
 import { SaveInstanceAction } from '../ecore-actions';
 import { InstanceModelStorage } from '../instance-model-storage';
 
@@ -14,14 +14,19 @@ export class SaveInstanceActionHandler implements ActionHandler {
     @inject(InstanceModelStorage)
     protected instanceStorage: InstanceModelStorage;
 
+    @inject(CommandStack)
+    private readonly commands: CommandStack;
+
     async execute(action: SaveInstanceAction): Promise<Action[]> {
         console.log('SaveInstanceActionHandler.execute()', action);
 
         try {
             const result = this.instanceStorage.saveInstanceModel(action.filename);
             if (result.success) {
+                this.commands.saveIsDone();
                 console.log(`Instance model saved to ${result.filePath}`);
                 return [
+                    SetDirtyStateAction.create(this.commands.isDirty, { reason: 'save' }),
                     MessageAction.create(
                         `Instance model saved successfully to ${result.filePath}`,
                         { severity: 'INFO' }

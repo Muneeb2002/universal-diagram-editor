@@ -32,7 +32,7 @@ export class ClassPropertiesResponseHandler implements IActionHandler {
 					if (a.enums && typeof toolbar.updateEnums === 'function') {
 						toolbar.updateEnums(a.enums);
 					}
-					if (a.classes && Array.isArray(a.classes) && a.classes.length > 0 && typeof toolbar.updateClassInfo === 'function') {
+					if (Array.isArray(a.classes) && typeof toolbar.updateClassInfo === 'function') {
 						const updatedClassInfo: ClassInfo[] = a.classes.map(cls => ({
 							className: cls.className,
 							isAbstract: cls.isAbstract || false,

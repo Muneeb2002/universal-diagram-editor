@@ -63,8 +63,8 @@
     stroke-width: 2px !important;
 }
 
-/* Selected mapped instances use a separate border so every shape, including custom SVGs, highlights consistently. */
-.ecore-instance .instance-selection-border {
+.instance-container-border {
+    display: none;
     stroke: #007acc !important;
     stroke-width: 2px !important;
     stroke-dasharray: 5 3;
@@ -92,6 +92,37 @@
     stroke: #ff8c00;
     stroke-width: 2px;
     vector-effect: non-scaling-stroke;
+    cursor: ns-resize;
+}
+
+.instance-route-handle,
+.instance-route-break {
+    fill: #fff;
+    stroke: #007acc;
+    stroke-width: 1.5px;
+    vector-effect: non-scaling-stroke;
+    pointer-events: all;
+    touch-action: none;
+}
+
+.instance-route-break {
+    fill: #e6f4ff;
+    cursor: pointer;
+}
+
+.instance-route-handle:focus,
+.instance-route-break:focus {
+    outline: none;
+    fill: #007acc;
+    stroke: #fff;
+    stroke-width: 2px;
+}
+
+.instance-route-handle[data-route-segment="x"] {
+    cursor: ew-resize;
+}
+
+.instance-route-handle[data-route-segment="y"] {
     cursor: ns-resize;
 }
 
@@ -199,6 +230,19 @@
     stroke: var(--instance-edge-stroke, #444) !important;
     stroke-width: var(--instance-edge-stroke-width, 2px) !important;
     stroke-dasharray: var(--instance-edge-dasharray, none) !important;
+}
+
+.sprotty-edge[data-edge-type="instance"] > .instance-route-hit {
+    fill: none;
+    stroke: transparent !important;
+    stroke-width: 12px !important;
+    stroke-dasharray: none !important;
+    vector-effect: non-scaling-stroke;
+    pointer-events: stroke;
+}
+
+.sprotty-edge[data-edge-type="instance"]:focus {
+    outline: none;
 }
 
 /* Instance edge arrows - use CSS variables for different arrowhead types */

@@ -951,6 +951,7 @@ export namespace OpenClassPropertiesAction {
 export interface ClassPropertiesResponse extends Action {
     kind: typeof ClassPropertiesResponse.KIND;
     success: boolean;
+    packageInfo?: PackageInfo[];
     metamodel: {
         name: string;
         nsURI: string;
@@ -976,8 +977,9 @@ export namespace ClassPropertiesResponse {
     export function create(
         metamodel: ClassPropertiesResponse['metamodel'],
         classes: ClassPropertiesResponse['classes'],
-        enums?: ClassPropertiesResponse['enums']
+        enums?: ClassPropertiesResponse['enums'],
+        packageInfo?: PackageInfo[]
     ): ClassPropertiesResponse {
-        return { kind: KIND, success: true, metamodel, classes, enums };
+        return { kind: KIND, success: true, metamodel, classes, enums, packageInfo };
     }
 }

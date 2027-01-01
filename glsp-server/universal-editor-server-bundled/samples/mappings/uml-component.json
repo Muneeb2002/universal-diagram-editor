@@ -1,0 +1,269 @@
+{
+  "version": "1.0",
+  "mappings": [
+    {
+      "className": "Component",
+      "shapeId": "Component",
+      "shapeName": "Component",
+      "shapeConfig": {
+        "type": "custom-svg",
+        "width": 184,
+        "height": 100,
+        "color": "#294258",
+        "fillColor": "#ffffff",
+        "filled": true,
+        "lineThickness": 1.55,
+        "lineStyle": "solid",
+        "resizeHorizontal": true,
+        "resizeVertical": true,
+        "svgContent": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 920 500\">\n    <rect x=\"1.25\" y=\"1.25\" width=\"917.5\" height=\"497.5\" rx=\"8\" fill=\"#f8fbfd\" stroke=\"#294258\" stroke-width=\"2.5\"/>\n    <path d=\"M8 2h904a6 6 0 0 1 6 6v63H2V8a6 6 0 0 1 6-6Z\" fill=\"#deebf6\"/>\n    <path d=\"M2 71h916\" fill=\"none\" stroke=\"#718aa0\" stroke-width=\"2\"/>\n    <g transform=\"translate(857 17)\" fill=\"#f8fbfd\" stroke=\"#294258\" stroke-width=\"2.8\">\n      <rect x=\"9\" width=\"34\" height=\"36\" rx=\"1\"/>\n      <rect x=\"0\" y=\"8\" width=\"17\" height=\"7\" rx=\"1\"/>\n      <rect x=\"0\" y=\"21\" width=\"17\" height=\"7\" rx=\"1\"/>\n    </g></svg>",
+        "connectionPoints": [
+          {
+            "x": 0,
+            "y": 0.5
+          },
+          {
+            "x": 1,
+            "y": 0.5
+          },
+          {
+            "x": 0.5,
+            "y": 0
+          },
+          {
+            "x": 0.5,
+            "y": 1
+          },
+          {
+            "x": 1,
+            "y": 0.2
+          },
+          {
+            "x": 1,
+            "y": 0.81
+          }
+        ]
+      },
+      "childBindings": [
+        {
+          "childClass": "Component",
+          "mode": "inside"
+        },
+        {
+          "childClass": "ProvidedPort",
+          "mode": "on"
+        },
+        {
+          "childClass": "RequiredPort",
+          "mode": "on"
+        }
+      ]
+    },
+    {
+      "className": "ProvidedPort",
+      "shapeId": "ProvidedPort",
+      "shapeName": "ProvidedPort",
+      "shapeConfig": {
+        "type": "custom-svg",
+        "width": 14,
+        "height": 14,
+        "color": "#294258",
+        "fillColor": "#ffffff",
+        "filled": true,
+        "lineThickness": 1.55,
+        "lineStyle": "solid",
+        "resizeHorizontal": false,
+        "resizeVertical": false,
+        "svgContent": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 14 14\"><rect x=\".85\" y=\".85\" width=\"12.3\" height=\"12.3\" rx=\"1\" fill=\"#bce8d9\" stroke=\"#294258\" stroke-width=\"1.7\"/></svg>",
+        "connectionPoints": [
+          {
+            "x": 0,
+            "y": 0.5
+          },
+          {
+            "x": 1,
+            "y": 0.5
+          },
+          {
+            "x": 0.5,
+            "y": 0
+          },
+          {
+            "x": 0.5,
+            "y": 1
+          }
+        ]
+      }
+    },
+    {
+      "className": "RequiredPort",
+      "shapeId": "RequiredPort",
+      "shapeName": "RequiredPort",
+      "shapeConfig": {
+        "type": "custom-svg",
+        "width": 14,
+        "height": 14,
+        "color": "#294258",
+        "fillColor": "#ffffff",
+        "filled": true,
+        "lineThickness": 1.55,
+        "lineStyle": "solid",
+        "resizeHorizontal": false,
+        "resizeVertical": false,
+        "svgContent": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 14 14\"><rect x=\".85\" y=\".85\" width=\"12.3\" height=\"12.3\" rx=\"1\" fill=\"#ffe2aa\" stroke=\"#294258\" stroke-width=\"1.7\"/></svg>",
+        "connectionPoints": [
+          {
+            "x": 0,
+            "y": 0.5
+          },
+          {
+            "x": 1,
+            "y": 0.5
+          },
+          {
+            "x": 0.5,
+            "y": 0
+          },
+          {
+            "x": 0.5,
+            "y": 1
+          }
+        ]
+      }
+    },
+    {
+      "className": "Interface",
+      "shapeId": "Interface",
+      "shapeName": "Interface",
+      "shapeConfig": {
+        "type": "custom-svg",
+        "width": 128,
+        "height": 52,
+        "color": "#294258",
+        "fillColor": "#ffffff",
+        "filled": true,
+        "lineThickness": 1.55,
+        "lineStyle": "solid",
+        "resizeHorizontal": true,
+        "resizeVertical": true,
+        "svgContent": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 52\">\n    <rect x=\".8\" y=\".8\" width=\"126.4\" height=\"50.4\" rx=\"4\" fill=\"#f0f8f6\" stroke=\"#294258\" stroke-width=\"1.6\"/>\n    <path d=\"M5 22h118\" stroke=\"#8ba7a0\" stroke-width=\"1\"/>\n    <text x=\"64\" y=\"15\" font-size=\"9\" text-anchor=\"middle\" fill=\"#254e47\" font-family=\"Arial, sans-serif\">«interface»</text></svg>",
+        "connectionPoints": [
+          {
+            "x": 0,
+            "y": 0.5
+          },
+          {
+            "x": 1,
+            "y": 0.5
+          },
+          {
+            "x": 0.5,
+            "y": 0
+          },
+          {
+            "x": 0.5,
+            "y": 1
+          }
+        ]
+      }
+    },
+    {
+      "className": "AssemblyConnector",
+      "shapeId": "AssemblyConnector",
+      "shapeName": "AssemblyConnector",
+      "shapeConfig": {
+        "type": "arrow",
+        "width": 46,
+        "height": 17,
+        "color": "#00736e",
+        "fillColor": "#ffffff",
+        "filled": false,
+        "lineThickness": 1.55,
+        "lineStyle": "solid",
+        "resizeHorizontal": true,
+        "resizeVertical": true,
+        "arrowType": "none"
+      },
+      "sourceReferenceName": "required",
+      "sourceClass": "RequiredPort",
+      "targetReferenceName": "provided",
+      "targetClass": "ProvidedPort"
+    },
+    {
+      "className": "DelegationConnector",
+      "shapeId": "DelegationConnector",
+      "shapeName": "DelegationConnector",
+      "shapeConfig": {
+        "type": "arrow",
+        "width": 46,
+        "height": 17,
+        "color": "#4b6596",
+        "fillColor": "#ffffff",
+        "filled": false,
+        "lineThickness": 1.55,
+        "lineStyle": "solid",
+        "resizeHorizontal": true,
+        "resizeVertical": true,
+        "arrowType": "none"
+      },
+      "sourceReferenceName": "boundary",
+      "sourceClass": "Port",
+      "targetReferenceName": "internal",
+      "targetClass": "Port",
+      "sourceTargetPairs": [
+        {
+          "sourceClass": "ProvidedPort",
+          "targetClass": "ProvidedPort"
+        },
+        {
+          "sourceClass": "RequiredPort",
+          "targetClass": "RequiredPort"
+        }
+      ]
+    },
+    {
+      "className": "Dependency",
+      "shapeId": "Dependency",
+      "shapeName": "Dependency",
+      "shapeConfig": {
+        "type": "arrow",
+        "width": 46,
+        "height": 17,
+        "color": "#294258",
+        "fillColor": "#ffffff",
+        "filled": false,
+        "lineThickness": 1.55,
+        "lineStyle": "dashed",
+        "resizeHorizontal": true,
+        "resizeVertical": true,
+        "arrowType": "open-arrow"
+      },
+      "sourceReferenceName": "client",
+      "sourceClass": "Component",
+      "targetReferenceName": "supplier",
+      "targetClass": "Component"
+    },
+    {
+      "className": "InterfaceRealization",
+      "shapeId": "InterfaceRealization",
+      "shapeName": "InterfaceRealization",
+      "shapeConfig": {
+        "type": "arrow",
+        "width": 46,
+        "height": 17,
+        "color": "#294258",
+        "fillColor": "#ffffff",
+        "filled": false,
+        "lineThickness": 1.55,
+        "lineStyle": "dashed",
+        "resizeHorizontal": true,
+        "resizeVertical": true,
+        "arrowType": "open-triangle"
+      },
+      "sourceReferenceName": "implementingComponent",
+      "sourceClass": "Component",
+      "targetReferenceName": "contract",
+      "targetClass": "Interface"
+    }
+  ]
+}

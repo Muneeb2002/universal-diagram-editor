@@ -1,8 +1,12 @@
 import type { Point, RequestAction, ResponseAction } from '@eclipse-glsp/protocol';
 import type { CreationContainerPath } from './ecore-actions';
 
-export interface ConnectionAnchor {
+export interface ConnectionEndpoint {
     instanceId: string;
+    point?: Point;
+}
+
+export interface ConnectionAnchor extends ConnectionEndpoint {
     point: Point;
 }
 
@@ -13,8 +17,8 @@ export interface InstanceConnectionChoice {
 
 export interface InstanceConnectionRequest extends RequestAction<InstanceConnectionResponse> {
     kind: 'instanceConnection';
-    source: ConnectionAnchor;
-    target: ConnectionAnchor | { position: Point; containerId?: string };
+    source: ConnectionEndpoint;
+    target: ConnectionEndpoint | { position: Point; containerId?: string };
     graphicalClasses?: string[];
     creationContainers?: CreationContainerPath[];
     choice?: InstanceConnectionChoice;

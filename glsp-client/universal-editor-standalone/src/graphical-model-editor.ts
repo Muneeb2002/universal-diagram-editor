@@ -8,6 +8,7 @@ import { getVisualSize, isQuarterTurn, resizeGroupProperty, resizeLinkedComponen
 import type { ChildBindingMode } from './child-binding';
 import { ConnectionPoint, getConnectionPointFrame, readConnectionPoints, resolveConnectionPoint } from './connection-points';
 import { getCircleRadius } from './instance-shape-anchor';
+import { getHistoryKey } from './editor-history-keys';
 
 export const SUPPORTED_SHAPE_TYPES = ['rectangle', 'circle', 'line', 'arrow', 'custom-svg', 'composite'] as const;
 export type SupportedShapeType = typeof SUPPORTED_SHAPE_TYPES[number];
@@ -89,6 +90,10 @@ export class GraphicalModelEditor {
     private mappableClasses?: string[];
     private creationContainers?: string;
     private editedProfileName?: string;
+    private history: string[] = [];
+    private historyIndex = 0;
+    private historyInput?: EventTarget;
+    private static readonly HISTORY_LIMIT = 81;
     private static readonly ACTIVE_GRAPHICAL_MODEL_STORAGE_KEY = 'activeGraphicalShapes';
 
     constructor(actionDispatcher: GLSPActionDispatcher) {
@@ -144,6 +149,8 @@ export class GraphicalModelEditor {
     }
 
     public show(mode: 'create' | 'edit' = 'edit', profile?: { name: string; content: string }): void {
+        this.selectedElement = null;
+        this.selectedElements.clear();
         this.placingConnectionPoint = false;
         this.editedProfileName = profile?.name;
         if (profile) {
@@ -168,6 +175,51 @@ export class GraphicalModelEditor {
         } else {
             this.renderAllElements();
         }
+        this.resetHistory();
+        this.dialog?.focus({ preventScroll: true });
+    }
+
+    private snapshot(): string {
+        return JSON.stringify([...this.elements.values()].map(({ selected, ...element }) => element));
+    }
+
+    private resetHistory(): void {
+        this.history = [this.snapshot()];
+        this.historyIndex = 0;
+        this.historyInput = undefined;
+    }
+
+    private recordEdit(input?: EventTarget | null): void {
+        if (!this.dialog) return;
+        const next = this.snapshot();
+        if (next === this.history[this.historyIndex]) return;
+        if (input && input === this.historyInput) {
+            this.history[this.historyIndex] = next;
+            return;
+        }
+        this.historyInput = input ?? undefined;
+        this.history.splice(this.historyIndex + 1, this.history.length, next);
+        if (this.history.length > GraphicalModelEditor.HISTORY_LIMIT) this.history.shift();
+        this.historyIndex = this.history.length - 1;
+    }
+
+    private restoreEdit(direction: 'undo' | 'redo'): void {
+        const index = this.historyIndex + (direction === 'undo' ? -1 : 1);
+        const snapshot = this.history[index];
+        if (!snapshot) return;
+        const selectedId = this.selectedElement?.id;
+        this.historyIndex = index;
+        this.historyInput = undefined;
+        this.exitCombineMode();
+        this.placingConnectionPoint = false;
+        this.selectedElement = null;
+        this.elements = new Map((JSON.parse(snapshot) as GraphicalElement[]).map(element => [element.id, element]));
+        this.updateNextElementId();
+        this.renderAllElements();
+        const selected = selectedId ? this.elements.get(selectedId) : undefined;
+        if (selected) this.selectElement(selected);
+        else this.updatePropertiesPanel();
+        this.dialog?.focus({ preventScroll: true });
     }
 
     private parseStoredShapes(key: string): GraphicalElement[] {
@@ -237,6 +289,19 @@ export class GraphicalModelEditor {
         this.backdrop.addEventListener('click', () => this.hide());
 
         this.dialog = document.createElement('div');
+        this.dialog.tabIndex = -1;
+        this.dialog.setAttribute('role', 'dialog');
+        this.dialog.setAttribute('aria-label', 'Graphical Model Editor');
+        this.dialog.addEventListener('keydown', event => {
+            const key = getHistoryKey(event);
+            if (!key || this.isDragging) return;
+            event.preventDefault();
+            event.stopPropagation();
+            this.restoreEdit(key);
+        });
+        this.dialog.addEventListener('focusout', event => {
+            if (event.target === this.historyInput) this.historyInput = undefined;
+        });
         this.dialog.style.cssText = `
             position: fixed;
             top: 50%;
@@ -548,6 +613,7 @@ export class GraphicalModelEditor {
         this.elements.set(element.id, element);
         this.renderElement(element);
         this.selectElement(element);
+        this.recordEdit();
     }
 
     private renderElement(element: GraphicalElement): void {
@@ -682,6 +748,7 @@ export class GraphicalModelEditor {
         this.placingConnectionPoint = false;
         this.renderElement(element);
         this.updatePropertiesPanel();
+        this.recordEdit();
     }
 
     private drawShape(container: HTMLElement, element: GraphicalElement): void {
@@ -918,6 +985,7 @@ export class GraphicalModelEditor {
             this.draggedElement = null;
             document.removeEventListener('mousemove', onMouseMove);
             document.removeEventListener('mouseup', onMouseUp);
+            this.recordEdit();
         };
 
         document.addEventListener('mousemove', onMouseMove);
@@ -1134,6 +1202,7 @@ export class GraphicalModelEditor {
         
         // Exit combine mode after combining
         this.exitCombineMode();
+        this.recordEdit();
     }
 
     private updatePropertiesPanel(): void {
@@ -1266,8 +1335,12 @@ export class GraphicalModelEditor {
         laneLayout.addEventListener('change', () => {
             element.laneLayout = laneLayout.value === 'stack' ? 'stack' : undefined;
             bandLabel.hidden = !element.laneLayout || components.length === 0;
+            this.recordEdit();
         });
-        band.addEventListener('change', () => { element.laneLayoutBand = band.value || undefined; });
+        band.addEventListener('change', () => {
+            element.laneLayoutBand = band.value || undefined;
+            this.recordEdit();
+        });
         const widthInput = this.propertiesPanel.querySelector('#propWidth') as HTMLInputElement;
         const heightInput = this.propertiesPanel.querySelector('#propHeight') as HTMLInputElement;
         const resizeHorizontalButton = this.propertiesPanel.querySelector('#propResizeHorizontal') as HTMLButtonElement;
@@ -1289,7 +1362,7 @@ export class GraphicalModelEditor {
             button.style.borderColor = enabled ? '#007acc' : '#bbb';
         };
 
-        const updateElement = () => {
+        const updateElement = (event: Event) => {
             if (!this.selectedElement) return;
             this.selectedElement.name = nameInput.value;
             this.selectedElement.width = parseInt(widthInput.value) || 100;
@@ -1316,6 +1389,7 @@ export class GraphicalModelEditor {
             }
             
             this.renderElement(this.selectedElement);
+            this.recordEdit(event.type === 'input' ? event.target : undefined);
         };
 
         nameInput.addEventListener('input', updateElement);
@@ -1325,11 +1399,13 @@ export class GraphicalModelEditor {
             if (!this.selectedElement) return;
             this.selectedElement.resizeHorizontal = !(this.selectedElement.resizeHorizontal !== false);
             updateResizeButton(resizeHorizontalButton, this.selectedElement.resizeHorizontal);
+            this.recordEdit();
         });
         resizeVerticalButton.addEventListener('click', () => {
             if (!this.selectedElement) return;
             this.selectedElement.resizeVertical = !(this.selectedElement.resizeVertical !== false);
             updateResizeButton(resizeVerticalButton, this.selectedElement.resizeVertical);
+            this.recordEdit();
         });
         if (rotationInput) rotationInput.addEventListener('input', updateElement);
         if (colorInput) colorInput.addEventListener('input', updateElement);
@@ -1369,6 +1445,7 @@ export class GraphicalModelEditor {
                 
                 // Remove from the elements Map after DOM removal
                 this.elements.delete(elementId);
+                this.recordEdit();
             }
         });
     }
@@ -1407,6 +1484,7 @@ export class GraphicalModelEditor {
                 if (input.validity.valid && Number.isFinite(input.valueAsNumber)) {
                     points[index] = { ...point, [axis]: input.valueAsNumber / 100 };
                     this.renderElement(element);
+                    this.recordEdit();
                 }
                 input.valueAsNumber = Math.round(points[index][axis] * 1000) / 10;
             });
@@ -1416,6 +1494,7 @@ export class GraphicalModelEditor {
                 element.connectionPoints?.splice(Number(button.dataset.removeConnectionPoint), 1);
                 this.renderElement(element);
                 this.updatePropertiesPanel();
+                this.recordEdit();
             });
         });
     }
@@ -1476,7 +1555,7 @@ export class GraphicalModelEditor {
     private renderComponentGrowthSelect(component: GraphicalElement, index: number): string {
         const width = component.growWidthWithComposite === true;
         const height = component.growHeightWithComposite === true;
-        return `<label style="display: block; margin-bottom: 8px; font-size: 11px; font-weight: 500; color: #555;">Grow with composite
+        return `<label style="display: block; margin-bottom: 8px; font-size: 11px; font-weight: 500; color: #555;">Dynamically grow composite
             <select data-component-growth data-component-index="${index}" style="box-sizing: border-box; width: 100%; margin-top: 4px; padding: 6px; border: 1px solid #ccc; border-radius: 3px; font-size: 12px;">
                 <option value="none" ${!width && !height ? 'selected' : ''}>None</option>
                 <option value="width" ${width && !height ? 'selected' : ''}>Width</option>
@@ -1550,6 +1629,7 @@ export class GraphicalModelEditor {
                     component[property] = value;
                 }
                 resizeCompositeBounds(input);
+                this.recordEdit(input);
             });
         });
 
@@ -1578,6 +1658,7 @@ export class GraphicalModelEditor {
                 }
                 updateLinkSelections();
                 resizeCompositeBounds();
+                this.recordEdit();
             });
         });
         updateLinkSelections();
@@ -1591,6 +1672,7 @@ export class GraphicalModelEditor {
                 const property = direction === 'horizontal' ? 'resizeHorizontal' : 'resizeVertical';
                 component[property] = component[property] === false;
                 updateToggleButton(button, component[property] !== false);
+                this.recordEdit();
             });
         });
 
@@ -1599,6 +1681,7 @@ export class GraphicalModelEditor {
             select.addEventListener('change', () => {
                 component.growWidthWithComposite = select.value === 'width' || select.value === 'both' || undefined;
                 component.growHeightWithComposite = select.value === 'height' || select.value === 'both' || undefined;
+                this.recordEdit();
             });
         });
 
@@ -1882,6 +1965,7 @@ export class GraphicalModelEditor {
                 this.updateCachedShapesFromElements();
                 this.updateNextElementId();
                 this.setActiveGraphicalModel();
+                this.resetHistory();
                 const sidebar = (window as any).globalLeftSidebar;
                 if (sidebar && sidebar.markGraphicalModelLoaded) {
                     sidebar.markGraphicalModelLoaded();
@@ -1922,7 +2006,7 @@ export class GraphicalModelEditor {
     }
 
     private clearCanvas(): void {
-        if (confirm('Are you sure you want to clear the canvas? This action cannot be undone.')) {
+        if (confirm('Clear all shapes from the canvas?')) {
             this.elements.clear();
             if (this.canvas) {
                 this.canvas.innerHTML = '';
@@ -1930,6 +2014,7 @@ export class GraphicalModelEditor {
             this.selectedElements.clear();
             this.deselectElement();
             this.updateSelectionUI();
+            this.recordEdit();
         }
     }
 

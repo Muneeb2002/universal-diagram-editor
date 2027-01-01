@@ -2,7 +2,7 @@
  * @author Abigail Sotomayor <s205720@dtu.dk>
  */
 import { injectable } from 'inversify';
-import { EcoreModel, isEClass, isEAttribute, isEReference, isEEnum, EPackage, EClass, EAttribute, EReference, EString, EEnum } from './ecore-types';
+import { EcoreModel, isEClass, isEAttribute, isEReference, isEEnum, isEDataType, EPackage, EClass, EAttribute, EReference, EString, EEnum } from './ecore-types';
 import * as fs from 'fs';
 import * as path from 'path';
 
@@ -2257,20 +2257,7 @@ export class MetamodelRegistry {
         const simplified: any = {
             ePackages: []
         };
-        const globalEnumNames = new Set<string>();
-
         try {
-            this.getPackagesForModel(metamodel).forEach(pkg => {
-                toArray(readProperty(pkg, 'eClassifiers')).forEach(classifier => {
-                    if (isEEnum(classifier)) {
-                        const enumName = readProperty(classifier, 'name');
-                        if (enumName) {
-                            globalEnumNames.add(enumName);
-                        }
-                    }
-                });
-            });
-
             // Serialize all packages in pre-order so subpackages can be attached to their serialized parent.
             if (metamodel.ePackages) {
                 const serializedPackages = new Map<any, any>();
@@ -2353,9 +2340,6 @@ export class MetamodelRegistry {
                             if (isEnumCheck) {
                                 // Serialize as EEnum with the proper structure
                                 const enumName = classifier.get?.('name') || classifier.name;
-                                if (enumName) {
-                                    globalEnumNames.add(enumName);
-                                }
                                 const eLiterals = classifier.eLiterals || classifier.get?.('eLiterals');
                                 
                                 const enumData: any = {
@@ -2405,6 +2389,14 @@ export class MetamodelRegistry {
                                 }
                                 
                                 packageData.eClassifiers.push(enumData);
+                                continue;
+                            }
+
+                            if (isEDataType(classifier)) {
+                                packageData.eClassifiers.push({
+                                    name: readProperty(classifier, 'name'),
+                                    instanceClassName: readProperty(classifier, 'instanceClassName')
+                                });
                                 continue;
                             }
                             
@@ -2516,22 +2508,13 @@ export class MetamodelRegistry {
                                         }
                                     }
 
-                                    // Determine if it's an attribute or reference based on eType
-                                    const typeName = eType?.name || eType?.get?.('name');
-                                    const isPrimitive =
-                                        typeName &&
-                                        (typeName.startsWith('E') || ['String', 'Integer', 'Boolean', 'Double'].includes(typeName));
-
-                                    const isEnumType =
-                                        (eType && (isEEnum(eType) || eType.eClass === 'ecore:EEnum' || Array.isArray(eType.eLiterals))) ||
-                                        (typeName ? globalEnumNames.has(typeName) : false);
-
-                                    if (isPrimitive || isEnumType) {
-                                        // Attribute (primitives or enums)
-                                        classifierData.eAttributes.push(featureData);
-                                    } else {
-                                        // Reference
+                                    // The feature's Ecore type distinguishes attributes from references.
+                                    // A domain class name such as ExecutionSpecification can start with E.
+                                    if (readProperty(feature.eClass, 'name') === 'EReference' || isEReference(feature)) {
+                                        featureData.resolveProxies = readProperty(feature, 'resolveProxies');
                                         classifierData.eReferences.push(featureData);
+                                    } else {
+                                        classifierData.eAttributes.push(featureData);
                                     }
                                 }
                             } else {

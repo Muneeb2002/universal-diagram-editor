@@ -102,6 +102,7 @@ export class LoadMetamodelActionHandler implements ActionHandler {
             // Set as active if requested
             if (action.setAsActive !== false) {
                 this.metamodelRegistry.setActiveMetamodel(metamodelKey);
+                this.diagramPositionStorage.restoreRoutes(new Map());
 
                 // Update model state to trigger visualization
                 this.modelState.set('ecoreModel', ecoreModel);

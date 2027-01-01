@@ -21,6 +21,7 @@ import { resolveShapeComponents, ShapeMappingStorage, ShapeMapping } from './sha
 import { DEFAULT_ARC_NAME_OFFSET, DEFAULT_INSTANCE_NAME_POSITION, EcoreInstance, INSTANCE_NAME_LABEL_TYPE } from './instance-model-types';
 import { createDiagramTextNode, DIAGRAM_TEXT_MODEL_KEY } from './diagram-text';
 import { setDiagramTextStyle } from './diagram-text-style';
+import { DiagramPositionStorage } from './diagram-position-storage';
 
 @injectable()
 export class DynamicEcoreGModelFactory implements GModelFactory {
@@ -39,13 +40,16 @@ export class DynamicEcoreGModelFactory implements GModelFactory {
     @inject(ShapeMappingStorage)
     protected shapeMappingStorage: ShapeMappingStorage;
 
+    @inject(DiagramPositionStorage)
+    private readonly diagramPositionStorage: DiagramPositionStorage;
+
     createModel(): void {
         const modelType = this.modelState.get('modelType') as string;
         const viewMode = this.modelState.get('viewMode') as string || 'metamodel';
 
         if (modelType === 'ecore') {
             if (viewMode === 'instance') {
-                this.createInstanceModel();
+                this.instanceStorage.withDiagramTopology(() => this.createInstanceModel());
             } else {
                 this.createMetamodelVisualization();
             }
@@ -148,6 +152,13 @@ export class DynamicEcoreGModelFactory implements GModelFactory {
     }
 
     private publishModel(root: GModelRoot): void {
+        if (this.modelState.get('viewMode') === 'metamodel') {
+            const routes = this.diagramPositionStorage.getAllRoutes();
+            for (const edge of root.children) {
+                const route = routes.get(edge.id);
+                if (route && edge instanceof GEdge) edge.routingPoints = route.map(({ x, y }) => ({ x, y }));
+            }
+        }
         // GLSP indexes the active graph for operations and submits it after computing bounds.
         // Keep the original, parent-free graph for handlers that send it directly over JSON-RPC.
         root.revision = (this.modelState.root?.revision ?? -1) + 1;
@@ -863,7 +874,7 @@ export class DynamicEcoreGModelFactory implements GModelFactory {
         edge.sourceId = sourceId;
         edge.targetId = targetId;
         edge.routerKind = 'manhattan';
-        edge.routingPoints = [];
+        edge.routingPoints = instance.routingPoints?.map(({ x, y }) => ({ x, y })) ?? [];
 
         const mapping = this.shapeMappingStorage.getMapping(instance.eClassName);
         if (mapping) {

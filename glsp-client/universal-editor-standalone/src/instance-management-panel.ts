@@ -22,6 +22,7 @@ export class InstanceManagementPanel {
     private height = 350;
     private readonly onViewportResize = (): void => this.setHeight(this.height);
     private instances: InstanceOverviewEntry[] = [];
+    private renderedOverview?: string;
     private attributeDialog?: HTMLDialogElement;
     private requestCounter = 0;
     private pendingRequests: Map<string, {
@@ -67,8 +68,15 @@ export class InstanceManagementPanel {
 
     public refreshInstances(): void {
         this.requestInstancesOverview().then(instances => {
-            this.instances = instances.filter(inst => !inst.hidden);
+            if (!this.isVisible()) return;
+            const visible = instances.filter(inst => !inst.hidden);
+            // A move changes geometry only. Keep the existing fields and their focus when
+            // the list of instances and the definitions used by its editors are the same.
+            const overview = JSON.stringify([visible, this.toolbar.getClassInfo(), this.toolbar.getEnumNames(), this.toolbar.getEnums()]);
+            if (overview === this.renderedOverview) return;
+            this.instances = visible;
             this.renderInstances();
+            this.renderedOverview = overview;
         }).catch(error => {
             console.error('Error refreshing instances:', error);
         });

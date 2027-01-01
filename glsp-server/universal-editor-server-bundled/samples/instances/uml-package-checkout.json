@@ -1,0 +1,549 @@
+{
+  "metamodelKey": "uml-package",
+  "rootInstances": [
+    "PlatformPackages"
+  ],
+  "instances": [
+    {
+      "id": "PlatformPackages",
+      "eClassName": "PackageDiagram",
+      "metamodelKey": "uml-package",
+      "attributes": {
+        "name": "Checkout platform"
+      },
+      "references": {
+        "packages": [
+          "Application",
+          "SharedTypes",
+          "Integrations",
+          "Foundation"
+        ]
+      },
+      "hidden": true,
+      "isRoot": true
+    },
+    {
+      "id": "Application",
+      "eClassName": "Package",
+      "metamodelKey": "uml-package",
+      "attributes": {
+        "name": "Application"
+      },
+      "references": {
+        "packagedElements": [
+          "CheckoutUI",
+          "Orders",
+          "UIUsesOrders"
+        ],
+        "packageImports": [],
+        "packageMerges": []
+      },
+      "position": {
+        "x": 300,
+        "y": 58
+      },
+      "size": {
+        "width": 428,
+        "height": 420
+      },
+      "nameLabelPosition": {
+        "x": 11,
+        "y": 28
+      },
+      "nameLabelStyle": {
+        "fontSize": 13
+      }
+    },
+    {
+      "id": "CheckoutUI",
+      "eClassName": "Package",
+      "metamodelKey": "uml-package",
+      "attributes": {
+        "name": "Checkout UI"
+      },
+      "references": {
+        "packagedElements": [
+          "CheckoutPage"
+        ],
+        "packageImports": [
+          "UIImportsSharedTypes"
+        ],
+        "packageMerges": []
+      },
+      "position": {
+        "x": 18,
+        "y": 58
+      },
+      "size": {
+        "width": 173,
+        "height": 118
+      },
+      "nameLabelPosition": {
+        "x": 11,
+        "y": 28
+      },
+      "nameLabelStyle": {
+        "fontSize": 13
+      }
+    },
+    {
+      "id": "Orders",
+      "eClassName": "Package",
+      "metamodelKey": "uml-package",
+      "attributes": {
+        "name": "Order processing"
+      },
+      "references": {
+        "packagedElements": [
+          "Domain"
+        ],
+        "packageImports": [
+          "OrdersAccessIntegrations"
+        ],
+        "packageMerges": []
+      },
+      "position": {
+        "x": 208,
+        "y": 206
+      },
+      "size": {
+        "width": 201,
+        "height": 188
+      },
+      "nameLabelPosition": {
+        "x": 11,
+        "y": 28
+      },
+      "nameLabelStyle": {
+        "fontSize": 13
+      }
+    },
+    {
+      "id": "Domain",
+      "eClassName": "Package",
+      "metamodelKey": "uml-package",
+      "attributes": {
+        "name": "Domain"
+      },
+      "references": {
+        "packagedElements": [
+          "Order"
+        ],
+        "packageImports": [],
+        "packageMerges": []
+      },
+      "position": {
+        "x": 14,
+        "y": 55
+      },
+      "size": {
+        "width": 169,
+        "height": 110
+      },
+      "nameLabelPosition": {
+        "x": 11,
+        "y": 28
+      },
+      "nameLabelStyle": {
+        "fontSize": 13
+      }
+    },
+    {
+      "id": "SharedTypes",
+      "eClassName": "Package",
+      "metamodelKey": "uml-package",
+      "attributes": {
+        "name": "Shared Types"
+      },
+      "references": {
+        "packagedElements": [
+          "Money"
+        ],
+        "packageImports": [],
+        "packageMerges": [
+          "SharedTypesMergesFoundation"
+        ]
+      },
+      "position": {
+        "x": 802,
+        "y": 58
+      },
+      "size": {
+        "width": 198,
+        "height": 129
+      },
+      "nameLabelPosition": {
+        "x": 11,
+        "y": 28
+      },
+      "nameLabelStyle": {
+        "fontSize": 13
+      }
+    },
+    {
+      "id": "Foundation",
+      "eClassName": "Package",
+      "metamodelKey": "uml-package",
+      "attributes": {
+        "name": "Foundation"
+      },
+      "references": {
+        "packagedElements": [
+          "Currency"
+        ],
+        "packageImports": [],
+        "packageMerges": []
+      },
+      "position": {
+        "x": 1090,
+        "y": 58
+      },
+      "size": {
+        "width": 191,
+        "height": 129
+      },
+      "nameLabelPosition": {
+        "x": 11,
+        "y": 28
+      },
+      "nameLabelStyle": {
+        "fontSize": 13
+      }
+    },
+    {
+      "id": "Integrations",
+      "eClassName": "Package",
+      "metamodelKey": "uml-package",
+      "attributes": {
+        "name": "Integrations"
+      },
+      "references": {
+        "packagedElements": [
+          "PaymentAdapter"
+        ],
+        "packageImports": [],
+        "packageMerges": []
+      },
+      "position": {
+        "x": 802,
+        "y": 259
+      },
+      "size": {
+        "width": 242,
+        "height": 198
+      },
+      "nameLabelPosition": {
+        "x": 11,
+        "y": 28
+      },
+      "nameLabelStyle": {
+        "fontSize": 13
+      }
+    },
+    {
+      "id": "PaymentAdapter",
+      "eClassName": "Package",
+      "metamodelKey": "uml-package",
+      "attributes": {
+        "name": "Payment adapter"
+      },
+      "references": {
+        "packagedElements": [
+          "PaymentPort"
+        ],
+        "packageImports": [],
+        "packageMerges": []
+      },
+      "position": {
+        "x": 14,
+        "y": 56
+      },
+      "size": {
+        "width": 211,
+        "height": 121
+      },
+      "nameLabelPosition": {
+        "x": 11,
+        "y": 28
+      },
+      "nameLabelStyle": {
+        "fontSize": 13
+      }
+    },
+    {
+      "id": "CheckoutPage",
+      "eClassName": "Class",
+      "metamodelKey": "uml-package",
+      "attributes": {
+        "name": "CheckoutPage"
+      },
+      "references": {},
+      "position": {
+        "x": 13,
+        "y": 69
+      },
+      "size": {
+        "width": 146,
+        "height": 34
+      },
+      "nameLabelPosition": {
+        "x": 9,
+        "y": 8
+      },
+      "nameLabelStyle": {
+        "fontSize": 12
+      }
+    },
+    {
+      "id": "Order",
+      "eClassName": "Class",
+      "metamodelKey": "uml-package",
+      "attributes": {
+        "name": "Order"
+      },
+      "references": {},
+      "position": {
+        "x": 12,
+        "y": 63
+      },
+      "size": {
+        "width": 145,
+        "height": 34
+      },
+      "nameLabelPosition": {
+        "x": 9,
+        "y": 8
+      },
+      "nameLabelStyle": {
+        "fontSize": 12
+      }
+    },
+    {
+      "id": "Money",
+      "eClassName": "DataType",
+      "metamodelKey": "uml-package",
+      "attributes": {
+        "name": "Money"
+      },
+      "references": {},
+      "position": {
+        "x": 14,
+        "y": 71
+      },
+      "size": {
+        "width": 168,
+        "height": 34
+      },
+      "nameLabelPosition": {
+        "x": 9,
+        "y": 8
+      },
+      "nameLabelStyle": {
+        "fontSize": 12
+      }
+    },
+    {
+      "id": "Currency",
+      "eClassName": "DataType",
+      "metamodelKey": "uml-package",
+      "attributes": {
+        "name": "Currency"
+      },
+      "references": {},
+      "position": {
+        "x": 14,
+        "y": 71
+      },
+      "size": {
+        "width": 161,
+        "height": 34
+      },
+      "nameLabelPosition": {
+        "x": 9,
+        "y": 8
+      },
+      "nameLabelStyle": {
+        "fontSize": 12
+      }
+    },
+    {
+      "id": "PaymentPort",
+      "eClassName": "Interface",
+      "metamodelKey": "uml-package",
+      "attributes": {
+        "name": "«interface» PaymentPort"
+      },
+      "references": {},
+      "position": {
+        "x": 13,
+        "y": 68
+      },
+      "size": {
+        "width": 184,
+        "height": 34
+      },
+      "nameLabelPosition": {
+        "x": 9,
+        "y": 8
+      },
+      "nameLabelStyle": {
+        "fontSize": 12
+      }
+    },
+    {
+      "id": "UIImportsSharedTypes",
+      "eClassName": "PublicPackageImport",
+      "metamodelKey": "uml-package",
+      "attributes": {
+        "name": "«import»",
+        "visibility": "public"
+      },
+      "references": {
+        "importingNamespace": "CheckoutUI",
+        "importedPackage": "SharedTypes"
+      },
+      "nameLabelPosition": {
+        "x": 0,
+        "y": -16
+      },
+      "nameLabelStyle": {
+        "fontSize": 11
+      },
+      "connectionAnchors": {
+        "source": {
+          "instanceId": "CheckoutUI",
+          "point": {
+            "x": 1,
+            "y": 0.5
+          }
+        },
+        "target": {
+          "instanceId": "SharedTypes",
+          "point": {
+            "x": 0,
+            "y": 0.5
+          }
+        }
+      }
+    },
+    {
+      "id": "OrdersAccessIntegrations",
+      "eClassName": "PrivatePackageImport",
+      "metamodelKey": "uml-package",
+      "attributes": {
+        "name": "«access»",
+        "visibility": "private"
+      },
+      "references": {
+        "importingNamespace": "Orders",
+        "importedPackage": "Integrations"
+      },
+      "nameLabelPosition": {
+        "x": 7,
+        "y": -16
+      },
+      "nameLabelStyle": {
+        "fontSize": 11
+      },
+      "connectionAnchors": {
+        "source": {
+          "instanceId": "Orders",
+          "point": {
+            "x": 1,
+            "y": 0.5
+          }
+        },
+        "target": {
+          "instanceId": "Integrations",
+          "point": {
+            "x": 0,
+            "y": 0.5
+          }
+        }
+      }
+    },
+    {
+      "id": "SharedTypesMergesFoundation",
+      "eClassName": "PackageMerge",
+      "metamodelKey": "uml-package",
+      "attributes": {
+        "name": "«merge»"
+      },
+      "references": {
+        "receivingPackage": "SharedTypes",
+        "mergedPackage": "Foundation"
+      },
+      "nameLabelPosition": {
+        "x": 0,
+        "y": -16
+      },
+      "nameLabelStyle": {
+        "fontSize": 11
+      },
+      "connectionAnchors": {
+        "source": {
+          "instanceId": "SharedTypes",
+          "point": {
+            "x": 1,
+            "y": 0.5
+          }
+        },
+        "target": {
+          "instanceId": "Foundation",
+          "point": {
+            "x": 0,
+            "y": 0.5
+          }
+        }
+      }
+    },
+    {
+      "id": "UIUsesOrders",
+      "eClassName": "Usage",
+      "metamodelKey": "uml-package",
+      "attributes": {
+        "name": "«use»"
+      },
+      "references": {
+        "client": "CheckoutUI",
+        "supplier": "Orders"
+      },
+      "nameLabelPosition": {
+        "x": 0,
+        "y": -15
+      },
+      "nameLabelStyle": {
+        "fontSize": 11
+      },
+      "connectionAnchors": {
+        "source": {
+          "instanceId": "CheckoutUI",
+          "point": {
+            "x": 0.5,
+            "y": 1
+          }
+        },
+        "target": {
+          "instanceId": "Orders",
+          "point": {
+            "x": 0.16,
+            "y": 0
+          }
+        }
+      }
+    }
+  ],
+  "diagramTexts": [
+    {
+      "id": "PackageDiagramTitle",
+      "text": "Checkout platform packages",
+      "position": {
+        "x": 300,
+        "y": 21
+      },
+      "textStyle": {
+        "fontSize": 17
+      }
+    }
+  ]
+}

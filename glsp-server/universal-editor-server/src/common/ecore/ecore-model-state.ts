@@ -5,6 +5,7 @@ import { createDiagramTextNode, DIAGRAM_TEXT_MODEL_KEY, DIAGRAM_TEXT_TYPE, Diagr
 import { readDiagramTextStyle, setDiagramTextStyle } from './diagram-text-style';
 import { InstanceModelStorage } from './instance-model-storage';
 import { DEFAULT_ARC_NAME_OFFSET, DEFAULT_INSTANCE_NAME_POSITION, INSTANCE_NAME_LABEL_TYPE, InstanceModel } from './instance-model-types';
+import { readRoutingPoints } from './instance-routing-points';
 
 @injectable()
 export class EcoreModelState extends DefaultModelState {
@@ -27,6 +28,7 @@ export class EcoreModelState extends DefaultModelState {
         const cached = this.get<GModelRoot>('gmodel');
         const matchingCache = cached !== root && cached?.args?.[DIAGRAM_TEXT_MODEL_KEY] === key ? cached : undefined;
         this.syncInstanceNameLabels(root, model, matchingCache);
+        this.syncInstanceRoutingPoints(root, model, matchingCache);
 
         const annotations: DiagramText[] = [];
         for (const element of root.children) {
@@ -49,6 +51,23 @@ export class EcoreModelState extends DefaultModelState {
                 ...matchingCache.children.filter(element => element.type !== DIAGRAM_TEXT_TYPE),
                 ...annotations.map(createDiagramTextNode)
             ];
+        }
+    }
+
+    private syncInstanceRoutingPoints(root: GModelRoot, model: InstanceModel, cached?: GModelRoot): void {
+        // Instance edges are drawn at graph level, including connections between nested nodes.
+        const cachedEdges = new Map(cached?.children.map(element => [element.id, element]));
+        for (const edge of root.children) {
+            if (!(edge instanceof GEdge) || edge.type !== 'edge:instance') continue;
+            const instanceId = edge.args?.instanceId;
+            const instance = typeof instanceId === 'string' ? model.instances.get(instanceId) : undefined;
+            if (!instance) continue;
+
+            instance.routingPoints = readRoutingPoints(edge.routingPoints);
+            const cachedEdge = cachedEdges.get(edge.id);
+            if (cachedEdge instanceof GEdge) {
+                cachedEdge.routingPoints = instance.routingPoints?.map(({ x, y }) => ({ x, y })) ?? [];
+            }
         }
     }
 

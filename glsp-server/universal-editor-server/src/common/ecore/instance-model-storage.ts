@@ -2,6 +2,7 @@
  * @author Abigail Sotomayor <s205720@dtu.dk>
  */
 import { injectable, inject } from 'inversify';
+import type { Dimension, Point } from '@eclipse-glsp/protocol';
 import { EcoreInstance, InstanceModel, InstanceFactory } from './instance-model-types';
 import { MetamodelRegistry } from './metamodel-registry';
 import { isDiagramText } from './diagram-text';
@@ -9,10 +10,11 @@ import { readDiagramTextStyle } from './diagram-text-style';
 import { isEAttribute, isEEnum, isEReference } from './ecore-types';
 import {
     appliesToComponent, ChildBindingMode, ChildBindingRule, growShapeComponent, resolveShapeComponents,
-    ShapeConfig, ShapeMapping, ShapeMappingStorage
+    ShapeComponent, ShapeConfig, ShapeMapping, ShapeMappingStorage
 } from './shape-mapping-storage';
 import type { CreationContainerPath } from './ecore-actions';
 import type { ConnectionAnchor } from './instance-connection-actions';
+import { readRoutingPoints } from './instance-routing-points';
 import * as path from 'path';
 import * as fs from 'fs';
 
@@ -23,6 +25,19 @@ interface PlacementBinding {
     rule?: ChildBindingRule;
 }
 
+interface PlacementResult {
+    position: Point;
+    growth?: { axis: 'width' | 'height'; amount: number };
+}
+
+interface DiagramTopology {
+    bpmn: boolean;
+    containers: Map<string, EcoreInstance>;
+    contained: Map<string, EcoreInstance[]>;
+    diagramParents: Map<string, EcoreInstance | undefined>;
+    diagramChildren: Map<string, EcoreInstance[]>;
+}
+
 /**
  * Storage and management for Ecore instance models.
  */
@@ -30,6 +45,7 @@ interface PlacementBinding {
 export class InstanceModelStorage {
     private instanceModels: Map<string, InstanceModel> = new Map();
     private instanceFactory: InstanceFactory = new InstanceFactory();
+    private diagramTopology?: DiagramTopology;
 
     @inject(MetamodelRegistry)
     protected metamodelRegistry: MetamodelRegistry;
@@ -373,7 +389,7 @@ export class InstanceModelStorage {
     }
 
     private usesBpmnMetamodel(): boolean {
-        return !!this.metamodelRegistry.findEPackage(BPMN_COMMON_PACKAGE);
+        return this.diagramTopology?.bpmn ?? !!this.metamodelRegistry.findEPackage(BPMN_COMMON_PACKAGE);
     }
 
     private getBpmnCreationPlacement(
@@ -703,10 +719,55 @@ export class InstanceModelStorage {
         return container;
     }
 
+    planBoundLineGrowth(
+        instanceId: string, position: Point, size: Dimension, plannedSizes: ReadonlyMap<string, Dimension>
+    ): Map<string, Dimension> | undefined {
+        const instance = this.getInstance(instanceId);
+        const container = instance && this.getDiagramParent(instanceId);
+        if (!instance || !container || this.getStackedBpmnPool(container)) return undefined;
+        const binding = this.getPlacementBinding(container, instance.eClassName);
+        if (binding?.config.type !== 'composite') return undefined;
+
+        const initialSize = plannedSizes.get(container.id) ?? container.size ?? this.getMappedSize(container);
+        const { growth } = this.projectToPlacementTarget(position, size, container, binding, { x: 0, y: 0 }, initialSize, true);
+        if (!growth) return undefined;
+
+        const sizes = new Map(plannedSizes);
+        const { axis, amount } = growth;
+        const coordinate = axis === 'width' ? 'x' : 'y';
+        sizes.set(container.id, { ...initialSize, [axis]: initialSize[axis] + amount });
+        const grown: EcoreInstance[] = [container];
+        const visited = new Set([container.id]);
+        let current = container;
+        let ancestor = this.getDiagramParent(current.id);
+        while (ancestor && !visited.has(ancestor.id) && this.childContributesToContainerSize(ancestor, current)) {
+            visited.add(ancestor.id);
+            const needed = (current.position?.[coordinate] ?? 0) + sizes.get(current.id)![axis];
+            const existing = sizes.get(ancestor.id) ?? ancestor.size ?? this.getMappedSize(ancestor);
+            if (needed <= existing[axis] || this.getStackedBpmnPool(ancestor)) break;
+            sizes.set(ancestor.id, { ...existing, [axis]: needed });
+            grown.push(ancestor);
+            current = ancestor;
+            ancestor = this.getDiagramParent(current.id);
+        }
+
+        // Keep the head of the line in place and respect any enclosing shape's placement rules.
+        for (const element of grown) {
+            const original = element.position ?? { x: 0, y: 0 };
+            const requested = sizes.get(element.id)!;
+            const allowed = this.constrainInstanceBounds(element.id, original, requested, sizes);
+            if (!allowed.size || !allowed.position ||
+                Math.abs(allowed.size.width - requested.width) > 1e-6 || Math.abs(allowed.size.height - requested.height) > 1e-6 ||
+                this.distanceSquared(original, allowed.position) > 1e-12) return undefined;
+        }
+        return sizes;
+    }
+
     constrainInstanceBounds(
         instanceId: string,
         proposedPosition?: { x: number; y: number },
-        proposedSize?: { width: number; height: number }
+        proposedSize?: { width: number; height: number },
+        plannedSizes?: ReadonlyMap<string, Dimension>
     ): { position?: { x: number; y: number }; size?: { width: number; height: number } } {
         const instance = this.getInstance(instanceId);
         if (!instance) return { position: proposedPosition, size: proposedSize };
@@ -726,20 +787,21 @@ export class InstanceModelStorage {
         const containerBinding = container && this.getPlacementBinding(container, instance.eClassName);
         const placement = this.getSingleRequiredPlacement(instance);
         if (placement && placement.target.id !== container?.id && !containerBinding?.rule) {
-            position = this.constrainToPlacementTarget(position, size, placement.target,
-                this.getPlacementBinding(placement.target, instance.eClassName));
+            position = this.projectToPlacementTarget(position, size, placement.target,
+                this.getPlacementBinding(placement.target, instance.eClassName), undefined, plannedSizes?.get(placement.target.id)).position;
         }
 
         if (container && !(instance.eClassName === 'Lane' && this.getStackedBpmnPool(instance))) {
+            const plannedSize = plannedSizes?.get(container.id);
             if (containerBinding?.rule?.mode !== 'none') {
                 const containerSize = this.getMappedSize(container);
-                const width = container.size?.width ?? containerSize.width;
-                const height = container.size?.height ?? containerSize.height;
+                const width = plannedSize?.width ?? container.size?.width ?? containerSize.width;
+                const height = plannedSize?.height ?? container.size?.height ?? containerSize.height;
                 size.width = Math.min(size.width, width);
                 size.height = Math.min(size.height, height);
             }
             // Child coordinates are local to their visible container.
-            position = this.constrainToPlacementTarget(position, size, container, containerBinding, { x: 0, y: 0 });
+            position = this.projectToPlacementTarget(position, size, container, containerBinding, { x: 0, y: 0 }, plannedSize).position;
         }
 
         const children = this.getDiagramChildren(instanceId);
@@ -755,14 +817,45 @@ export class InstanceModelStorage {
         return { position, size };
     }
 
+    /** Reuse containment lookups while building the graph. The build only changes positions and sizes. */
+    withDiagramTopology(build: () => void): void {
+        const instances = this.getActiveInstanceModel()?.instances;
+        if (!instances || this.diagramTopology) {
+            build();
+            return;
+        }
+
+        const containers = new Map<string, EcoreInstance>();
+        const contained = new Map<string, EcoreInstance[]>();
+        const classReferences = new Map<string, string[]>();
+        for (const instance of instances.values()) {
+            let names = classReferences.get(instance.eClassName);
+            if (!names) {
+                names = this.getContainmentReferenceNames(instance.eClassName);
+                classReferences.set(instance.eClassName, names);
+            }
+            const children: EcoreInstance[] = [];
+            for (const id of this.getContainedIds(instance, names)) {
+                if (!containers.has(id)) containers.set(id, instance);
+                const child = instances.get(id);
+                if (child) children.push(child);
+            }
+            contained.set(instance.id, children);
+        }
+        this.diagramTopology = {
+            bpmn: this.usesBpmnMetamodel(), containers, contained, diagramParents: new Map(), diagramChildren: new Map()
+        };
+        try {
+            build();
+        } finally {
+            this.diagramTopology = undefined;
+        }
+    }
+
     getContainingInstance(childInstanceId: string): EcoreInstance | undefined {
+        if (this.diagramTopology) return this.diagramTopology.containers.get(childInstanceId);
         for (const candidate of this.getAllInstances()) {
-            const eClass = this.metamodelRegistry.findEClass(candidate.eClassName);
-            if (!eClass) continue;
-            for (const ref of this.collectAllStructuralFeatures(eClass).filter(isEReference)) {
-                const containment = ref.containment ?? ref.get?.('containment') ?? false;
-                if (!containment) continue;
-                const name = ref.name || ref.get?.('name');
+            for (const name of this.getContainmentReferenceNames(candidate.eClassName)) {
                 const value = candidate.references.get(name);
                 if (value === childInstanceId || (Array.isArray(value) && value.includes(childInstanceId))) {
                     return candidate;
@@ -773,6 +866,14 @@ export class InstanceModelStorage {
     }
 
     getDiagramParent(instanceId: string): EcoreInstance | undefined {
+        const parents = this.diagramTopology?.diagramParents;
+        if (parents?.has(instanceId)) return parents.get(instanceId);
+        const parent = this.findDiagramParent(instanceId);
+        parents?.set(instanceId, parent);
+        return parent;
+    }
+
+    private findDiagramParent(instanceId: string): EcoreInstance | undefined {
         const instance = this.getInstance(instanceId);
         if (instance && this.usesBpmnMetamodel()) {
             if (instance.eClassName === 'Lane') {
@@ -796,6 +897,9 @@ export class InstanceModelStorage {
     }
 
     getDiagramChildren(containerId: string): EcoreInstance[] {
+        const cache = this.diagramTopology?.diagramChildren;
+        const cached = cache?.get(containerId);
+        if (cached) return cached;
         const container = this.getInstance(containerId);
         if (!container) return [];
         const projected = this.usesBpmnMetamodel() ? this.getBpmnDiagramChildren(container) : [];
@@ -810,9 +914,11 @@ export class InstanceModelStorage {
             }
         };
         visit(container);
-        return [...new Map([...visible, ...projected]
+        const children = [...new Map([...visible, ...projected]
             .filter(child => this.getDiagramParent(child.id)?.id === containerId)
             .map(child => [child.id, child] as const)).values()];
+        cache?.set(containerId, children);
+        return children;
     }
 
     private expandDiagramContainersFor(instance: EcoreInstance): void {
@@ -840,20 +946,27 @@ export class InstanceModelStorage {
     }
 
     private getContainedInstances(containerInstanceId: string): EcoreInstance[] {
+        if (this.diagramTopology) return this.diagramTopology.contained.get(containerInstanceId) ?? [];
         const container = this.getInstance(containerInstanceId);
         if (!container) return [];
-        const eClass = this.metamodelRegistry.findEClass(container.eClassName);
-        if (!eClass) return [];
+        return [...this.getContainedIds(container, this.getContainmentReferenceNames(container.eClassName))]
+            .map(id => this.getInstance(id)).filter((child): child is EcoreInstance => !!child);
+    }
+
+    private getContainmentReferenceNames(className: string): string[] {
+        return this.collectAllStructuralFeatures(this.metamodelRegistry.findEClass(className)).filter(isEReference)
+            .filter(ref => ref.containment ?? ref.get?.('containment'))
+            .map(ref => ref.name || ref.get?.('name'));
+    }
+
+    private getContainedIds(container: EcoreInstance, referenceNames: string[]): Set<string> {
         const ids = new Set<string>();
-        for (const ref of this.collectAllStructuralFeatures(eClass).filter(isEReference)) {
-            const containment = ref.containment ?? ref.get?.('containment') ?? false;
-            if (!containment) continue;
-            const name = ref.name || ref.get?.('name');
+        for (const name of referenceNames) {
             const value = container.references.get(name);
             if (typeof value === 'string') ids.add(value);
             else if (Array.isArray(value)) value.forEach(id => ids.add(id));
         }
-        return [...ids].map(id => this.getInstance(id)).filter((child): child is EcoreInstance => !!child);
+        return ids;
     }
 
     getInstanceShapeMapping(instance: EcoreInstance): ShapeMapping | undefined {
@@ -915,20 +1028,22 @@ export class InstanceModelStorage {
         return mode === undefined || mode === 'inside';
     }
 
-    private constrainToPlacementTarget(
+    private projectToPlacementTarget(
         position: { x: number; y: number },
         size: { width: number; height: number },
         target: EcoreInstance,
         binding: PlacementBinding | undefined,
-        targetOrigin: { x: number; y: number } = target.position ?? { x: 0, y: 0 }
-    ): { x: number; y: number } {
+        targetOrigin: Point = target.position ?? { x: 0, y: 0 },
+        plannedSize?: Dimension,
+        allowLineGrowth = false
+    ): PlacementResult {
         const mapping = binding?.config;
         const rule = binding?.rule;
-        if (rule?.mode === 'none') return position;
+        if (rule?.mode === 'none') return { position };
         const targetDefaultSize = this.getMappedSize(target);
-        const targetWidth = target.size?.width ?? targetDefaultSize.width;
-        const targetHeight = target.size?.height ?? targetDefaultSize.height;
-        const targets: Array<ShapeConfig & { x: number; y: number; rotation?: number }> = [];
+        const targetWidth = plannedSize?.width ?? target.size?.width ?? targetDefaultSize.width;
+        const targetHeight = plannedSize?.height ?? target.size?.height ?? targetDefaultSize.height;
+        const targets: ShapeComponent[] = [];
 
         if (mapping?.type === 'composite') {
             const targetSize = { width: targetWidth, height: targetHeight };
@@ -950,21 +1065,46 @@ export class InstanceModelStorage {
             });
         }
 
-        const candidates: Array<{ x: number; y: number }> = [];
+        const candidates: PlacementResult[] = [];
         for (const bindingTarget of targets) {
             const mode = this.getEffectiveChildBinding(bindingTarget, mapping?.type === 'composite', rule?.mode);
             if (mode === 'inside' || mode === 'both') {
-                candidates.push(this.constrainInsideShape(position, size, bindingTarget, targetOrigin));
+                candidates.push({ position: this.constrainInsideShape(position, size, bindingTarget, targetOrigin) });
             }
             if (mode === 'on' || mode === 'both') {
-                candidates.push(this.constrainOnShape(position, size, bindingTarget, targetOrigin));
+                const snapped = this.constrainOnShape(position, size, bindingTarget, targetOrigin);
+                const growth = allowLineGrowth && this.getLineExtension(bindingTarget, position, size, targetOrigin);
+                if (growth) {
+                    const coordinate = growth.axis === 'width' ? 'x' : 'y';
+                    snapped[coordinate] = position[coordinate];
+                    candidates.push({ position: snapped, growth });
+                } else {
+                    candidates.push({ position: snapped });
+                }
             }
         }
 
         return candidates.reduce((closest, candidate) =>
-            this.distanceSquared(candidate, position) < this.distanceSquared(closest, position) ? candidate : closest,
-            candidates[0] ?? position
+            this.distanceSquared(candidate.position, position) < this.distanceSquared(closest.position, position) ? candidate : closest,
+            candidates[0] ?? { position }
         );
+    }
+
+    private getLineExtension(shape: ShapeComponent, position: Point, size: Dimension, origin: Point): PlacementResult['growth'] {
+        const rotation = shape.rotation ?? 0;
+        const turns = Math.round(rotation / 90);
+        if (shape.type !== 'line' || Math.abs(rotation - turns * 90) > 1e-6) return undefined;
+        const vertical = Math.abs(turns) % 2 === 1;
+        if (vertical ? !shape.growHeightWithComposite : !shape.growWidthWithComposite) return undefined;
+        const center = this.shapeCenter(shape, origin);
+        const halfLength = this.getVisibleLineHalfLength(shape);
+        const offset = vertical ? position.y + size.height / 2 - center.y : position.x + size.width / 2 - center.x;
+        return offset > halfLength + 1e-6 ? { axis: vertical ? 'height' : 'width', amount: offset - halfLength } : undefined;
+    }
+
+    private getVisibleLineHalfLength(shape: ShapeConfig): number {
+        // Match the visible line inset used by the instance view.
+        return Math.max(0, shape.width / 2 - Math.max(shape.lineThickness ?? 2, 4));
     }
 
     private getEffectiveChildBinding(
@@ -1022,8 +1162,9 @@ export class InstanceModelStorage {
         let edgePoint: { x: number; y: number };
 
         if (shape.type === 'line') {
+            const halfLength = this.getVisibleLineHalfLength(shape);
             edgePoint = {
-                x: Math.min(Math.max(local.x, center.x - shape.width / 2), center.x + shape.width / 2),
+                x: Math.min(Math.max(local.x, center.x - halfLength), center.x + halfLength),
                 y: center.y
             };
         } else if (shape.type === 'circle') {
@@ -1664,6 +1805,7 @@ export class InstanceModelStorage {
                     : undefined,
                 nameLabelStyle: readDiagramTextStyle(instanceObj.nameLabelStyle),
                 connectionAnchors: this.readConnectionAnchors(instanceObj.connectionAnchors),
+                routingPoints: readRoutingPoints(instanceObj.routingPoints),
                 size: instanceObj.size,
                 componentBounds: instanceObj.componentBounds,
                 hidden: instanceObj.hidden ?? false,
@@ -1720,7 +1862,8 @@ export class InstanceModelStorage {
                 : undefined;
         };
         const source = read(value?.source);
-        return source && { source, target: read(value?.target) };
+        const target = read(value?.target);
+        return source || target ? { source, target } : undefined;
     }
 
     installPreparedInstanceModel(instanceModel: InstanceModel): void {

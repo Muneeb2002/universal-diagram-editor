@@ -5,6 +5,8 @@ import { injectable, inject } from 'inversify';
 import { ActionHandler, Action, ModelState, SetModelAction } from '@eclipse-glsp/server';
 import { GModelRoot, GEdge } from '@eclipse-glsp/server';
 import { DeleteEdgeAction } from '../ecore-actions';
+import { DeleteElementOperation } from '@eclipse-glsp/protocol';
+import { DiagramPositionStorage } from '../diagram-position-storage';
 
 /**
  * Action handler for deleting edges.
@@ -15,6 +17,9 @@ export class DeleteEdgeActionHandler implements ActionHandler {
 
     @inject(ModelState)
     protected modelState: ModelState;
+
+    @inject(DiagramPositionStorage)
+    private readonly positions: DiagramPositionStorage;
 
     async execute(action: DeleteEdgeAction): Promise<Action[]> {
         const currentModel = this.modelState.get('gmodel') as GModelRoot;
@@ -29,10 +34,13 @@ export class DeleteEdgeActionHandler implements ActionHandler {
             return [];
         }
 
+        if (edge.type === 'edge:instance') return [DeleteElementOperation.create([edge.id])];
+
         this.updateEcoreModelForEdgeDeletion(edge, action.edgeId);
 
         const removed = this.removeEdgeById(currentModel, action.edgeId);
         if (removed) {
+            this.positions.updateRoute(edge.id, []);
             return [SetModelAction.create(currentModel)];
         } else {
             console.error(`Edge not found for deletion: ${action.edgeId}`);

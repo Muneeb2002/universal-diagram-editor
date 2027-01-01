@@ -3,10 +3,16 @@
  */
 import { createMetamodelDiagramContainer } from './metamodel-diagram-module';
 import {
+    Action,
     BringToFrontCommand,
+    ChangeBoundsTool,
     ConsoleLogger,
+    DelKeyDeleteTool,
     EditMode,
+    EditorContextService,
+    GLSPHiddenBoundsUpdater,
     GLSPManhattanEdgeRouter,
+    GLSPUndoRedoKeyListener,
     IDiagramOptions,
     LogLevel,
     STANDALONE_MODULE_CONFIG,
@@ -16,14 +22,29 @@ import {
     createDiagramOptionsModule,
     toolPaletteModule
 } from '@eclipse-glsp/client';
-import { ZOrderElement } from '@eclipse-glsp/sprotty';
-import { Container, injectable } from 'inversify';
+import { GModelElement, RedoAction, UndoAction, ZOrderElement, edgeIntersectionModule } from '@eclipse-glsp/sprotty';
+import { Container, inject, injectable } from 'inversify';
 import { makeLoggerMiddleware } from 'inversify-logger-middleware';
 import '../css/diagram.css';
 import '../css/ecore-styles.css';
 import { getParameters } from './url-parameters';
-import { EcoreChangeBoundsManager } from './ecore-change-bounds-manager';
+import { EcoreChangeBoundsManager, EcoreChangeBoundsTool } from './ecore-change-bounds-manager';
 import { InstanceConnectionRouter } from './instance-connection-router';
+import { InstanceRouteKeys, InstanceRouteKeyTool } from './instance-route-keys';
+import { getHistoryKey, isTextEditing } from './editor-history-keys';
+
+@injectable()
+class DiagramHistoryKeys extends GLSPUndoRedoKeyListener {
+    @inject(EditorContextService) private readonly editor: EditorContextService;
+
+    override keyDown(_element: GModelElement, event: KeyboardEvent): Action[] {
+        if (this.editor.isReadonly || isTextEditing(event.target)) return [];
+        const key = getHistoryKey(event);
+        if (!key) return [];
+        event.preventDefault();
+        return [key === 'undo' ? UndoAction.create() : RedoAction.create()];
+    }
+}
 
 @injectable()
 class DiagramBringToFrontCommand extends BringToFrontCommand {
@@ -40,6 +61,18 @@ class DiagramBringToFrontCommand extends BringToFrontCommand {
     }
 }
 
+@injectable()
+class DiagramHiddenBoundsUpdater extends GLSPHiddenBoundsUpdater {
+    override postUpdate(cause?: Action): void {
+        // Measurement returns rendered routes, including automatic corners. Instance edges
+        // render from their own bends and endpoint geometry, independently of measurement.
+        this.element2route = this.element2route.filter(route =>
+            this.root?.index.getById(route.elementId)?.type !== 'edge:instance'
+        );
+        super.postUpdate(cause);
+    }
+}
+
 export default function createContainer(options: IDiagramOptions): Container {
     const parameters = getParameters();
     if (parameters.readonly) {
@@ -49,13 +82,20 @@ export default function createContainer(options: IDiagramOptions): Container {
         createDiagramOptionsModule(options),
         {
             add: [accessibilityModule],
-            remove: toolPaletteModule
+            // These edge views draw continuous paths. The intersection processor only
+            // adds annotations, and mutates cached routes on every redraw.
+            remove: [toolPaletteModule, edgeIntersectionModule]
         },
         STANDALONE_MODULE_CONFIG
     );
     bindOrRebind(container, TYPES.ILogger).to(ConsoleLogger).inSingletonScope();
     bindOrRebind(container, TYPES.LogLevel).toConstantValue(LogLevel.warn);
     bindOrRebind(container, TYPES.IChangeBoundsManager).to(EcoreChangeBoundsManager).inSingletonScope();
+    bindOrRebind(container, ChangeBoundsTool).to(EcoreChangeBoundsTool).inSingletonScope();
+    container.bind(InstanceRouteKeys).toSelf().inSingletonScope();
+    bindOrRebind(container, DelKeyDeleteTool).to(InstanceRouteKeyTool).inSingletonScope();
+    bindOrRebind(container, GLSPUndoRedoKeyListener).to(DiagramHistoryKeys).inSingletonScope();
+    bindOrRebind(container, GLSPHiddenBoundsUpdater).to(DiagramHiddenBoundsUpdater).inSingletonScope();
     bindOrRebind(container, BringToFrontCommand).to(DiagramBringToFrontCommand);
     bindOrRebind(container, GLSPManhattanEdgeRouter).to(InstanceConnectionRouter).inSingletonScope();
     container.bind(TYPES.IMarqueeBehavior).toConstantValue({ entireEdge: true, entireElement: true });

@@ -1,0 +1,454 @@
+{
+  "version": "1.0",
+  "mappings": [
+    {
+      "className": "Interaction",
+      "shapeId": "Interaction",
+      "shapeName": "Interaction",
+      "shapeConfig": {
+        "type": "composite",
+        "width": 810,
+        "height": 526,
+        "color": "#273745",
+        "fillColor": "#ffffff",
+        "filled": false,
+        "lineThickness": 1.5,
+        "lineStyle": "solid",
+        "resizeHorizontal": true,
+        "resizeVertical": true,
+        "components": [
+          {
+            "id": "frame-body",
+            "name": "frame-body",
+            "x": 0,
+            "y": 0,
+            "type": "rectangle",
+            "width": 810,
+            "height": 526,
+            "color": "#273745",
+            "fillColor": "#ffffff",
+            "filled": false,
+            "lineThickness": 1.5,
+            "lineStyle": "solid",
+            "resizeHorizontal": true,
+            "resizeVertical": true,
+            "growWidthWithComposite": true,
+            "growHeightWithComposite": true
+          },
+          {
+            "id": "frame-tag",
+            "name": "frame-tag",
+            "x": 0,
+            "y": 0,
+            "type": "custom-svg",
+            "width": 115,
+            "height": 24,
+            "color": "#273745",
+            "fillColor": "#ffffff",
+            "filled": true,
+            "lineThickness": 1.5,
+            "lineStyle": "solid",
+            "resizeHorizontal": true,
+            "resizeVertical": true,
+            "svgContent": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 115 24\"><path d=\"M1 1H114V13L103 23H1Z\" fill=\"#e7eef5\" stroke=\"#273745\" stroke-width=\"1.5\"/></svg>"
+          }
+        ]
+      },
+      "childBindings": [
+        {
+          "childClass": "Lifeline",
+          "mode": "inside",
+          "componentId": "frame-body"
+        },
+        {
+          "childClass": "CombinedFragment",
+          "mode": "inside",
+          "componentId": "frame-body"
+        },
+        {
+          "childClass": "Gate",
+          "mode": "on",
+          "componentId": "frame-body"
+        }
+      ]
+    },
+    {
+      "className": "Lifeline",
+      "shapeId": "Lifeline",
+      "shapeName": "Lifeline",
+      "shapeConfig": {
+        "type": "composite",
+        "width": 128,
+        "height": 466,
+        "color": "#273745",
+        "fillColor": "#ffffff",
+        "filled": false,
+        "lineThickness": 1.5,
+        "lineStyle": "solid",
+        "resizeHorizontal": true,
+        "resizeVertical": true,
+        "components": [
+          {
+            "id": "lifeline-track",
+            "name": "lifeline-track",
+            "x": -151,
+            "y": 247,
+            "type": "line",
+            "width": 430,
+            "height": 8,
+            "color": "#687988",
+            "fillColor": "#ffffff",
+            "filled": true,
+            "lineThickness": 1.5,
+            "lineStyle": "dashed",
+            "resizeHorizontal": false,
+            "resizeVertical": true,
+            "rotation": 90,
+            "growHeightWithComposite": true
+          },
+          {
+            "id": "participant-head",
+            "name": "participant-head",
+            "x": 0,
+            "y": 0,
+            "type": "rectangle",
+            "width": 128,
+            "height": 36,
+            "color": "#273745",
+            "fillColor": "#eaf2fa",
+            "filled": true,
+            "lineThickness": 1.5,
+            "lineStyle": "solid",
+            "resizeHorizontal": true,
+            "resizeVertical": false,
+            "growWidthWithComposite": true
+          }
+        ]
+      },
+      "childBindings": [
+        {
+          "childClass": "MessageOccurrenceSpecification",
+          "mode": "on",
+          "componentId": "lifeline-track"
+        },
+        {
+          "childClass": "ExecutionOccurrenceSpecification",
+          "mode": "on",
+          "componentId": "lifeline-track"
+        },
+        {
+          "childClass": "DestructionOccurrenceSpecification",
+          "mode": "on",
+          "componentId": "lifeline-track"
+        },
+        {
+          "childClass": "BehaviorExecutionSpecification",
+          "mode": "on",
+          "componentId": "lifeline-track"
+        }
+      ]
+    },
+    {
+      "className": "MessageOccurrenceSpecification",
+      "shapeId": "MessageOccurrenceSpecification",
+      "shapeName": "MessageOccurrenceSpecification",
+      "shapeConfig": {
+        "type": "custom-svg",
+        "width": 14,
+        "height": 6,
+        "color": "#273745",
+        "fillColor": "#ffffff",
+        "filled": true,
+        "lineThickness": 1.5,
+        "lineStyle": "solid",
+        "resizeHorizontal": false,
+        "resizeVertical": false,
+        "connectionPoints": [
+          {
+            "x": 0,
+            "y": 0.5
+          },
+          {
+            "x": 1,
+            "y": 0.5
+          }
+        ],
+        "svgContent": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 14 6\"><circle cx=\"7\" cy=\"3\" r=\"1.35\" fill=\"#273745\"/></svg>"
+      }
+    },
+    {
+      "className": "ExecutionOccurrenceSpecification",
+      "shapeId": "ExecutionOccurrenceSpecification",
+      "shapeName": "ExecutionOccurrenceSpecification",
+      "shapeConfig": {
+        "type": "circle",
+        "width": 5,
+        "height": 5,
+        "color": "#56717f",
+        "fillColor": "#56717f",
+        "filled": true,
+        "lineThickness": 1.5,
+        "lineStyle": "solid",
+        "resizeHorizontal": false,
+        "resizeVertical": false
+      }
+    },
+    {
+      "className": "DestructionOccurrenceSpecification",
+      "shapeId": "DestructionOccurrenceSpecification",
+      "shapeName": "DestructionOccurrenceSpecification",
+      "shapeConfig": {
+        "type": "custom-svg",
+        "width": 14,
+        "height": 14,
+        "color": "#273745",
+        "fillColor": "#ffffff",
+        "filled": true,
+        "lineThickness": 1.5,
+        "lineStyle": "solid",
+        "resizeHorizontal": false,
+        "resizeVertical": false,
+        "connectionPoints": [
+          {
+            "x": 0,
+            "y": 0.5
+          },
+          {
+            "x": 1,
+            "y": 0.5
+          }
+        ],
+        "svgContent": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 14 14\"><path d=\"m2 2 10 10M12 2 2 12\" stroke=\"#273745\" stroke-width=\"1.8\" fill=\"none\"/></svg>"
+      }
+    },
+    {
+      "className": "BehaviorExecutionSpecification",
+      "shapeId": "BehaviorExecutionSpecification",
+      "shapeName": "BehaviorExecutionSpecification",
+      "shapeConfig": {
+        "type": "rectangle",
+        "width": 14,
+        "height": 92,
+        "color": "#396979",
+        "fillColor": "#dcecef",
+        "filled": true,
+        "lineThickness": 1.5,
+        "lineStyle": "solid",
+        "resizeHorizontal": false,
+        "resizeVertical": true
+      }
+    },
+    {
+      "className": "Gate",
+      "shapeId": "Gate",
+      "shapeName": "Gate",
+      "shapeConfig": {
+        "type": "rectangle",
+        "width": 9,
+        "height": 9,
+        "color": "#273745",
+        "fillColor": "#e7eef5",
+        "filled": true,
+        "lineThickness": 1.5,
+        "lineStyle": "solid",
+        "resizeHorizontal": false,
+        "resizeVertical": false,
+        "connectionPoints": [
+          {
+            "x": 0,
+            "y": 0.5
+          },
+          {
+            "x": 1,
+            "y": 0.5
+          }
+        ]
+      }
+    },
+    {
+      "className": "CombinedFragment",
+      "shapeId": "CombinedFragment",
+      "shapeName": "CombinedFragment",
+      "shapeConfig": {
+        "type": "composite",
+        "width": 740,
+        "height": 185,
+        "color": "#273745",
+        "fillColor": "#ffffff",
+        "filled": false,
+        "lineThickness": 1.5,
+        "lineStyle": "solid",
+        "resizeHorizontal": true,
+        "resizeVertical": true,
+        "components": [
+          {
+            "id": "frame-body",
+            "name": "frame-body",
+            "x": 0,
+            "y": 0,
+            "type": "rectangle",
+            "width": 740,
+            "height": 185,
+            "color": "#273745",
+            "fillColor": "#ffffff",
+            "filled": false,
+            "lineThickness": 1.5,
+            "lineStyle": "solid",
+            "resizeHorizontal": true,
+            "resizeVertical": true,
+            "growWidthWithComposite": true,
+            "growHeightWithComposite": true
+          },
+          {
+            "id": "frame-tag",
+            "name": "frame-tag",
+            "x": 0,
+            "y": 0,
+            "type": "custom-svg",
+            "width": 115,
+            "height": 24,
+            "color": "#273745",
+            "fillColor": "#ffffff",
+            "filled": true,
+            "lineThickness": 1.5,
+            "lineStyle": "solid",
+            "resizeHorizontal": true,
+            "resizeVertical": true,
+            "svgContent": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 115 24\"><path d=\"M1 1H114V13L103 23H1Z\" fill=\"#e7eef5\" stroke=\"#273745\" stroke-width=\"1.5\"/></svg>"
+          }
+        ]
+      },
+      "childBindings": [
+        {
+          "childClass": "InteractionOperand",
+          "mode": "inside",
+          "componentId": "frame-body"
+        }
+      ]
+    },
+    {
+      "className": "InteractionOperand",
+      "shapeId": "InteractionOperand",
+      "shapeName": "InteractionOperand",
+      "shapeConfig": {
+        "type": "composite",
+        "width": 724,
+        "height": 86,
+        "color": "#273745",
+        "fillColor": "#ffffff",
+        "filled": false,
+        "lineThickness": 1.5,
+        "lineStyle": "solid",
+        "resizeHorizontal": true,
+        "resizeVertical": true,
+        "components": [
+          {
+            "id": "operand-separator",
+            "name": "operand-separator",
+            "x": 0,
+            "y": 0,
+            "type": "line",
+            "width": 724,
+            "height": 4,
+            "color": "#71808b",
+            "fillColor": "#ffffff",
+            "filled": true,
+            "lineThickness": 1.5,
+            "lineStyle": "dashed",
+            "resizeHorizontal": true,
+            "resizeVertical": true,
+            "growWidthWithComposite": true
+          }
+        ]
+      }
+    },
+    {
+      "className": "SynchronousCall",
+      "shapeId": "SynchronousCall",
+      "shapeName": "SynchronousCall",
+      "shapeConfig": {
+        "type": "arrow",
+        "width": 52,
+        "height": 18,
+        "color": "#273745",
+        "fillColor": "#273745",
+        "filled": true,
+        "lineThickness": 1.5,
+        "lineStyle": "solid",
+        "resizeHorizontal": true,
+        "resizeVertical": true,
+        "arrowType": "filled-triangle"
+      },
+      "sourceReferenceName": "sendEvent",
+      "sourceClass": "MessageEnd",
+      "targetReferenceName": "receiveEvent",
+      "targetClass": "MessageEnd"
+    },
+    {
+      "className": "AsynchronousSignal",
+      "shapeId": "AsynchronousSignal",
+      "shapeName": "AsynchronousSignal",
+      "shapeConfig": {
+        "type": "arrow",
+        "width": 52,
+        "height": 18,
+        "color": "#273745",
+        "fillColor": "#273745",
+        "filled": false,
+        "lineThickness": 1.5,
+        "lineStyle": "solid",
+        "resizeHorizontal": true,
+        "resizeVertical": true,
+        "arrowType": "open-arrow"
+      },
+      "sourceReferenceName": "sendEvent",
+      "sourceClass": "MessageEnd",
+      "targetReferenceName": "receiveEvent",
+      "targetClass": "MessageEnd"
+    },
+    {
+      "className": "ReplyMessage",
+      "shapeId": "ReplyMessage",
+      "shapeName": "ReplyMessage",
+      "shapeConfig": {
+        "type": "arrow",
+        "width": 52,
+        "height": 18,
+        "color": "#273745",
+        "fillColor": "#273745",
+        "filled": false,
+        "lineThickness": 1.5,
+        "lineStyle": "dashed",
+        "resizeHorizontal": true,
+        "resizeVertical": true,
+        "arrowType": "open-arrow"
+      },
+      "sourceReferenceName": "sendEvent",
+      "sourceClass": "MessageEnd",
+      "targetReferenceName": "receiveEvent",
+      "targetClass": "MessageEnd"
+    },
+    {
+      "className": "DeleteMessage",
+      "shapeId": "DeleteMessage",
+      "shapeName": "DeleteMessage",
+      "shapeConfig": {
+        "type": "arrow",
+        "width": 52,
+        "height": 18,
+        "color": "#273745",
+        "fillColor": "#273745",
+        "filled": false,
+        "lineThickness": 1.5,
+        "lineStyle": "solid",
+        "resizeHorizontal": true,
+        "resizeVertical": true,
+        "arrowType": "open-arrow"
+      },
+      "sourceReferenceName": "sendEvent",
+      "sourceClass": "MessageOccurrenceSpecification",
+      "targetReferenceName": "receiveEvent",
+      "targetClass": "DestructionOccurrenceSpecification"
+    }
+  ]
+}

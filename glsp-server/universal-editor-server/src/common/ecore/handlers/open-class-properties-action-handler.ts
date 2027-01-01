@@ -190,7 +190,7 @@ export class OpenClassPropertiesActionHandler implements ActionHandler {
 				};
 			}).filter((e: any) => !!e.enumName);
 
-			return [ClassPropertiesResponse.create(metamodelInfo, classes, enums)];
+			return [ClassPropertiesResponse.create(metamodelInfo, classes, enums, this.metamodelRegistry.getPackageInfo())];
 		} catch (e) {
 			return [];
 		}

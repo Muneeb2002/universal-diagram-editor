@@ -21,6 +21,7 @@ const BPMN_COMMON_PACKAGE = 'http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/com
 
 export class EcoreToolbar {
     private toolbar: HTMLDivElement;
+    private readonly containerHighlight = document.createElement('style');
     private containerInfo: HTMLDivElement | null = null;
     private clearContainerButton: HTMLButtonElement | null = null;
     private currentMode: 'metamodel' | 'instance' = 'metamodel';
@@ -45,6 +46,7 @@ export class EcoreToolbar {
     private modeListeners: Array<(mode: 'metamodel' | 'instance') => void> = [];
 
     constructor() {
+        document.head.append(this.containerHighlight);
         this.toolbar = document.createElement('div');
         this.toolbar.style.cssText = `
             position: fixed;
@@ -171,6 +173,11 @@ export class EcoreToolbar {
             graphicalClasses: this.graphicalCreationClasses && [...this.graphicalCreationClasses],
             creationContainers: this.creationContainers
         };
+    }
+
+    public isConnectionDropContainer(className: string): boolean {
+        return (this.usesBpmnMetamodel && (className === 'Participant' || className === 'Lane')) ||
+            getClassReferences(className, this.allClasses).some(ref => ref.containment);
     }
 
     public updateEnumNames(enumNames: string[]): void {
@@ -437,6 +444,11 @@ export class EcoreToolbar {
     public setContainer(instanceId: string, className: string): void {
         this.selectedContainerInstanceId = instanceId;
         this.selectedContainerClassName = className;
+        this.containerHighlight.textContent = `
+            .instance-panel-open #sprotty [data-instance-id="${CSS.escape(instanceId)}"] > .instance-container-border {
+                display: inline;
+            }
+        `;
         this.updateAvailableClassesForMode();
     }
 
@@ -452,6 +464,7 @@ export class EcoreToolbar {
     public clearContainer(): void {
         this.selectedContainerInstanceId = null;
         this.selectedContainerClassName = null;
+        this.containerHighlight.textContent = '';
         if (this.containerInfo) {
             this.containerInfo.style.display = 'none';
         }

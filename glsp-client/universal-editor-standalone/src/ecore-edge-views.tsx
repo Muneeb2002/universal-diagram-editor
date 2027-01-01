@@ -2,12 +2,14 @@
  * @author Abigail Sotomayor <s205720@dtu.dk>
  */
 /** @jsx svg */
-import { GEdge, PolylineEdgeView, RenderingContext } from '@eclipse-glsp/client';
-import { svg } from '@eclipse-glsp/sprotty';
+import { EditorContextService, GEdge, PolylineEdgeView, RenderingContext } from '@eclipse-glsp/client';
+import { IActionDispatcher, on, setAttr, svg, TYPES } from '@eclipse-glsp/sprotty';
 import type { Point } from '@eclipse-glsp/sprotty';
-import { injectable } from 'inversify';
+import { inject, injectable } from 'inversify';
 import { VNode } from 'snabbdom';
 import type { EcoreInstanceEdge } from './metamodel-diagram-module';
+import { dragInstanceRoute, getRouteCorners, getSegmentDragAxis } from './instance-edge-routing';
+import { InstanceRouteKeys } from './instance-route-keys';
 
 interface EdgeShapeStyle {
     stroke?: string;
@@ -21,6 +23,10 @@ interface EdgeShapeStyle {
  */
 @injectable()
 export class EcoreEdgeView extends PolylineEdgeView {
+    @inject(TYPES.IActionDispatcher) protected dispatcher: IActionDispatcher;
+    @inject(EditorContextService) protected editor: EditorContextService;
+    @inject(InstanceRouteKeys) protected routeKeys: InstanceRouteKeys;
+
     override render(edge: GEdge, context: RenderingContext, args?: any): VNode | undefined {
         const vnode = super.render(edge, context, args);
 
@@ -36,6 +42,11 @@ export class EcoreEdgeView extends PolylineEdgeView {
                 vnode.data!.attrs['data-edge-type'] = 'instance';
                 const instanceId = (edge as EcoreInstanceEdge).args?.instanceId;
                 if (typeof instanceId === 'string') vnode.data!.attrs['data-instance-id'] = instanceId;
+                if (context.targetKind === 'main' && !this.editor.isReadonly) {
+                    setAttr(vnode, 'data-route-edge-id', edge.id);
+                    setAttr(vnode, 'tabindex', -1);
+                    on(vnode, 'click', event => this.routeKeys.focusLine(event as MouseEvent));
+                }
             }
         }
 
@@ -60,6 +71,7 @@ export class EcoreEdgeView extends PolylineEdgeView {
         const attrs: any = { d: path, fill: 'none' };
 
         if (edge.type === 'edge:instance') {
+            attrs['data-route-line'] = '';
             const style = this.getEdgeShapeStyle(edge);
             const stroke = style.stroke || '#444';
             const strokeWidth = style.strokeWidth !== undefined ? style.strokeWidth : 2;
@@ -112,8 +124,90 @@ export class EcoreEdgeView extends PolylineEdgeView {
                 }
             }
         }
+        if (type === 'edge:instance' && context.targetKind === 'main' && !this.editor.isReadonly) {
+            if (segments.length >= 2 && (edge as any).shapeConfig?.type !== 'custom-svg') {
+                const zoom = Math.max(0.01, Number((edge.root as { zoom?: number }).zoom) || 1);
+                const hitArea = this.renderRouteHitArea(segments, 8 / zoom);
+                if (hitArea) additionals.push(hitArea);
+            }
+            if (edge.selected) additionals.push(...this.renderInstanceRouteHandles(edge as EcoreInstanceEdge, segments));
+        }
 
         return additionals;
+    }
+
+    private renderRouteHitArea(segments: Point[], inset: number): VNode | undefined {
+        const points = [...segments];
+        const trim = (): void => {
+            let remaining = inset;
+            while (points.length > 1) {
+                const from = points[0];
+                const to = points[1];
+                const length = Math.hypot(to.x - from.x, to.y - from.y);
+                if (length > remaining) {
+                    points[0] = { x: from.x + (to.x - from.x) * remaining / length, y: from.y + (to.y - from.y) * remaining / length };
+                    break;
+                }
+                points.shift();
+                remaining -= length;
+            }
+        };
+        // Leave the connection points and small endpoint shapes easy to select.
+        trim();
+        points.reverse();
+        trim();
+        if (points.length < 2) return undefined;
+        const path = points.reverse().map(({ x, y }, index) => `${index === 0 ? 'M' : 'L'} ${x},${y}`).join(' ');
+        return <path class-instance-route-hit={true} data-route-line="" d={path} />;
+    }
+
+    private renderInstanceRouteHandles(edge: EcoreInstanceEdge, segments: Point[]): VNode[] {
+        const points = getRouteCorners(segments);
+        const zoom = Math.max(0.01, Number((edge.root as { zoom?: number }).zoom) || 1);
+        const handles: VNode[] = [];
+        for (let index = 0; index < points.length - 1; index++) {
+            const from = points[index];
+            const to = points[index + 1];
+            const axis = getSegmentDragAxis(from, to);
+            if (!axis || Math.hypot(to.x - from.x, to.y - from.y) * zoom < 14) continue;
+            const point = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 };
+            const handle = <circle key={`segment-${index}`} class-instance-route-handle={true} cx={point.x} cy={point.y} r={5 / zoom}>
+                <title>Drag to move the segment. Press Enter to add a break.</title>
+            </circle>;
+            setAttr(handle, 'data-route-segment', axis);
+            setAttr(handle, 'tabindex', 0);
+            setAttr(handle, 'aria-label', 'Arrow segment. Press Enter to add a break.');
+            on(handle, 'pointerdown', event => {
+                if ((event as PointerEvent).button !== 0) return;
+                (event.target as SVGElement).focus({ preventScroll: true });
+                dragInstanceRoute(event as PointerEvent, edge, points, index, axis, this.dispatcher);
+            });
+            handles.push(handle);
+        }
+        for (const point of points.slice(1, -1)) {
+            const index = point.pointIndex;
+            if (index === undefined || edge.previewBends) continue;
+            const halfSize = 4 / zoom;
+            const handle = <rect key={`break-${index}`} class-instance-route-break={true}
+                x={point.x - halfSize} y={point.y - halfSize} width={2 * halfSize} height={2 * halfSize}>
+                <title>Press Delete or Backspace to remove this break.</title>
+            </rect>;
+            setAttr(handle, 'data-route-break', index);
+            setAttr(handle, 'tabindex', 0);
+            setAttr(handle, 'aria-label', 'Arrow break. Press Delete or Backspace to remove.');
+            on(handle, 'pointerdown', event => {
+                if ((event as PointerEvent).button !== 0) return;
+                event.preventDefault();
+                event.stopPropagation();
+                (event.target as SVGElement).focus({ preventScroll: true });
+            });
+            const focusHandle = (vnode: VNode): void =>
+                this.routeKeys.focusNewBreak(vnode.elm as SVGElement, edge.id, index, point);
+            handle.data ??= {};
+            handle.data.hook = { insert: focusHandle, postpatch: (_: VNode, vnode: VNode) => focusHandle(vnode) };
+            handles.push(handle);
+        }
+        return handles;
     }
 
     private createArrowForEdge(edge: GEdge, from: Point, to: Point, direction: 'start' | 'end', style: EdgeShapeStyle = {}): VNode | undefined {

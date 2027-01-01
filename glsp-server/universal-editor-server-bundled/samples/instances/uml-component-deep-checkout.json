@@ -1,0 +1,1403 @@
+{
+  "metamodelKey": "uml-component",
+  "rootInstances": [
+    "CheckoutArchitecture"
+  ],
+  "instances": [
+    {
+      "id": "CheckoutArchitecture",
+      "eClassName": "ComponentDiagram",
+      "metamodelKey": "uml-component",
+      "attributes": {
+        "name": "Checkout component architecture"
+      },
+      "references": {
+        "components": [
+          "CheckoutPlatform",
+          "TelemetrySink"
+        ],
+        "interfaces": [
+          "CheckoutAPI",
+          "StoreAPI",
+          "PaymentAPI",
+          "BitStream"
+        ],
+        "dependencies": [
+          "PlatformUsesTelemetry"
+        ],
+        "realizations": [
+          "PlatformRealizesCheckout"
+        ]
+      },
+      "hidden": true,
+      "isRoot": true
+    },
+    {
+      "id": "CheckoutPlatform",
+      "eClassName": "Component",
+      "metamodelKey": "uml-component",
+      "attributes": {
+        "name": "Checkout Platform",
+        "responsibility": "Coordinates customers, ordering and payment."
+      },
+      "references": {
+        "ownedComponents": [
+          "OrderProcessing",
+          "WebUI"
+        ],
+        "ports": [
+          "CheckoutPlatformCheckoutIn"
+        ],
+        "connectors": [
+          "CheckoutPlatformDelegates",
+          "WebUIAssembly"
+        ]
+      },
+      "position": {
+        "x": 291,
+        "y": 51
+      },
+      "size": {
+        "width": 898,
+        "height": 488.04347826086956
+      },
+      "nameLabelPosition": {
+        "x": 31.430000000000003,
+        "y": 19.033695652173915
+      },
+      "nameLabelStyle": {
+        "fontSize": 21.552
+      }
+    },
+    {
+      "id": "OrderProcessing",
+      "eClassName": "Component",
+      "metamodelKey": "uml-component",
+      "attributes": {
+        "name": "Order Processing",
+        "responsibility": "Owns order intake and payment orchestration."
+      },
+      "references": {
+        "ownedComponents": [
+          "CheckoutService",
+          "OrderStore"
+        ],
+        "ports": [
+          "OrderProcessingCheckoutIn",
+          "OrderProcessingProvidesCheckoutAPI"
+        ],
+        "connectors": [
+          "OrderProcessingDelegates",
+          "OrderStoreAssembly"
+        ]
+      },
+      "position": {
+        "x": 46.696,
+        "y": 87.84782608695652
+      },
+      "size": {
+        "width": 682.48,
+        "height": 370.9130434782609
+      },
+      "nameLabelPosition": {
+        "x": 23.886800000000004,
+        "y": 14.465608695652174
+      },
+      "nameLabelStyle": {
+        "fontSize": 16.37952
+      }
+    },
+    {
+      "id": "CheckoutService",
+      "eClassName": "Component",
+      "metamodelKey": "uml-component",
+      "attributes": {
+        "name": "Checkout Service",
+        "responsibility": "Validates carts and submits payment requests."
+      },
+      "references": {
+        "ownedComponents": [
+          "Payments",
+          "CartValidation"
+        ],
+        "ports": [
+          "CheckoutServiceCheckoutIn",
+          "CheckoutServiceRequiresStoreAPI"
+        ],
+        "connectors": [
+          "CheckoutServiceDelegates"
+        ]
+      },
+      "position": {
+        "x": 35.48896,
+        "y": 66.76434782608696
+      },
+      "size": {
+        "width": 518.6848,
+        "height": 281.8939130434783
+      },
+      "nameLabelPosition": {
+        "x": 18.153968000000003,
+        "y": 10.993862608695652
+      },
+      "nameLabelStyle": {
+        "fontSize": 12.4484352
+      }
+    },
+    {
+      "id": "Payments",
+      "eClassName": "Component",
+      "metamodelKey": "uml-component",
+      "attributes": {
+        "name": "Payments",
+        "responsibility": "Routes payment operations to the appropriate gateway."
+      },
+      "references": {
+        "ownedComponents": [
+          "Authorization",
+          "GatewayClient"
+        ],
+        "ports": [
+          "PaymentsCheckoutIn"
+        ],
+        "connectors": [
+          "PaymentsDelegates",
+          "GatewayClientAssembly"
+        ]
+      },
+      "position": {
+        "x": 26.971609599999997,
+        "y": 50.74090434782609
+      },
+      "size": {
+        "width": 394.200448,
+        "height": 214.23937391304347
+      },
+      "nameLabelPosition": {
+        "x": 13.797015680000001,
+        "y": 8.355335582608696
+      },
+      "nameLabelStyle": {
+        "fontSize": 9.460810752
+      }
+    },
+    {
+      "id": "Authorization",
+      "eClassName": "Component",
+      "metamodelKey": "uml-component",
+      "attributes": {
+        "name": "Authorization",
+        "responsibility": "Coordinates payment authorization and the risk decision."
+      },
+      "references": {
+        "ownedComponents": [
+          "RiskEvaluation",
+          "DecisionCache"
+        ],
+        "ports": [
+          "AuthorizationCheckoutIn",
+          "AuthorizationRequiresPaymentAPI"
+        ],
+        "connectors": []
+      },
+      "position": {
+        "x": 20.498423296,
+        "y": 38.563087304347825
+      },
+      "size": {
+        "width": 299.59234048,
+        "height": 162.82192417391306
+      },
+      "nameLabelPosition": {
+        "x": 10.485731916800002,
+        "y": 6.35005504278261
+      },
+      "nameLabelStyle": {
+        "fontSize": 7.19021617152
+      }
+    },
+    {
+      "id": "RiskEvaluation",
+      "eClassName": "Component",
+      "metamodelKey": "uml-component",
+      "attributes": {
+        "name": "Risk Evaluation",
+        "responsibility": "Evaluates evidence for a payment decision."
+      },
+      "references": {
+        "ownedComponents": [
+          "FraudDetection"
+        ],
+        "ports": [],
+        "connectors": []
+      },
+      "position": {
+        "x": 15.57880170496,
+        "y": 29.30794635130435
+      },
+      "size": {
+        "width": 227.6901787648,
+        "height": 123.74466237217392
+      },
+      "nameLabelPosition": {
+        "x": 7.969156256768001,
+        "y": 4.8260418325147825
+      },
+      "nameLabelStyle": {
+        "fontSize": 5.4645642903552005
+      }
+    },
+    {
+      "id": "FraudDetection",
+      "eClassName": "Component",
+      "metamodelKey": "uml-component",
+      "attributes": {
+        "name": "Fraud Detection",
+        "responsibility": "Runs the fraud scoring pipeline."
+      },
+      "references": {
+        "ownedComponents": [
+          "ScoringPipeline",
+          "RuleStore"
+        ],
+        "ports": [],
+        "connectors": []
+      },
+      "position": {
+        "x": 11.8398892957696,
+        "y": 22.274039226991306
+      },
+      "size": {
+        "width": 173.04453586124802,
+        "height": 94.04594340285219
+      },
+      "nameLabelPosition": {
+        "x": 6.056558755143682,
+        "y": 3.667791792711235
+      },
+      "nameLabelStyle": {
+        "fontSize": 4.153068860669952
+      }
+    },
+    {
+      "id": "ScoringPipeline",
+      "eClassName": "Component",
+      "metamodelKey": "uml-component",
+      "attributes": {
+        "name": "Scoring Pipeline",
+        "responsibility": "Prepares signals for the scoring model."
+      },
+      "references": {
+        "ownedComponents": [
+          "FeatureEngine"
+        ],
+        "ports": [],
+        "connectors": []
+      },
+      "position": {
+        "x": 8.998315864784896,
+        "y": 16.928269812513392
+      },
+      "size": {
+        "width": 131.5138472545485,
+        "height": 71.47491698616766
+      },
+      "nameLabelPosition": {
+        "x": 4.602984653909198,
+        "y": 2.7875217624605386
+      },
+      "nameLabelStyle": {
+        "fontSize": 3.156332334109164
+      }
+    },
+    {
+      "id": "FeatureEngine",
+      "eClassName": "Component",
+      "metamodelKey": "uml-component",
+      "attributes": {
+        "name": "Feature Engine",
+        "responsibility": "Computes structured model features."
+      },
+      "references": {
+        "ownedComponents": [
+          "DeviceSignals",
+          "GeoLookup"
+        ],
+        "ports": [],
+        "connectors": []
+      },
+      "position": {
+        "x": 6.838720057236522,
+        "y": 12.865485057510178
+      },
+      "size": {
+        "width": 99.95052391345686,
+        "height": 54.32093690948743
+      },
+      "nameLabelPosition": {
+        "x": 3.4982683369709906,
+        "y": 2.1185165394700096
+      },
+      "nameLabelStyle": {
+        "fontSize": 2.3988125739229647
+      }
+    },
+    {
+      "id": "DeviceSignals",
+      "eClassName": "Component",
+      "metamodelKey": "uml-component",
+      "attributes": {
+        "name": "Device Signals",
+        "responsibility": "Normalizes device evidence."
+      },
+      "references": {
+        "ownedComponents": [
+          "FingerprintDecoder"
+        ],
+        "ports": [],
+        "connectors": []
+      },
+      "position": {
+        "x": 5.197427243499757,
+        "y": 9.777768643707736
+      },
+      "size": {
+        "width": 75.96239817422722,
+        "height": 41.28391205121044
+      },
+      "nameLabelPosition": {
+        "x": 2.658683936097953,
+        "y": 1.6100725699972074
+      },
+      "nameLabelStyle": {
+        "fontSize": 1.8230975561814533
+      }
+    },
+    {
+      "id": "FingerprintDecoder",
+      "eClassName": "Component",
+      "metamodelKey": "uml-component",
+      "attributes": {
+        "name": "Fingerprint Decoder",
+        "responsibility": "Parses an encoded device fingerprint."
+      },
+      "references": {
+        "ownedComponents": [
+          "ByteReader",
+          "Checksum"
+        ],
+        "ports": [],
+        "connectors": []
+      },
+      "position": {
+        "x": 3.950044705059815,
+        "y": 7.431104169217879
+      },
+      "size": {
+        "width": 57.731422612412686,
+        "height": 31.375773158919937
+      },
+      "nameLabelPosition": {
+        "x": 2.020599791434444,
+        "y": 1.2236551531978777
+      },
+      "nameLabelStyle": {
+        "fontSize": 1.3855541426979046
+      }
+    },
+    {
+      "id": "ByteReader",
+      "eClassName": "Component",
+      "metamodelKey": "uml-component",
+      "attributes": {
+        "name": "Byte Reader",
+        "responsibility": "Reads fingerprint bytes in sequence."
+      },
+      "references": {
+        "ownedComponents": [
+          "BitParser",
+          "BitCursor"
+        ],
+        "ports": [
+          "ReadBits"
+        ],
+        "connectors": []
+      },
+      "position": {
+        "x": 3.0020339758454595,
+        "y": 5.647639168605589
+      },
+      "size": {
+        "width": 43.87588118543364,
+        "height": 23.84558760077915
+      },
+      "nameLabelPosition": {
+        "x": 1.5356558414901775,
+        "y": 0.9299779164303869
+      },
+      "nameLabelStyle": {
+        "fontSize": 1.2
+      }
+    },
+    {
+      "id": "BitParser",
+      "eClassName": "Component",
+      "metamodelKey": "uml-component",
+      "attributes": {
+        "name": "Bit Parser",
+        "responsibility": "Decodes individual bits and field flags."
+      },
+      "references": {
+        "ownedComponents": [],
+        "ports": [
+          "BitInput",
+          "BitFlags"
+        ],
+        "connectors": []
+      },
+      "position": {
+        "x": 2.281545821642549,
+        "y": 4.2922057681402475
+      },
+      "size": {
+        "width": 33.34566970092957,
+        "height": 18.122646576592157
+      },
+      "nameLabelPosition": {
+        "x": 1.167098439532535,
+        "y": 0.7067832164870941
+      },
+      "nameLabelStyle": {
+        "fontSize": 1.2
+      }
+    },
+    {
+      "id": "WebUI",
+      "eClassName": "Component",
+      "metamodelKey": "uml-component",
+      "attributes": {
+        "name": "Web UI",
+        "responsibility": "Presents the checkout form."
+      },
+      "references": {
+        "ownedComponents": [],
+        "ports": [
+          "WebUIRequiresCheckoutAPI"
+        ],
+        "connectors": []
+      },
+      "position": {
+        "x": 767.79,
+        "y": 231.33260869565217
+      },
+      "size": {
+        "width": 107.75999999999999,
+        "height": 58.56521739130434
+      },
+      "nameLabelPosition": {
+        "x": 9.6984,
+        "y": 18.155217391304344
+      },
+      "nameLabelStyle": {
+        "fontSize": 8.081999999999999
+      }
+    },
+    {
+      "id": "OrderStore",
+      "eClassName": "Component",
+      "metamodelKey": "uml-component",
+      "attributes": {
+        "name": "Order Store",
+        "responsibility": "Stores pending and submitted orders."
+      },
+      "references": {
+        "ownedComponents": [],
+        "ports": [
+          "OrderStoreProvidesStoreAPI"
+        ],
+        "connectors": []
+      },
+      "position": {
+        "x": 583.5204,
+        "y": 175.81278260869564
+      },
+      "size": {
+        "width": 81.8976,
+        "height": 44.5095652173913
+      },
+      "nameLabelPosition": {
+        "x": 7.370784,
+        "y": 13.797965217391303
+      },
+      "nameLabelStyle": {
+        "fontSize": 6.14232
+      }
+    },
+    {
+      "id": "CartValidation",
+      "eClassName": "Component",
+      "metamodelKey": "uml-component",
+      "attributes": {
+        "name": "Cart Check",
+        "responsibility": "Checks order totals and product availability."
+      },
+      "references": {
+        "ownedComponents": [],
+        "ports": [],
+        "connectors": []
+      },
+      "position": {
+        "x": 443.475504,
+        "y": 133.6177147826087
+      },
+      "size": {
+        "width": 62.242176,
+        "height": 33.82726956521739
+      },
+      "nameLabelPosition": {
+        "x": 5.601795839999999,
+        "y": 10.486453565217392
+      },
+      "nameLabelStyle": {
+        "fontSize": 4.6681631999999995
+      }
+    },
+    {
+      "id": "GatewayClient",
+      "eClassName": "Component",
+      "metamodelKey": "uml-component",
+      "attributes": {
+        "name": "Gateway I/O",
+        "responsibility": "Handles gateway requests and responses."
+      },
+      "references": {
+        "ownedComponents": [],
+        "ports": [
+          "GatewayClientProvidesPaymentAPI"
+        ],
+        "connectors": []
+      },
+      "position": {
+        "x": 337.04138303999997,
+        "y": 101.54946323478259
+      },
+      "size": {
+        "width": 47.304053759999995,
+        "height": 25.708724869565216
+      },
+      "nameLabelPosition": {
+        "x": 4.257364838399999,
+        "y": 7.969704709565217
+      },
+      "nameLabelStyle": {
+        "fontSize": 3.5478040319999997
+      }
+    },
+    {
+      "id": "DecisionCache",
+      "eClassName": "Component",
+      "metamodelKey": "uml-component",
+      "attributes": {
+        "name": "Decision Cache",
+        "responsibility": "Keeps short-lived authorization decisions."
+      },
+      "references": {
+        "ownedComponents": [],
+        "ports": [],
+        "connectors": []
+      },
+      "position": {
+        "x": 256.1514511104,
+        "y": 77.17759205843478
+      },
+      "size": {
+        "width": 35.9510808576,
+        "height": 19.538630900869563
+      },
+      "nameLabelPosition": {
+        "x": 3.2355972771839996,
+        "y": 6.056975579269564
+      },
+      "nameLabelStyle": {
+        "fontSize": 2.69633106432
+      }
+    },
+    {
+      "id": "RuleStore",
+      "eClassName": "Component",
+      "metamodelKey": "uml-component",
+      "attributes": {
+        "name": "Rule Store",
+        "responsibility": "Supplies active risk rules."
+      },
+      "references": {
+        "ownedComponents": [],
+        "ports": [],
+        "connectors": []
+      },
+      "position": {
+        "x": 147.95307816136705,
+        "y": 44.57777717295193
+      },
+      "size": {
+        "width": 20.76534430334976,
+        "height": 11.28551320834226
+      },
+      "nameLabelPosition": {
+        "x": 1.8688809873014784,
+        "y": 3.4985090945861006
+      },
+      "nameLabelStyle": {
+        "fontSize": 1.557400822751232
+      }
+    },
+    {
+      "id": "GeoLookup",
+      "eClassName": "Component",
+      "metamodelKey": "uml-component",
+      "attributes": {
+        "name": "Geo Lookup",
+        "responsibility": "Normalizes region codes for feature extraction."
+      },
+      "references": {
+        "ownedComponents": [],
+        "ports": [],
+        "connectors": []
+      },
+      "position": {
+        "x": 85.45769794600561,
+        "y": 25.74812409509704
+      },
+      "size": {
+        "width": 11.994062869614822,
+        "height": 6.518512429138491
+      },
+      "nameLabelPosition": {
+        "x": 1.079465658265334,
+        "y": 2.0207388530329324
+      },
+      "nameLabelStyle": {
+        "fontSize": 1.15
+      }
+    },
+    {
+      "id": "Checksum",
+      "eClassName": "Component",
+      "metamodelKey": "uml-component",
+      "attributes": {
+        "name": "Checksum",
+        "responsibility": "Checks the fingerprint payload integrity."
+      },
+      "references": {
+        "ownedComponents": [],
+        "ports": [],
+        "connectors": []
+      },
+      "position": {
+        "x": 49.360366333612845,
+        "y": 14.87211647732805
+      },
+      "size": {
+        "width": 6.927770713489522,
+        "height": 3.7650927790703927
+      },
+      "nameLabelPosition": {
+        "x": 0.6234993642140569,
+        "y": 1.1671787615118216
+      },
+      "nameLabelStyle": {
+        "fontSize": 1.15
+      }
+    },
+    {
+      "id": "BitCursor",
+      "eClassName": "Component",
+      "metamodelKey": "uml-component",
+      "attributes": {
+        "name": "Bit Cursor",
+        "responsibility": "Tracks the current bit offset."
+      },
+      "references": {
+        "ownedComponents": [],
+        "ports": [],
+        "connectors": []
+      },
+      "position": {
+        "x": 37.51387841354576,
+        "y": 11.302808522769316
+      },
+      "size": {
+        "width": 5.265105742252037,
+        "height": 2.8614705120934985
+      },
+      "nameLabelPosition": {
+        "x": 0.4738595168026833,
+        "y": 0.8870558587489845
+      },
+      "nameLabelStyle": {
+        "fontSize": 1.15
+      }
+    },
+    {
+      "id": "TelemetrySink",
+      "eClassName": "Component",
+      "metamodelKey": "uml-component",
+      "attributes": {
+        "name": "Telemetry Sink",
+        "responsibility": "Receives checkout diagnostics."
+      },
+      "references": {
+        "ownedComponents": [],
+        "ports": [],
+        "connectors": []
+      },
+      "position": {
+        "x": 1214,
+        "y": 436
+      },
+      "size": {
+        "width": 136,
+        "height": 73.91304347826087
+      },
+      "nameLabelPosition": {
+        "x": 12.24,
+        "y": 22.91304347826087
+      },
+      "nameLabelStyle": {
+        "fontSize": 10.2
+      }
+    },
+    {
+      "id": "CheckoutAPI",
+      "eClassName": "Interface",
+      "metamodelKey": "uml-component",
+      "attributes": {
+        "name": "Checkout API",
+        "operation": "submit(cart): Order"
+      },
+      "references": {},
+      "position": {
+        "x": 1214,
+        "y": 122.60869565217394
+      },
+      "size": {
+        "width": 128,
+        "height": 52
+      },
+      "nameLabelPosition": {
+        "x": 7,
+        "y": 28
+      },
+      "nameLabelStyle": {
+        "fontSize": 11
+      }
+    },
+    {
+      "id": "StoreAPI",
+      "eClassName": "Interface",
+      "metamodelKey": "uml-component",
+      "attributes": {
+        "name": "Order Store API",
+        "operation": "save(order): void"
+      },
+      "references": {},
+      "position": {
+        "x": 1214,
+        "y": 206
+      },
+      "size": {
+        "width": 128,
+        "height": 52
+      },
+      "nameLabelPosition": {
+        "x": 7,
+        "y": 28
+      },
+      "nameLabelStyle": {
+        "fontSize": 11
+      }
+    },
+    {
+      "id": "PaymentAPI",
+      "eClassName": "Interface",
+      "metamodelKey": "uml-component",
+      "attributes": {
+        "name": "Payments API",
+        "operation": "authorize(total): Decision"
+      },
+      "references": {},
+      "position": {
+        "x": 1214,
+        "y": 280
+      },
+      "size": {
+        "width": 128,
+        "height": 52
+      },
+      "nameLabelPosition": {
+        "x": 7,
+        "y": 28
+      },
+      "nameLabelStyle": {
+        "fontSize": 11
+      }
+    },
+    {
+      "id": "BitStream",
+      "eClassName": "Interface",
+      "metamodelKey": "uml-component",
+      "attributes": {
+        "name": "Bit Stream",
+        "operation": "nextBit(): Boolean"
+      },
+      "references": {},
+      "position": {
+        "x": 1214,
+        "y": 354
+      },
+      "size": {
+        "width": 128,
+        "height": 52
+      },
+      "nameLabelPosition": {
+        "x": 7,
+        "y": 28
+      },
+      "nameLabelStyle": {
+        "fontSize": 11
+      }
+    },
+    {
+      "id": "CheckoutPlatformCheckoutIn",
+      "eClassName": "ProvidedPort",
+      "metamodelKey": "uml-component",
+      "attributes": {},
+      "references": {
+        "contract": "CheckoutAPI"
+      },
+      "position": {
+        "x": -5.5,
+        "y": 360.5326086956522
+      },
+      "size": {
+        "width": 11,
+        "height": 11
+      }
+    },
+    {
+      "id": "OrderProcessingCheckoutIn",
+      "eClassName": "ProvidedPort",
+      "metamodelKey": "uml-component",
+      "attributes": {},
+      "references": {
+        "contract": "CheckoutAPI"
+      },
+      "position": {
+        "x": -5.5,
+        "y": 272.6847826086956
+      },
+      "size": {
+        "width": 11,
+        "height": 11
+      }
+    },
+    {
+      "id": "CheckoutServiceCheckoutIn",
+      "eClassName": "ProvidedPort",
+      "metamodelKey": "uml-component",
+      "attributes": {},
+      "references": {
+        "contract": "CheckoutAPI"
+      },
+      "position": {
+        "x": -5.5,
+        "y": 205.9204347826087
+      },
+      "size": {
+        "width": 11,
+        "height": 11
+      }
+    },
+    {
+      "id": "PaymentsCheckoutIn",
+      "eClassName": "ProvidedPort",
+      "metamodelKey": "uml-component",
+      "attributes": {},
+      "references": {
+        "contract": "CheckoutAPI"
+      },
+      "position": {
+        "x": -4.9275056,
+        "y": 155.75202483478262
+      },
+      "size": {
+        "width": 9.8550112,
+        "height": 9.8550112
+      }
+    },
+    {
+      "id": "AuthorizationCheckoutIn",
+      "eClassName": "ProvidedPort",
+      "metamodelKey": "uml-component",
+      "attributes": {},
+      "references": {
+        "contract": "CheckoutAPI"
+      },
+      "position": {
+        "x": -3.7449042560000003,
+        "y": 118.37153887443479
+      },
+      "size": {
+        "width": 7.489808512000001,
+        "height": 7.489808512000001
+      }
+    },
+    {
+      "id": "CheckoutPlatformDelegates",
+      "eClassName": "DelegationConnector",
+      "metamodelKey": "uml-component",
+      "attributes": {},
+      "references": {
+        "boundary": "CheckoutPlatformCheckoutIn",
+        "internal": "OrderProcessingCheckoutIn"
+      },
+      "connectionAnchors": {
+        "source": {
+          "instanceId": "CheckoutPlatformCheckoutIn",
+          "point": {
+            "x": 1,
+            "y": 0.5
+          }
+        },
+        "target": {
+          "instanceId": "OrderProcessingCheckoutIn",
+          "point": {
+            "x": 0,
+            "y": 0.5
+          }
+        }
+      }
+    },
+    {
+      "id": "OrderProcessingDelegates",
+      "eClassName": "DelegationConnector",
+      "metamodelKey": "uml-component",
+      "attributes": {},
+      "references": {
+        "boundary": "OrderProcessingCheckoutIn",
+        "internal": "CheckoutServiceCheckoutIn"
+      },
+      "connectionAnchors": {
+        "source": {
+          "instanceId": "OrderProcessingCheckoutIn",
+          "point": {
+            "x": 1,
+            "y": 0.5
+          }
+        },
+        "target": {
+          "instanceId": "CheckoutServiceCheckoutIn",
+          "point": {
+            "x": 0,
+            "y": 0.5
+          }
+        }
+      }
+    },
+    {
+      "id": "CheckoutServiceDelegates",
+      "eClassName": "DelegationConnector",
+      "metamodelKey": "uml-component",
+      "attributes": {},
+      "references": {
+        "boundary": "CheckoutServiceCheckoutIn",
+        "internal": "PaymentsCheckoutIn"
+      },
+      "connectionAnchors": {
+        "source": {
+          "instanceId": "CheckoutServiceCheckoutIn",
+          "point": {
+            "x": 1,
+            "y": 0.5
+          }
+        },
+        "target": {
+          "instanceId": "PaymentsCheckoutIn",
+          "point": {
+            "x": 0,
+            "y": 0.5
+          }
+        }
+      }
+    },
+    {
+      "id": "PaymentsDelegates",
+      "eClassName": "DelegationConnector",
+      "metamodelKey": "uml-component",
+      "attributes": {},
+      "references": {
+        "boundary": "PaymentsCheckoutIn",
+        "internal": "AuthorizationCheckoutIn"
+      },
+      "connectionAnchors": {
+        "source": {
+          "instanceId": "PaymentsCheckoutIn",
+          "point": {
+            "x": 1,
+            "y": 0.5
+          }
+        },
+        "target": {
+          "instanceId": "AuthorizationCheckoutIn",
+          "point": {
+            "x": 0,
+            "y": 0.5
+          }
+        }
+      }
+    },
+    {
+      "id": "WebUIRequiresCheckoutAPI",
+      "eClassName": "RequiredPort",
+      "metamodelKey": "uml-component",
+      "attributes": {},
+      "references": {
+        "contract": "CheckoutAPI"
+      },
+      "position": {
+        "x": -1.347,
+        "y": 27.935608695652157
+      },
+      "size": {
+        "width": 2.694,
+        "height": 2.694
+      }
+    },
+    {
+      "id": "OrderProcessingProvidesCheckoutAPI",
+      "eClassName": "ProvidedPort",
+      "metamodelKey": "uml-component",
+      "attributes": {},
+      "references": {
+        "contract": "CheckoutAPI"
+      },
+      "position": {
+        "x": 676.98,
+        "y": 167.26739130434783
+      },
+      "size": {
+        "width": 11,
+        "height": 11
+      }
+    },
+    {
+      "id": "WebUIAssembly",
+      "eClassName": "AssemblyConnector",
+      "metamodelKey": "uml-component",
+      "attributes": {
+        "name": "checkout"
+      },
+      "references": {
+        "required": "WebUIRequiresCheckoutAPI",
+        "provided": "OrderProcessingProvidesCheckoutAPI"
+      },
+      "connectionAnchors": {
+        "source": {
+          "instanceId": "WebUIRequiresCheckoutAPI",
+          "point": {
+            "x": 0,
+            "y": 0.5
+          }
+        },
+        "target": {
+          "instanceId": "OrderProcessingProvidesCheckoutAPI",
+          "point": {
+            "x": 1,
+            "y": 0.5
+          }
+        }
+      },
+      "nameLabelPosition": {
+        "x": 0,
+        "y": -10.776
+      },
+      "nameLabelStyle": {
+        "fontSize": 8.081999999999999
+      }
+    },
+    {
+      "id": "CheckoutServiceRequiresStoreAPI",
+      "eClassName": "RequiredPort",
+      "metamodelKey": "uml-component",
+      "attributes": {},
+      "references": {
+        "contract": "StoreAPI"
+      },
+      "position": {
+        "x": 513.1848,
+        "y": 125.80321739130432
+      },
+      "size": {
+        "width": 11,
+        "height": 11
+      }
+    },
+    {
+      "id": "OrderStoreProvidesStoreAPI",
+      "eClassName": "ProvidedPort",
+      "metamodelKey": "uml-component",
+      "attributes": {},
+      "references": {
+        "contract": "StoreAPI"
+      },
+      "position": {
+        "x": -1.2,
+        "y": 21.05478260869565
+      },
+      "size": {
+        "width": 2.4,
+        "height": 2.4
+      }
+    },
+    {
+      "id": "OrderStoreAssembly",
+      "eClassName": "AssemblyConnector",
+      "metamodelKey": "uml-component",
+      "attributes": {
+        "name": "store"
+      },
+      "references": {
+        "required": "CheckoutServiceRequiresStoreAPI",
+        "provided": "OrderStoreProvidesStoreAPI"
+      },
+      "connectionAnchors": {
+        "source": {
+          "instanceId": "CheckoutServiceRequiresStoreAPI",
+          "point": {
+            "x": 1,
+            "y": 0.5
+          }
+        },
+        "target": {
+          "instanceId": "OrderStoreProvidesStoreAPI",
+          "point": {
+            "x": 0,
+            "y": 0.5
+          }
+        }
+      },
+      "nameLabelPosition": {
+        "x": 0,
+        "y": -8.18976
+      },
+      "nameLabelStyle": {
+        "fontSize": 6.14232
+      }
+    },
+    {
+      "id": "AuthorizationRequiresPaymentAPI",
+      "eClassName": "RequiredPort",
+      "metamodelKey": "uml-component",
+      "attributes": {},
+      "references": {
+        "contract": "PaymentAPI"
+      },
+      "position": {
+        "x": 295.84743622400003,
+        "y": 72.09583410921739
+      },
+      "size": {
+        "width": 7.489808512000001,
+        "height": 7.489808512000001
+      }
+    },
+    {
+      "id": "GatewayClientProvidesPaymentAPI",
+      "eClassName": "ProvidedPort",
+      "metamodelKey": "uml-component",
+      "attributes": {},
+      "references": {
+        "contract": "PaymentAPI"
+      },
+      "position": {
+        "x": -1.2,
+        "y": 11.654362434782614
+      },
+      "size": {
+        "width": 2.4,
+        "height": 2.4
+      }
+    },
+    {
+      "id": "GatewayClientAssembly",
+      "eClassName": "AssemblyConnector",
+      "metamodelKey": "uml-component",
+      "attributes": {
+        "name": "authorize"
+      },
+      "references": {
+        "required": "AuthorizationRequiresPaymentAPI",
+        "provided": "GatewayClientProvidesPaymentAPI"
+      },
+      "connectionAnchors": {
+        "source": {
+          "instanceId": "AuthorizationRequiresPaymentAPI",
+          "point": {
+            "x": 1,
+            "y": 0.5
+          }
+        },
+        "target": {
+          "instanceId": "GatewayClientProvidesPaymentAPI",
+          "point": {
+            "x": 0,
+            "y": 0.5
+          }
+        }
+      },
+      "nameLabelPosition": {
+        "x": 0,
+        "y": -4.730405376
+      },
+      "nameLabelStyle": {
+        "fontSize": 3.5478040319999997
+      }
+    },
+    {
+      "id": "ReadBits",
+      "eClassName": "RequiredPort",
+      "metamodelKey": "uml-component",
+      "attributes": {},
+      "references": {
+        "contract": "BitStream"
+      },
+      "position": {
+        "x": 42.67588118543364,
+        "y": 15.96882307256099
+      },
+      "size": {
+        "width": 2.4,
+        "height": 2.4
+      }
+    },
+    {
+      "id": "BitInput",
+      "eClassName": "ProvidedPort",
+      "metamodelKey": "uml-component",
+      "attributes": {},
+      "references": {
+        "contract": "BitStream"
+      },
+      "position": {
+        "x": -1.2,
+        "y": 7.861323288296078
+      },
+      "size": {
+        "width": 2.4,
+        "height": 2.4
+      }
+    },
+    {
+      "id": "BitFlags",
+      "eClassName": "ProvidedPort",
+      "metamodelKey": "uml-component",
+      "attributes": {},
+      "references": {
+        "contract": "BitStream"
+      },
+      "position": {
+        "x": 32.14566970092957,
+        "y": 7.861323288296078
+      },
+      "size": {
+        "width": 2.4,
+        "height": 2.4
+      }
+    },
+    {
+      "id": "PlatformRealizesCheckout",
+      "eClassName": "InterfaceRealization",
+      "metamodelKey": "uml-component",
+      "attributes": {},
+      "references": {
+        "implementingComponent": "CheckoutPlatform",
+        "contract": "CheckoutAPI"
+      },
+      "connectionAnchors": {
+        "source": {
+          "instanceId": "CheckoutPlatform",
+          "point": {
+            "x": 1,
+            "y": 0.2
+          }
+        },
+        "target": {
+          "instanceId": "CheckoutAPI",
+          "point": {
+            "x": 0,
+            "y": 0.5
+          }
+        }
+      }
+    },
+    {
+      "id": "PlatformUsesTelemetry",
+      "eClassName": "Dependency",
+      "metamodelKey": "uml-component",
+      "attributes": {
+        "name": "«use»"
+      },
+      "references": {
+        "client": "CheckoutPlatform",
+        "supplier": "TelemetrySink"
+      },
+      "connectionAnchors": {
+        "source": {
+          "instanceId": "CheckoutPlatform",
+          "point": {
+            "x": 1,
+            "y": 0.81
+          }
+        },
+        "target": {
+          "instanceId": "TelemetrySink",
+          "point": {
+            "x": 0,
+            "y": 0.5
+          }
+        }
+      },
+      "nameLabelPosition": {
+        "x": 0,
+        "y": -12
+      },
+      "nameLabelStyle": {
+        "fontSize": 10
+      }
+    }
+  ],
+  "diagramTexts": [
+    {
+      "id": "ComponentDiagramTitle",
+      "text": "Checkout architecture · 13 nested component levels",
+      "position": {
+        "x": 291,
+        "y": 17
+      },
+      "textStyle": {
+        "fontSize": 17
+      }
+    },
+    {
+      "id": "PortLegend",
+      "text": "Ports   green = provided, amber = required",
+      "position": {
+        "x": 291,
+        "y": 551
+      },
+      "textStyle": {
+        "fontSize": 11
+      }
+    }
+  ]
+}

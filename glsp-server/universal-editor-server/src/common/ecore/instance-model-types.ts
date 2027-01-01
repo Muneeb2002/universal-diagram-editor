@@ -4,6 +4,7 @@
 import type { DiagramText } from './diagram-text';
 import type { DiagramTextStyle } from './diagram-text-style';
 import type { ConnectionAnchor } from './instance-connection-actions';
+import type { Point } from '@eclipse-glsp/protocol';
 
 export const INSTANCE_NAME_LABEL_TYPE = 'label:instance-name';
 export const DEFAULT_INSTANCE_NAME_POSITION = { x: 5, y: 5 };
@@ -26,7 +27,10 @@ export interface EcoreInstance {
     nameLabelPosition?: { x: number; y: number };
     nameLabelStyle?: DiagramTextStyle;
 
-    connectionAnchors?: { source: ConnectionAnchor; target?: ConnectionAnchor };
+    connectionAnchors?: { source?: ConnectionAnchor; target?: ConnectionAnchor };
+
+    /** Manual bends of an edge in diagram coordinates. */
+    routingPoints?: Point[];
     
     size?: { width: number; height: number };
 

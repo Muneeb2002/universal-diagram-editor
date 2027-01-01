@@ -30,7 +30,7 @@
 }
 
 .instance-connection-port.selected,
-.instance-connecting .instance-connection-port {
+.instance-connection-target > .instance-connection-port[data-port-x] {
     visibility: visible;
 }
 

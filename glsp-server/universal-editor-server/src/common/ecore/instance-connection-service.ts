@@ -1,5 +1,5 @@
 import { injectable, inject } from 'inversify';
-import type { ConnectionAnchor, InstanceConnectionChoice, InstanceConnectionRequest } from './instance-connection-actions';
+import type { ConnectionEndpoint, InstanceConnectionChoice, InstanceConnectionRequest } from './instance-connection-actions';
 import { InstanceModelStorage } from './instance-model-storage';
 import type { EcoreInstance } from './instance-model-types';
 import { MetamodelRegistry } from './metamodel-registry';
@@ -26,8 +26,8 @@ export class InstanceConnectionService {
     private readonly registry: MetamodelRegistry;
 
     getChoices(request: InstanceConnectionRequest): InstanceConnectionChoice[] {
-        const source = this.requireAnchor(request.source);
-        const target = 'instanceId' in request.target ? this.requireAnchor(request.target) : undefined;
+        const source = this.requireEndpoint(request.source);
+        const target = 'instanceId' in request.target ? this.requireEndpoint(request.target) : undefined;
         const flows = this.mappings.getMappings().filter((mapping): mapping is FlowMapping =>
             !mapping.enumAttribute && isFlowMapping(mapping) && this.canCreate(mapping.className, request)
         );
@@ -67,9 +67,9 @@ export class InstanceConnectionService {
     }
 
     private create(request: InstanceConnectionRequest, choice: InstanceConnectionChoice, mapping: FlowMapping, preview: boolean): void {
-        const source = this.requireAnchor(request.source);
-        const targetPin = 'instanceId' in request.target ? request.target : undefined;
-        const existingTarget = targetPin ? this.requireAnchor(targetPin) : undefined;
+        const source = this.requireEndpoint(request.source);
+        const targetEndpoint = 'instanceId' in request.target ? request.target : undefined;
+        const existingTarget = targetEndpoint ? this.requireEndpoint(targetEndpoint) : undefined;
         const targetClass = existingTarget?.eClassName ?? choice.targetClass;
         if (!targetClass || !this.canCreate(mapping.className, request) ||
             !this.acceptsClasses(mapping, source.eClassName, targetClass)) {
@@ -89,7 +89,14 @@ export class InstanceConnectionService {
         });
         this.storage.checkRequiredReferences(edge);
         if (!existingTarget) this.storage.checkRequiredReferences(target);
-        edge.connectionAnchors = { source: request.source, target: targetPin };
+        const sourcePoint = request.source.point;
+        const targetPoint = targetEndpoint?.point;
+        if (sourcePoint || targetPoint) {
+            edge.connectionAnchors = {
+                source: sourcePoint && { instanceId: source.id, point: sourcePoint },
+                target: targetPoint && { instanceId: target.id, point: targetPoint }
+            };
+        }
     }
 
     private canCreate(className: string, request: InstanceConnectionRequest): boolean {
@@ -103,12 +110,20 @@ export class InstanceConnectionService {
         return !mapping || !isFlowMapping(mapping);
     }
 
-    private requireAnchor(anchor: ConnectionAnchor): EcoreInstance {
-        const instance = this.storage.getInstance(anchor.instanceId);
-        const points = instance && this.storage.getInstanceShapeMapping(instance)?.shapeConfig.connectionPoints;
-        if (!instance || instance.hidden || !this.isNodeClass(instance.eClassName) ||
-            !points?.some(point => point.x === anchor.point?.x && point.y === anchor.point?.y)) {
-            throw new Error('That connection point is no longer available.');
+    private requireEndpoint(endpoint: ConnectionEndpoint): EcoreInstance {
+        const instance = this.storage.getInstance(endpoint.instanceId);
+        if (!instance || instance.hidden || !this.isNodeClass(instance.eClassName)) {
+            throw new Error('That element is no longer available for a connection.');
+        }
+        const configured = this.storage.getInstanceShapeMapping(instance)?.shapeConfig.connectionPoints;
+        const points = Array.isArray(configured) ? configured.filter(point => point &&
+            Number.isFinite(point.x) && point.x >= 0 && point.x <= 1 &&
+            Number.isFinite(point.y) && point.y >= 0 && point.y <= 1
+        ) : [];
+        if (endpoint.point === undefined ? points.length > 0 : !points.some(point =>
+            point.x === endpoint.point?.x && point.y === endpoint.point?.y
+        )) {
+            throw new Error('Choose an available connection point on that element.');
         }
         return instance;
     }

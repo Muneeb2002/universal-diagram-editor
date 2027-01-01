@@ -1,0 +1,651 @@
+{
+  "ePackages": [
+    {
+      "name": "uml_sequence",
+      "nsURI": "urn:universal-diagram-editor:uml-sequence",
+      "nsPrefix": "uml_sequence",
+      "eClassifiers": [
+        {
+          "name": "Interaction",
+          "eSuperTypes": [],
+          "eAttributes": [
+            {
+              "name": "name",
+              "eType": {
+                "name": "EString"
+              },
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "lifelines",
+              "eType": {
+                "name": "Lifeline"
+              },
+              "lowerBound": 0,
+              "upperBound": -1,
+              "containment": true,
+              "container": false,
+              "unique": true,
+              "ordered": true
+            },
+            {
+              "name": "messages",
+              "eType": {
+                "name": "Message"
+              },
+              "lowerBound": 0,
+              "upperBound": -1,
+              "containment": true,
+              "container": false,
+              "unique": true,
+              "ordered": true
+            },
+            {
+              "name": "combinedFragments",
+              "eType": {
+                "name": "CombinedFragment"
+              },
+              "lowerBound": 0,
+              "upperBound": -1,
+              "containment": true,
+              "container": false,
+              "unique": true,
+              "ordered": true
+            },
+            {
+              "name": "formalGates",
+              "eType": {
+                "name": "Gate"
+              },
+              "lowerBound": 0,
+              "upperBound": -1,
+              "containment": true,
+              "container": false,
+              "unique": true,
+              "ordered": true
+            }
+          ]
+        },
+        {
+          "name": "Lifeline",
+          "eSuperTypes": [],
+          "eAttributes": [
+            {
+              "name": "name",
+              "eType": {
+                "name": "EString"
+              },
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "occurrences",
+              "eType": {
+                "name": "OccurrenceSpecification"
+              },
+              "lowerBound": 0,
+              "upperBound": -1,
+              "containment": true,
+              "container": false,
+              "unique": true,
+              "ordered": true
+            },
+            {
+              "name": "executions",
+              "eType": {
+                "name": "ExecutionSpecification"
+              },
+              "lowerBound": 0,
+              "upperBound": -1,
+              "containment": true,
+              "container": false,
+              "unique": true,
+              "ordered": true
+            }
+          ]
+        },
+        {
+          "name": "OccurrenceSpecification",
+          "abstract": true,
+          "eSuperTypes": [],
+          "eAttributes": [],
+          "eReferences": []
+        },
+        {
+          "name": "MessageEnd",
+          "abstract": true,
+          "eSuperTypes": [],
+          "eAttributes": [],
+          "eReferences": []
+        },
+        {
+          "name": "MessageOccurrenceSpecification",
+          "eSuperTypes": [
+            {
+              "name": "OccurrenceSpecification"
+            },
+            {
+              "name": "MessageEnd"
+            }
+          ],
+          "eAttributes": [],
+          "eReferences": []
+        },
+        {
+          "name": "ExecutionOccurrenceSpecification",
+          "eSuperTypes": [
+            {
+              "name": "OccurrenceSpecification"
+            }
+          ],
+          "eAttributes": [],
+          "eReferences": [
+            {
+              "name": "execution",
+              "eType": {
+                "name": "ExecutionSpecification"
+              },
+              "lowerBound": 1,
+              "upperBound": 1,
+              "containment": false,
+              "container": false,
+              "unique": true,
+              "ordered": false
+            }
+          ]
+        },
+        {
+          "name": "DestructionOccurrenceSpecification",
+          "eSuperTypes": [
+            {
+              "name": "MessageOccurrenceSpecification"
+            }
+          ],
+          "eAttributes": [],
+          "eReferences": []
+        },
+        {
+          "name": "Gate",
+          "eSuperTypes": [
+            {
+              "name": "MessageEnd"
+            }
+          ],
+          "eAttributes": [
+            {
+              "name": "name",
+              "eType": {
+                "name": "EString"
+              },
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false
+            }
+          ],
+          "eReferences": []
+        },
+        {
+          "name": "ExecutionSpecification",
+          "abstract": true,
+          "eSuperTypes": [],
+          "eAttributes": [],
+          "eReferences": [
+            {
+              "name": "start",
+              "eType": {
+                "name": "OccurrenceSpecification"
+              },
+              "lowerBound": 1,
+              "upperBound": 1,
+              "containment": false,
+              "container": false,
+              "unique": true,
+              "ordered": false
+            },
+            {
+              "name": "finish",
+              "eType": {
+                "name": "OccurrenceSpecification"
+              },
+              "lowerBound": 1,
+              "upperBound": 1,
+              "containment": false,
+              "container": false,
+              "unique": true,
+              "ordered": false
+            }
+          ]
+        },
+        {
+          "name": "BehaviorExecutionSpecification",
+          "eSuperTypes": [
+            {
+              "name": "ExecutionSpecification"
+            }
+          ],
+          "eAttributes": [
+            {
+              "name": "behavior",
+              "eType": {
+                "name": "EString"
+              },
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false
+            }
+          ],
+          "eReferences": []
+        },
+        {
+          "name": "CombinedFragment",
+          "eSuperTypes": [],
+          "eAttributes": [
+            {
+              "name": "name",
+              "eType": {
+                "name": "EString"
+              },
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false
+            },
+            {
+              "name": "interactionOperator",
+              "eType": {
+                "name": "InteractionOperatorKind"
+              },
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "operands",
+              "eType": {
+                "name": "InteractionOperand"
+              },
+              "lowerBound": 1,
+              "upperBound": -1,
+              "containment": true,
+              "container": false,
+              "unique": true,
+              "ordered": true
+            },
+            {
+              "name": "covered",
+              "eType": {
+                "name": "Lifeline"
+              },
+              "lowerBound": 0,
+              "upperBound": -1,
+              "containment": false,
+              "container": false,
+              "unique": true,
+              "ordered": true
+            }
+          ]
+        },
+        {
+          "name": "InteractionOperand",
+          "eSuperTypes": [],
+          "eAttributes": [
+            {
+              "name": "name",
+              "eType": {
+                "name": "EString"
+              },
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false
+            },
+            {
+              "name": "guard",
+              "eType": {
+                "name": "EString"
+              },
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "occurrences",
+              "eType": {
+                "name": "OccurrenceSpecification"
+              },
+              "lowerBound": 0,
+              "upperBound": -1,
+              "containment": false,
+              "container": false,
+              "unique": true,
+              "ordered": true
+            },
+            {
+              "name": "combinedFragments",
+              "eType": {
+                "name": "CombinedFragment"
+              },
+              "lowerBound": 0,
+              "upperBound": -1,
+              "containment": true,
+              "container": false,
+              "unique": true,
+              "ordered": true
+            }
+          ]
+        },
+        {
+          "name": "Message",
+          "abstract": true,
+          "eSuperTypes": [],
+          "eAttributes": [
+            {
+              "name": "name",
+              "eType": {
+                "name": "EString"
+              },
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "sendEvent",
+              "eType": {
+                "name": "MessageEnd"
+              },
+              "lowerBound": 1,
+              "upperBound": 1,
+              "containment": false,
+              "container": false,
+              "unique": true,
+              "ordered": false
+            },
+            {
+              "name": "receiveEvent",
+              "eType": {
+                "name": "MessageEnd"
+              },
+              "lowerBound": 1,
+              "upperBound": 1,
+              "containment": false,
+              "container": false,
+              "unique": true,
+              "ordered": false
+            }
+          ]
+        },
+        {
+          "name": "SynchronousCall",
+          "eSuperTypes": [
+            {
+              "name": "Message"
+            }
+          ],
+          "eAttributes": [],
+          "eReferences": []
+        },
+        {
+          "name": "AsynchronousSignal",
+          "eSuperTypes": [
+            {
+              "name": "Message"
+            }
+          ],
+          "eAttributes": [],
+          "eReferences": []
+        },
+        {
+          "name": "ReplyMessage",
+          "eSuperTypes": [
+            {
+              "name": "Message"
+            }
+          ],
+          "eAttributes": [],
+          "eReferences": []
+        },
+        {
+          "name": "DeleteMessage",
+          "eSuperTypes": [
+            {
+              "name": "Message"
+            }
+          ],
+          "eAttributes": [],
+          "eReferences": []
+        },
+        {
+          "name": "InteractionOperatorKind",
+          "eLiterals": [
+            {
+              "name": "alt",
+              "value": 0
+            },
+            {
+              "name": "opt",
+              "value": 1
+            },
+            {
+              "name": "loop",
+              "value": 2
+            },
+            {
+              "name": "par",
+              "value": 3
+            },
+            {
+              "name": "break",
+              "value": 4
+            },
+            {
+              "name": "critical",
+              "value": 5
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "diagramPositions": {
+    "Interaction": {
+      "position": {
+        "x": 295,
+        "y": 45
+      },
+      "size": {
+        "width": 205,
+        "height": 115
+      }
+    },
+    "Lifeline": {
+      "position": {
+        "x": 295,
+        "y": 190
+      },
+      "size": {
+        "width": 190,
+        "height": 105
+      }
+    },
+    "CombinedFragment": {
+      "position": {
+        "x": 295,
+        "y": 351
+      },
+      "size": {
+        "width": 240,
+        "height": 115
+      }
+    },
+    "InteractionOperand": {
+      "position": {
+        "x": 295,
+        "y": 501
+      },
+      "size": {
+        "width": 230,
+        "height": 115
+      }
+    },
+    "InteractionOperatorKind": {
+      "position": {
+        "x": 560,
+        "y": 466
+      },
+      "size": {
+        "width": 220,
+        "height": 145
+      }
+    },
+    "Gate": {
+      "position": {
+        "x": 525,
+        "y": 153
+      },
+      "size": {
+        "width": 158,
+        "height": 100
+      }
+    },
+    "MessageEnd": {
+      "position": {
+        "x": 525,
+        "y": 48
+      },
+      "size": {
+        "width": 185,
+        "height": 100
+      }
+    },
+    "OccurrenceSpecification": {
+      "position": {
+        "x": 560,
+        "y": 253
+      },
+      "size": {
+        "width": 235,
+        "height": 105
+      }
+    },
+    "MessageOccurrenceSpecification": {
+      "position": {
+        "x": 610,
+        "y": 361
+      },
+      "size": {
+        "width": 268,
+        "height": 105
+      }
+    },
+    "DestructionOccurrenceSpecification": {
+      "position": {
+        "x": 787,
+        "y": 517
+      },
+      "size": {
+        "width": 282,
+        "height": 105
+      }
+    },
+    "ExecutionOccurrenceSpecification": {
+      "position": {
+        "x": 850,
+        "y": 408
+      },
+      "size": {
+        "width": 270,
+        "height": 108
+      }
+    },
+    "ExecutionSpecification": {
+      "position": {
+        "x": 917,
+        "y": 240
+      },
+      "size": {
+        "width": 205,
+        "height": 105
+      }
+    },
+    "BehaviorExecutionSpecification": {
+      "position": {
+        "x": 1120,
+        "y": 410
+      },
+      "size": {
+        "width": 266,
+        "height": 112
+      }
+    },
+    "Message": {
+      "position": {
+        "x": 800,
+        "y": 48
+      },
+      "size": {
+        "width": 185,
+        "height": 105
+      }
+    },
+    "SynchronousCall": {
+      "position": {
+        "x": 1030,
+        "y": 42
+      },
+      "size": {
+        "width": 185,
+        "height": 100
+      }
+    },
+    "AsynchronousSignal": {
+      "position": {
+        "x": 1205,
+        "y": 99
+      },
+      "size": {
+        "width": 190,
+        "height": 100
+      }
+    },
+    "ReplyMessage": {
+      "position": {
+        "x": 1030,
+        "y": 147
+      },
+      "size": {
+        "width": 170,
+        "height": 100
+      }
+    },
+    "DeleteMessage": {
+      "position": {
+        "x": 1205,
+        "y": 182
+      },
+      "size": {
+        "width": 170,
+        "height": 100
+      }
+    }
+  }
+}

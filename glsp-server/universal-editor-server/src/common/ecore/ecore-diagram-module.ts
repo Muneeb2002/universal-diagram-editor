@@ -2,11 +2,15 @@
  * @author Abigail Sotomayor <s205720@dtu.dk>
  */
 import {
+    ActionDispatcher,
     ActionHandlerConstructor,
     BindingTarget,
+    CommandStack,
+    ComputedBoundsActionHandler,
     DiagramConfiguration,
     GModelDiagramModule,
     GModelFactory,
+    GModelChangeRoutingPointsOperationHandler,
     InstanceMultiBinding,
     ModelState,
     OperationHandlerConstructor,
@@ -21,6 +25,7 @@ import { DynamicEcoreDiagramConfiguration } from './dynamic-ecore-diagram-config
 import { DynamicEcoreGModelFactory } from './dynamic-ecore-gmodel-factory';
 import { EcoreModelStorage } from './ecore-model-storage';
 import { EcoreModelState } from './ecore-model-state';
+import { EcoreComputedBoundsActionHandler } from './handlers/ecore-computed-bounds-action-handler';
 import { CreateDiagramTextOperationHandler } from './handlers/create-diagram-text-operation-handler';
 import { SetDiagramTextStyleOperationHandler } from './handlers/set-diagram-text-style-operation-handler';
 import { EcoreParser } from './ecore-parser';
@@ -62,6 +67,8 @@ import { OperationHandlerRegistry } from '@eclipse-glsp/server';
 import { EcoreCompoundOperationHandler } from './handlers/ecore-compound-operation-handler';
 import { CompoundOperationHandler } from '@eclipse-glsp/server';
 import { DiagramPositionStorage } from './diagram-position-storage';
+import { EcoreCommandStack, EcoreEditHistory, EcoreHistoryDispatcher } from './ecore-edit-history';
+import { EcoreChangeRoutingPointsOperationHandler } from './handlers/ecore-change-routing-points-operation-handler';
 
 @injectable()
 export class EcoreDiagramModule extends GModelDiagramModule {
@@ -85,6 +92,14 @@ export class EcoreDiagramModule extends GModelDiagramModule {
         return DynamicEcoreGModelFactory;
     }
 
+    protected override bindActionDispatcher(): BindingTarget<ActionDispatcher> {
+        return EcoreHistoryDispatcher;
+    }
+
+    protected override bindCommandStack(): BindingTarget<CommandStack> {
+        return EcoreCommandStack;
+    }
+
     protected override configureOperationHandlers(binding: InstanceMultiBinding<OperationHandlerConstructor>): void {
         super.configureOperationHandlers(binding);
 
@@ -92,15 +107,19 @@ export class EcoreDiagramModule extends GModelDiagramModule {
         binding.remove(CompoundOperationHandler);
         binding.add(EcoreCompoundOperationHandler);
         binding.remove(GModelChangeBoundsOperationHandler);
+        binding.remove(GModelChangeRoutingPointsOperationHandler);
 
         binding.add(EcoreDeleteOperationHandler);
         binding.add(EcoreChangeBoundsOperationHandler);
+        binding.add(EcoreChangeRoutingPointsOperationHandler);
         binding.add(CreateDiagramTextOperationHandler);
         binding.add(SetDiagramTextStyleOperationHandler);
     }
 
     protected override configureActionHandlers(binding: InstanceMultiBinding<ActionHandlerConstructor>): void {
         super.configureActionHandlers(binding);
+        binding.remove(ComputedBoundsActionHandler);
+        binding.add(EcoreComputedBoundsActionHandler);
         binding.add(LoadMetamodelActionHandler);
         binding.add(ValidateEcoreSourceActionHandler);
         binding.add(LoadMetamodelResponseHandler);
@@ -149,5 +168,6 @@ export class EcoreDiagramModule extends GModelDiagramModule {
         bind(DiagramPositionStorage).toSelf().inSingletonScope();
         bind(ShapeMappingStorage).toSelf().inSingletonScope();
         bind(InstanceConnectionService).toSelf().inSingletonScope();
+        bind(EcoreEditHistory).toSelf().inSingletonScope();
     }
 }

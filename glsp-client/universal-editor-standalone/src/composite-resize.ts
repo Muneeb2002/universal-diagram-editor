@@ -16,6 +16,35 @@ export interface ResizableComponent extends ComponentBounds, ResizeLinks, Compos
     rotation?: number;
 }
 
+interface GrowthShape extends ResizableComponent {
+    type: string;
+    lineThickness?: number;
+}
+
+export function getLineGrowthAxis(shape: GrowthShape): ResizeDimension | undefined {
+    const rotation = shape.rotation ?? 0;
+    if (shape.type !== 'line' || Math.abs(rotation - Math.round(rotation / 90) * 90) > 1e-6) return undefined;
+    if (isQuarterTurn(rotation)) return shape.growHeightWithComposite ? 'height' : undefined;
+    return shape.growWidthWithComposite ? 'width' : undefined;
+}
+
+export function getVisibleLineHalfLength(width: number, lineThickness = 2): number {
+    return Math.max(0, width / 2 - Math.max(lineThickness, 4));
+}
+
+export function getLineExtension(shape: GrowthShape, center: { x: number; y: number }): { axis: ResizeDimension; amount: number } | undefined {
+    const axis = getLineGrowthAxis(shape);
+    if (!axis) return undefined;
+    const middle = { x: shape.x + shape.width / 2, y: shape.y + shape.height / 2 };
+    const vertical = axis === 'height';
+    const crossOffset = vertical ? center.x - middle.x : center.y - middle.y;
+    if (Math.abs(crossOffset) > 1e-6) return undefined;
+    // Measure against the visible line, which is inset at both ends.
+    const halfLength = getVisibleLineHalfLength(shape.width, shape.lineThickness);
+    const offset = vertical ? center.y - middle.y : center.x - middle.x;
+    return offset > halfLength + 1e-6 ? { axis, amount: offset - halfLength } : undefined;
+}
+
 export const resizeGroupProperty = {
     width: 'widthResizeGroup',
     height: 'heightResizeGroup'

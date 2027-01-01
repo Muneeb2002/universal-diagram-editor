@@ -1,0 +1,1056 @@
+{
+  "metamodelKey": "uml-sequence",
+  "rootInstances": [
+    "Checkout"
+  ],
+  "instances": [
+    {
+      "id": "Checkout",
+      "eClassName": "Interaction",
+      "metamodelKey": "uml-sequence",
+      "attributes": {
+        "name": "sd Checkout"
+      },
+      "references": {
+        "lifelines": [
+          "Shopper",
+          "Web",
+          "CheckoutService",
+          "Payments"
+        ],
+        "messages": [
+          "OpenCheckout",
+          "SubmitOrder",
+          "AuthorizePayment",
+          "AuthorizationResult",
+          "ApprovedResult",
+          "ReceiptReady",
+          "DeclinedResult",
+          "ShowError",
+          "AuditOrder",
+          "ReleaseSession"
+        ],
+        "formalGates": [
+          "AuditGate"
+        ],
+        "combinedFragments": [
+          "AuthorizationOutcome"
+        ]
+      },
+      "position": {
+        "x": 290,
+        "y": 28
+      },
+      "size": {
+        "width": 810,
+        "height": 526
+      },
+      "nameLabelPosition": {
+        "x": 10,
+        "y": 4
+      },
+      "nameLabelStyle": {
+        "fontSize": 13
+      },
+      "isRoot": true
+    },
+    {
+      "id": "Shopper",
+      "eClassName": "Lifeline",
+      "metamodelKey": "uml-sequence",
+      "attributes": {
+        "name": "shopper: Customer"
+      },
+      "references": {
+        "occurrences": [
+          "OpenCheckoutSend",
+          "ReceiptReadyReceive",
+          "ShowErrorReceive"
+        ],
+        "executions": []
+      },
+      "position": {
+        "x": 21,
+        "y": 39
+      },
+      "size": {
+        "width": 128,
+        "height": 466
+      },
+      "nameLabelPosition": {
+        "x": 9,
+        "y": 9
+      },
+      "nameLabelStyle": {
+        "fontSize": 11
+      }
+    },
+    {
+      "id": "Web",
+      "eClassName": "Lifeline",
+      "metamodelKey": "uml-sequence",
+      "attributes": {
+        "name": "web: CheckoutUI"
+      },
+      "references": {
+        "occurrences": [
+          "OpenCheckoutReceive",
+          "SubmitOrderSend",
+          "ApprovedResultReceive",
+          "ReceiptReadySend",
+          "DeclinedResultReceive",
+          "ShowErrorSend"
+        ],
+        "executions": [
+          "WebActivation"
+        ]
+      },
+      "position": {
+        "x": 206,
+        "y": 39
+      },
+      "size": {
+        "width": 128,
+        "height": 466
+      },
+      "nameLabelPosition": {
+        "x": 9,
+        "y": 9
+      },
+      "nameLabelStyle": {
+        "fontSize": 11
+      }
+    },
+    {
+      "id": "CheckoutService",
+      "eClassName": "Lifeline",
+      "metamodelKey": "uml-sequence",
+      "attributes": {
+        "name": "svc: CheckoutService"
+      },
+      "references": {
+        "occurrences": [
+          "SubmitOrderReceive",
+          "AuthorizePaymentSend",
+          "AuthorizationResultReceive",
+          "ApprovedResultSend",
+          "DeclinedResultSend",
+          "AuditOrderSend",
+          "ReleaseSessionSend"
+        ],
+        "executions": [
+          "OrderActivation"
+        ]
+      },
+      "position": {
+        "x": 399,
+        "y": 39
+      },
+      "size": {
+        "width": 128,
+        "height": 466
+      },
+      "nameLabelPosition": {
+        "x": 9,
+        "y": 9
+      },
+      "nameLabelStyle": {
+        "fontSize": 11
+      }
+    },
+    {
+      "id": "Payments",
+      "eClassName": "Lifeline",
+      "metamodelKey": "uml-sequence",
+      "attributes": {
+        "name": "pay: PaymentGateway"
+      },
+      "references": {
+        "occurrences": [
+          "AuthorizePaymentReceive",
+          "AuthorizationResultSend",
+          "ReleaseSessionReceive",
+          "CleanupStarts"
+        ],
+        "executions": [
+          "PaymentActivation",
+          "CleanupActivation"
+        ]
+      },
+      "position": {
+        "x": 589,
+        "y": 39
+      },
+      "size": {
+        "width": 128,
+        "height": 465
+      },
+      "nameLabelPosition": {
+        "x": 9,
+        "y": 9
+      },
+      "nameLabelStyle": {
+        "fontSize": 11
+      }
+    },
+    {
+      "id": "AuthorizationOutcome",
+      "eClassName": "CombinedFragment",
+      "metamodelKey": "uml-sequence",
+      "attributes": {
+        "name": "alt",
+        "interactionOperator": "alt"
+      },
+      "references": {
+        "operands": [
+          "Approved",
+          "Declined"
+        ],
+        "covered": [
+          "Shopper",
+          "Web",
+          "CheckoutService"
+        ]
+      },
+      "position": {
+        "x": 18,
+        "y": 253
+      },
+      "size": {
+        "width": 738,
+        "height": 190
+      },
+      "nameLabelPosition": {
+        "x": 8,
+        "y": 3
+      },
+      "nameLabelStyle": {
+        "fontSize": 12
+      }
+    },
+    {
+      "id": "Approved",
+      "eClassName": "InteractionOperand",
+      "metamodelKey": "uml-sequence",
+      "attributes": {
+        "name": "[authorized]",
+        "guard": "authorized"
+      },
+      "references": {
+        "occurrences": [
+          "ApprovedResultSend",
+          "ApprovedResultReceive",
+          "ReceiptReadySend",
+          "ReceiptReadyReceive"
+        ]
+      },
+      "position": {
+        "x": 6,
+        "y": 25
+      },
+      "size": {
+        "width": 726,
+        "height": 75
+      },
+      "nameLabelPosition": {
+        "x": 9,
+        "y": 6
+      },
+      "nameLabelStyle": {
+        "fontSize": 11
+      }
+    },
+    {
+      "id": "Declined",
+      "eClassName": "InteractionOperand",
+      "metamodelKey": "uml-sequence",
+      "attributes": {
+        "name": "[else]",
+        "guard": "else"
+      },
+      "references": {
+        "occurrences": [
+          "DeclinedResultSend",
+          "DeclinedResultReceive",
+          "ShowErrorSend",
+          "ShowErrorReceive"
+        ]
+      },
+      "position": {
+        "x": 6,
+        "y": 100
+      },
+      "size": {
+        "width": 726,
+        "height": 90
+      },
+      "nameLabelPosition": {
+        "x": 9,
+        "y": 7
+      },
+      "nameLabelStyle": {
+        "fontSize": 11
+      }
+    },
+    {
+      "id": "AuditGate",
+      "eClassName": "Gate",
+      "metamodelKey": "uml-sequence",
+      "attributes": {},
+      "references": {},
+      "position": {
+        "x": 805.5,
+        "y": 463.5
+      },
+      "size": {
+        "width": 9,
+        "height": 9
+      }
+    },
+    {
+      "id": "OpenCheckoutSend",
+      "eClassName": "MessageOccurrenceSpecification",
+      "metamodelKey": "uml-sequence",
+      "attributes": {},
+      "references": {},
+      "position": {
+        "x": 62,
+        "y": 65
+      },
+      "size": {
+        "width": 4,
+        "height": 6
+      }
+    },
+    {
+      "id": "OpenCheckoutReceive",
+      "eClassName": "MessageOccurrenceSpecification",
+      "metamodelKey": "uml-sequence",
+      "attributes": {},
+      "references": {},
+      "position": {
+        "x": 57,
+        "y": 65
+      },
+      "size": {
+        "width": 14,
+        "height": 6
+      }
+    },
+    {
+      "id": "OpenCheckout",
+      "eClassName": "SynchronousCall",
+      "metamodelKey": "uml-sequence",
+      "attributes": {
+        "name": "checkout(cart)"
+      },
+      "references": {
+        "sendEvent": "OpenCheckoutSend",
+        "receiveEvent": "OpenCheckoutReceive"
+      },
+      "nameLabelPosition": {
+        "x": 0,
+        "y": -17
+      },
+      "nameLabelStyle": {
+        "fontSize": 11
+      },
+      "connectionAnchors": {
+        "source": {
+          "instanceId": "OpenCheckoutSend",
+          "point": {
+            "x": 1,
+            "y": 0.5
+          }
+        },
+        "target": {
+          "instanceId": "OpenCheckoutReceive",
+          "point": {
+            "x": 0,
+            "y": 0.5
+          }
+        }
+      }
+    },
+    {
+      "id": "SubmitOrderSend",
+      "eClassName": "MessageOccurrenceSpecification",
+      "metamodelKey": "uml-sequence",
+      "attributes": {},
+      "references": {},
+      "position": {
+        "x": 57,
+        "y": 108
+      },
+      "size": {
+        "width": 14,
+        "height": 6
+      }
+    },
+    {
+      "id": "SubmitOrderReceive",
+      "eClassName": "MessageOccurrenceSpecification",
+      "metamodelKey": "uml-sequence",
+      "attributes": {},
+      "references": {},
+      "position": {
+        "x": 57,
+        "y": 108
+      },
+      "size": {
+        "width": 14,
+        "height": 6
+      }
+    },
+    {
+      "id": "SubmitOrder",
+      "eClassName": "SynchronousCall",
+      "metamodelKey": "uml-sequence",
+      "attributes": {
+        "name": "submit(cart)"
+      },
+      "references": {
+        "sendEvent": "SubmitOrderSend",
+        "receiveEvent": "SubmitOrderReceive"
+      },
+      "nameLabelPosition": {
+        "x": 0,
+        "y": -17
+      },
+      "nameLabelStyle": {
+        "fontSize": 11
+      },
+      "connectionAnchors": {
+        "source": {
+          "instanceId": "SubmitOrderSend",
+          "point": {
+            "x": 1,
+            "y": 0.5
+          }
+        },
+        "target": {
+          "instanceId": "SubmitOrderReceive",
+          "point": {
+            "x": 0,
+            "y": 0.5
+          }
+        }
+      }
+    },
+    {
+      "id": "AuthorizePaymentSend",
+      "eClassName": "MessageOccurrenceSpecification",
+      "metamodelKey": "uml-sequence",
+      "attributes": {},
+      "references": {},
+      "position": {
+        "x": 57,
+        "y": 151
+      },
+      "size": {
+        "width": 14,
+        "height": 6
+      }
+    },
+    {
+      "id": "AuthorizePaymentReceive",
+      "eClassName": "MessageOccurrenceSpecification",
+      "metamodelKey": "uml-sequence",
+      "attributes": {},
+      "references": {},
+      "position": {
+        "x": 57,
+        "y": 151
+      },
+      "size": {
+        "width": 14,
+        "height": 6
+      }
+    },
+    {
+      "id": "AuthorizePayment",
+      "eClassName": "SynchronousCall",
+      "metamodelKey": "uml-sequence",
+      "attributes": {
+        "name": "authorize(total)"
+      },
+      "references": {
+        "sendEvent": "AuthorizePaymentSend",
+        "receiveEvent": "AuthorizePaymentReceive"
+      },
+      "nameLabelPosition": {
+        "x": 0,
+        "y": -17
+      },
+      "nameLabelStyle": {
+        "fontSize": 11
+      },
+      "connectionAnchors": {
+        "source": {
+          "instanceId": "AuthorizePaymentSend",
+          "point": {
+            "x": 1,
+            "y": 0.5
+          }
+        },
+        "target": {
+          "instanceId": "AuthorizePaymentReceive",
+          "point": {
+            "x": 0,
+            "y": 0.5
+          }
+        }
+      }
+    },
+    {
+      "id": "AuthorizationResultSend",
+      "eClassName": "MessageOccurrenceSpecification",
+      "metamodelKey": "uml-sequence",
+      "attributes": {},
+      "references": {},
+      "position": {
+        "x": 57,
+        "y": 194
+      },
+      "size": {
+        "width": 14,
+        "height": 6
+      }
+    },
+    {
+      "id": "AuthorizationResultReceive",
+      "eClassName": "MessageOccurrenceSpecification",
+      "metamodelKey": "uml-sequence",
+      "attributes": {},
+      "references": {},
+      "position": {
+        "x": 57,
+        "y": 194
+      },
+      "size": {
+        "width": 14,
+        "height": 6
+      }
+    },
+    {
+      "id": "AuthorizationResult",
+      "eClassName": "ReplyMessage",
+      "metamodelKey": "uml-sequence",
+      "attributes": {
+        "name": "authorizationResult"
+      },
+      "references": {
+        "sendEvent": "AuthorizationResultSend",
+        "receiveEvent": "AuthorizationResultReceive"
+      },
+      "nameLabelPosition": {
+        "x": 0,
+        "y": -17
+      },
+      "nameLabelStyle": {
+        "fontSize": 11
+      },
+      "connectionAnchors": {
+        "source": {
+          "instanceId": "AuthorizationResultSend",
+          "point": {
+            "x": 0,
+            "y": 0.5
+          }
+        },
+        "target": {
+          "instanceId": "AuthorizationResultReceive",
+          "point": {
+            "x": 1,
+            "y": 0.5
+          }
+        }
+      }
+    },
+    {
+      "id": "ApprovedResultSend",
+      "eClassName": "MessageOccurrenceSpecification",
+      "metamodelKey": "uml-sequence",
+      "attributes": {},
+      "references": {},
+      "position": {
+        "x": 57,
+        "y": 265
+      },
+      "size": {
+        "width": 14,
+        "height": 6
+      }
+    },
+    {
+      "id": "ApprovedResultReceive",
+      "eClassName": "MessageOccurrenceSpecification",
+      "metamodelKey": "uml-sequence",
+      "attributes": {},
+      "references": {},
+      "position": {
+        "x": 57,
+        "y": 265
+      },
+      "size": {
+        "width": 14,
+        "height": 6
+      }
+    },
+    {
+      "id": "ApprovedResult",
+      "eClassName": "ReplyMessage",
+      "metamodelKey": "uml-sequence",
+      "attributes": {
+        "name": "approved(orderId)"
+      },
+      "references": {
+        "sendEvent": "ApprovedResultSend",
+        "receiveEvent": "ApprovedResultReceive"
+      },
+      "nameLabelPosition": {
+        "x": 0,
+        "y": -17
+      },
+      "nameLabelStyle": {
+        "fontSize": 11
+      },
+      "connectionAnchors": {
+        "source": {
+          "instanceId": "ApprovedResultSend",
+          "point": {
+            "x": 0,
+            "y": 0.5
+          }
+        },
+        "target": {
+          "instanceId": "ApprovedResultReceive",
+          "point": {
+            "x": 1,
+            "y": 0.5
+          }
+        }
+      }
+    },
+    {
+      "id": "ReceiptReadySend",
+      "eClassName": "MessageOccurrenceSpecification",
+      "metamodelKey": "uml-sequence",
+      "attributes": {},
+      "references": {},
+      "position": {
+        "x": 57,
+        "y": 296
+      },
+      "size": {
+        "width": 14,
+        "height": 6
+      }
+    },
+    {
+      "id": "ReceiptReadyReceive",
+      "eClassName": "MessageOccurrenceSpecification",
+      "metamodelKey": "uml-sequence",
+      "attributes": {},
+      "references": {},
+      "position": {
+        "x": 62,
+        "y": 296
+      },
+      "size": {
+        "width": 4,
+        "height": 6
+      }
+    },
+    {
+      "id": "ReceiptReady",
+      "eClassName": "AsynchronousSignal",
+      "metamodelKey": "uml-sequence",
+      "attributes": {
+        "name": "receiptReady(orderId)"
+      },
+      "references": {
+        "sendEvent": "ReceiptReadySend",
+        "receiveEvent": "ReceiptReadyReceive"
+      },
+      "nameLabelPosition": {
+        "x": 0,
+        "y": -17
+      },
+      "nameLabelStyle": {
+        "fontSize": 11
+      },
+      "connectionAnchors": {
+        "source": {
+          "instanceId": "ReceiptReadySend",
+          "point": {
+            "x": 0,
+            "y": 0.5
+          }
+        },
+        "target": {
+          "instanceId": "ReceiptReadyReceive",
+          "point": {
+            "x": 1,
+            "y": 0.5
+          }
+        }
+      }
+    },
+    {
+      "id": "DeclinedResultSend",
+      "eClassName": "MessageOccurrenceSpecification",
+      "metamodelKey": "uml-sequence",
+      "attributes": {},
+      "references": {},
+      "position": {
+        "x": 57,
+        "y": 352
+      },
+      "size": {
+        "width": 14,
+        "height": 6
+      }
+    },
+    {
+      "id": "DeclinedResultReceive",
+      "eClassName": "MessageOccurrenceSpecification",
+      "metamodelKey": "uml-sequence",
+      "attributes": {},
+      "references": {},
+      "position": {
+        "x": 57,
+        "y": 352
+      },
+      "size": {
+        "width": 14,
+        "height": 6
+      }
+    },
+    {
+      "id": "DeclinedResult",
+      "eClassName": "ReplyMessage",
+      "metamodelKey": "uml-sequence",
+      "attributes": {
+        "name": "declined(reason)"
+      },
+      "references": {
+        "sendEvent": "DeclinedResultSend",
+        "receiveEvent": "DeclinedResultReceive"
+      },
+      "nameLabelPosition": {
+        "x": 0,
+        "y": -17
+      },
+      "nameLabelStyle": {
+        "fontSize": 11
+      },
+      "connectionAnchors": {
+        "source": {
+          "instanceId": "DeclinedResultSend",
+          "point": {
+            "x": 0,
+            "y": 0.5
+          }
+        },
+        "target": {
+          "instanceId": "DeclinedResultReceive",
+          "point": {
+            "x": 1,
+            "y": 0.5
+          }
+        }
+      }
+    },
+    {
+      "id": "ShowErrorSend",
+      "eClassName": "MessageOccurrenceSpecification",
+      "metamodelKey": "uml-sequence",
+      "attributes": {},
+      "references": {},
+      "position": {
+        "x": 57,
+        "y": 384
+      },
+      "size": {
+        "width": 14,
+        "height": 6
+      }
+    },
+    {
+      "id": "ShowErrorReceive",
+      "eClassName": "MessageOccurrenceSpecification",
+      "metamodelKey": "uml-sequence",
+      "attributes": {},
+      "references": {},
+      "position": {
+        "x": 62,
+        "y": 384
+      },
+      "size": {
+        "width": 4,
+        "height": 6
+      }
+    },
+    {
+      "id": "ShowError",
+      "eClassName": "ReplyMessage",
+      "metamodelKey": "uml-sequence",
+      "attributes": {
+        "name": "showPaymentError(reason)"
+      },
+      "references": {
+        "sendEvent": "ShowErrorSend",
+        "receiveEvent": "ShowErrorReceive"
+      },
+      "nameLabelPosition": {
+        "x": 0,
+        "y": -17
+      },
+      "nameLabelStyle": {
+        "fontSize": 11
+      },
+      "connectionAnchors": {
+        "source": {
+          "instanceId": "ShowErrorSend",
+          "point": {
+            "x": 0,
+            "y": 0.5
+          }
+        },
+        "target": {
+          "instanceId": "ShowErrorReceive",
+          "point": {
+            "x": 1,
+            "y": 0.5
+          }
+        }
+      }
+    },
+    {
+      "id": "AuditOrderSend",
+      "eClassName": "MessageOccurrenceSpecification",
+      "metamodelKey": "uml-sequence",
+      "attributes": {},
+      "references": {},
+      "position": {
+        "x": 57,
+        "y": 426
+      },
+      "size": {
+        "width": 14,
+        "height": 6
+      }
+    },
+    {
+      "id": "AuditOrder",
+      "eClassName": "AsynchronousSignal",
+      "metamodelKey": "uml-sequence",
+      "attributes": {
+        "name": "auditCheckout()"
+      },
+      "references": {
+        "sendEvent": "AuditOrderSend",
+        "receiveEvent": "AuditGate"
+      },
+      "nameLabelPosition": {
+        "x": 0,
+        "y": -17
+      },
+      "nameLabelStyle": {
+        "fontSize": 11
+      },
+      "connectionAnchors": {
+        "source": {
+          "instanceId": "AuditOrderSend",
+          "point": {
+            "x": 1,
+            "y": 0.5
+          }
+        },
+        "target": {
+          "instanceId": "AuditGate",
+          "point": {
+            "x": 0,
+            "y": 0.5
+          }
+        }
+      }
+    },
+    {
+      "id": "ReleaseSessionSend",
+      "eClassName": "MessageOccurrenceSpecification",
+      "metamodelKey": "uml-sequence",
+      "attributes": {},
+      "references": {},
+      "position": {
+        "x": 57,
+        "y": 458
+      },
+      "size": {
+        "width": 14,
+        "height": 6
+      }
+    },
+    {
+      "id": "ReleaseSessionReceive",
+      "eClassName": "DestructionOccurrenceSpecification",
+      "metamodelKey": "uml-sequence",
+      "attributes": {},
+      "references": {},
+      "position": {
+        "x": 57,
+        "y": 454
+      },
+      "size": {
+        "width": 14,
+        "height": 14
+      }
+    },
+    {
+      "id": "ReleaseSession",
+      "eClassName": "DeleteMessage",
+      "metamodelKey": "uml-sequence",
+      "attributes": {
+        "name": "releaseSession()"
+      },
+      "references": {
+        "sendEvent": "ReleaseSessionSend",
+        "receiveEvent": "ReleaseSessionReceive"
+      },
+      "nameLabelPosition": {
+        "x": 0,
+        "y": -17
+      },
+      "nameLabelStyle": {
+        "fontSize": 11
+      },
+      "connectionAnchors": {
+        "source": {
+          "instanceId": "ReleaseSessionSend",
+          "point": {
+            "x": 1,
+            "y": 0.5
+          }
+        },
+        "target": {
+          "instanceId": "ReleaseSessionReceive",
+          "point": {
+            "x": 0,
+            "y": 0.5
+          }
+        }
+      }
+    },
+    {
+      "id": "WebActivation",
+      "eClassName": "BehaviorExecutionSpecification",
+      "metamodelKey": "uml-sequence",
+      "attributes": {
+        "behavior": "Handle checkout UI"
+      },
+      "references": {
+        "start": "OpenCheckoutReceive",
+        "finish": "ShowErrorSend"
+      },
+      "position": {
+        "x": 57,
+        "y": 68
+      },
+      "size": {
+        "width": 14,
+        "height": 319
+      }
+    },
+    {
+      "id": "OrderActivation",
+      "eClassName": "BehaviorExecutionSpecification",
+      "metamodelKey": "uml-sequence",
+      "attributes": {
+        "behavior": "Place order"
+      },
+      "references": {
+        "start": "SubmitOrderReceive",
+        "finish": "ReleaseSessionSend"
+      },
+      "position": {
+        "x": 57,
+        "y": 111
+      },
+      "size": {
+        "width": 14,
+        "height": 350
+      }
+    },
+    {
+      "id": "PaymentActivation",
+      "eClassName": "BehaviorExecutionSpecification",
+      "metamodelKey": "uml-sequence",
+      "attributes": {
+        "behavior": "Authorize payment"
+      },
+      "references": {
+        "start": "AuthorizePaymentReceive",
+        "finish": "AuthorizationResultSend"
+      },
+      "position": {
+        "x": 57,
+        "y": 154
+      },
+      "size": {
+        "width": 14,
+        "height": 43
+      }
+    },
+    {
+      "id": "CleanupStarts",
+      "eClassName": "ExecutionOccurrenceSpecification",
+      "metamodelKey": "uml-sequence",
+      "attributes": {},
+      "references": {
+        "execution": "CleanupActivation"
+      },
+      "position": {
+        "x": 61.5,
+        "y": 444
+      },
+      "size": {
+        "width": 5,
+        "height": 6
+      }
+    },
+    {
+      "id": "CleanupActivation",
+      "eClassName": "BehaviorExecutionSpecification",
+      "metamodelKey": "uml-sequence",
+      "attributes": {
+        "behavior": "Dispose payment session"
+      },
+      "references": {
+        "start": "CleanupStarts",
+        "finish": "ReleaseSessionReceive"
+      },
+      "position": {
+        "x": 57,
+        "y": 447
+      },
+      "size": {
+        "width": 14,
+        "height": 14
+      }
+    }
+  ],
+  "diagramTexts": [
+    {
+      "id": "AuditCaption",
+      "text": "audit",
+      "position": {
+        "x": 1107,
+        "y": 489
+      },
+      "textStyle": {
+        "fontSize": 10
+      }
+    }
+  ]
+}

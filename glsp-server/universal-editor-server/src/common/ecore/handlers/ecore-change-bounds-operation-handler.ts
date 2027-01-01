@@ -37,7 +37,8 @@ export class EcoreChangeBoundsOperationHandler extends GModelChangeBoundsOperati
         }
 
         const instanceMode = this.modelState.get('viewMode') === 'instance';
-        const constraintsChanged = instanceMode && this.constrainInstanceBounds(operation);
+        const growth = instanceMode ? this.planBoundLineGrowth(operation) : new Map<string, Dimension>();
+        const constraintsChanged = instanceMode && this.constrainInstanceBounds(operation, growth);
         if (instanceMode && operation.newBounds.some(bound => {
             const instance = this.instanceStorage.getInstance(bound.elementId);
             return instance && this.instanceStorage.getStackedBpmnPool(instance);
@@ -106,7 +107,22 @@ export class EcoreChangeBoundsOperationHandler extends GModelChangeBoundsOperati
         return undefined;
     }
 
-    private constrainInstanceBounds(operation: ChangeBoundsOperation): boolean {
+    private planBoundLineGrowth(operation: ChangeBoundsOperation): Map<string, Dimension> {
+        const movedIds = new Set(operation.newBounds.map(bound => bound.elementId));
+        let growth = new Map<string, Dimension>();
+        for (const { elementId, newPosition, newSize } of operation.newBounds) {
+            if (!newPosition || !newSize) continue;
+            const plan = this.instanceStorage.planBoundLineGrowth(elementId, newPosition, newSize, growth);
+            if (plan && [...plan.keys()].every(id => !movedIds.has(id))) growth = plan;
+        }
+        for (const [elementId, newSize] of growth) {
+            const instance = this.instanceStorage.getInstance(elementId)!;
+            operation.newBounds.push({ elementId, newPosition: instance.position ?? { x: 0, y: 0 }, newSize });
+        }
+        return growth;
+    }
+
+    private constrainInstanceBounds(operation: ChangeBoundsOperation, growth: ReadonlyMap<string, Dimension>): boolean {
         let changed = false;
         for (const bound of operation.newBounds) {
             const instance = this.instanceStorage.getInstance(bound.elementId);
@@ -120,7 +136,8 @@ export class EcoreChangeBoundsOperationHandler extends GModelChangeBoundsOperati
             const constrained = this.instanceStorage.constrainInstanceBounds(
                 bound.elementId,
                 storedPosition,
-                bound.newSize ?? instance.size
+                bound.newSize ?? instance.size,
+                growth
             );
             if (constrained.position) {
                 bound.newPosition = constrained.position;

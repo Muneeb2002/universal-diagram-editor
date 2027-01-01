@@ -28,6 +28,7 @@ import {
     layoutableChildFeature,
     moveFeature,
     overrideModelElement,
+    Point,
     selectFeature,
     TYPES
 } from '@eclipse-glsp/client';
@@ -47,6 +48,7 @@ import { InstanceShapeAnchor } from './instance-shape-anchor';
 import type { ConnectionPointShape } from './connection-points';
 import { DIAGRAM_NOTE_LABEL_TYPE, DiagramTextLabel, DiagramTextLabelView, INSTANCE_NAME_LABEL_TYPE } from './diagram-text-label-view';
 import { PreviewDiagramTextStyleCommand } from './diagram-text-style-actions';
+import { PreviewInstanceRouteCommand } from './instance-edge-routing';
 
 export class EcoreClassNode extends GNode {
     static readonly TYPE = 'ecore:class';
@@ -88,6 +90,7 @@ export class EcoreInstanceNode extends GNode {
 
 export class EcoreInstanceEdge extends GEdge {
     static readonly TYPE = 'edge:instance';
+    previewBends?: Point[];
     declare readonly args?: {
         instanceId?: string;
         sourcePortX?: number;
@@ -157,6 +160,7 @@ export const metamodelDiagramModule = new FeatureModule(
         configureCommand(context, SetCompositeComponentCommand);
         configureCommand(context, InstanceZoomCommand);
         configureCommand(context, PreviewDiagramTextStyleCommand);
+        configureCommand(context, PreviewInstanceRouteCommand);
     },
     { featureId: Symbol('metamodelDiagram') }
 );
