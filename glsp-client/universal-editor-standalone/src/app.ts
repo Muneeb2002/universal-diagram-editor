@@ -312,17 +312,13 @@ function stripSprottyId(rawId: string): string {
 
 function setupContainerShortcuts(): void {
     const canvas = `#${clientId}`;
-    let clickedInstanceId: string | undefined;
     document.addEventListener('click', event => {
-        if (!instanceManagementPanel?.isVisible() || !(event.target instanceof Element)) return;
+        if (event.detail !== 1 || !instanceManagementPanel?.isVisible() || !(event.target instanceof Element)) return;
 
         const node = event.target.closest(`${canvas} [data-svg-metadata-type="ecore:instance"]`);
-        if (event.detail === 1) clickedInstanceId = node?.id;
-        if (clickedInstanceId !== node?.id) clickedInstanceId = undefined;
-        if (event.detail !== 3 || !node?.id || !clickedInstanceId) return;
-
-        const className = node.getAttribute('data-ecore-class-name');
-        if (className) toolbar.setContainer(stripSprottyId(node.id), className);
+        const instanceId = node?.getAttribute('data-instance-id');
+        const className = node?.getAttribute('data-ecore-class-name');
+        if (instanceId && className) toolbar.setContainer(instanceId, className);
     }, { capture: true });
 
     document.addEventListener('dblclick', event => {
