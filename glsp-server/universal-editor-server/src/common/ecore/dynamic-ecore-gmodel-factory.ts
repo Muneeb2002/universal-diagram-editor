@@ -129,7 +129,7 @@ export class DynamicEcoreGModelFactory implements GModelFactory {
 
         const instanceModel = this.instanceStorage.getActiveInstanceModel();
         if (instanceModel) {
-            root.args = { ...root.args, [DIAGRAM_TEXT_MODEL_KEY]: instanceModel.metamodelKey };
+            root.args = { ...root.args, [DIAGRAM_TEXT_MODEL_KEY]: instanceModel.diagramId };
             root.children.push(...instanceModel.diagramTexts.map(createDiagramTextNode));
         }
 
@@ -623,7 +623,6 @@ export class DynamicEcoreGModelFactory implements GModelFactory {
         node.type = 'ecore:instance';
         node.id = instance.id;
         node.layout = 'vbox';
-        node.args = ArgsUtil.cornerRadius(5);
         node.cssClasses = ['ecore-instance'];
 
         (node as any).eClassName = instance.eClassName;
@@ -761,6 +760,8 @@ export class DynamicEcoreGModelFactory implements GModelFactory {
             type: config.type,
             width: config.width,
             height: config.height,
+            cornerRadius: config.cornerRadius,
+            roundedCorners: config.roundedCorners,
             resizeHorizontal: config.resizeHorizontal !== false,
             resizeVertical: config.resizeVertical !== false,
             childBinding: config.childBinding,

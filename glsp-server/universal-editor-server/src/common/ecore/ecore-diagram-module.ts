@@ -62,7 +62,7 @@ import { SaveGraphicalModelActionHandler } from './handlers/save-graphical-model
 import { SaveShapeMappingsActionHandler } from './handlers/save-shape-mappings-action-handler';
 import { ApplyShapeMappingsActionHandler } from './handlers/apply-shape-mappings-action-handler';
 import { SaveInstanceActionHandler } from './handlers/save-instance-action-handler';
-import { LoadInstanceActionHandler } from './handlers/load-instance-action-handler';
+import { InstanceDiagramsActionHandler } from './handlers/instance-diagrams-action-handler';
 import { OperationHandlerRegistry } from '@eclipse-glsp/server';
 import { EcoreCompoundOperationHandler } from './handlers/ecore-compound-operation-handler';
 import { CompoundOperationHandler } from '@eclipse-glsp/server';
@@ -148,7 +148,7 @@ export class EcoreDiagramModule extends GModelDiagramModule {
         binding.add(DeleteAttributeActionHandler);
         binding.add(UpdateAttributeActionHandler);
         binding.add(SaveInstanceActionHandler);
-        binding.add(LoadInstanceActionHandler);
+        binding.add(InstanceDiagramsActionHandler);
     }
 
     protected override bindToolPaletteItemProvider(): BindingTarget<ToolPaletteItemProvider> {

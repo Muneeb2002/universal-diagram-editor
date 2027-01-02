@@ -47,7 +47,6 @@
 
 .sidebar-stage[aria-current="step"] {
     border-color: #648eae;
-    box-shadow: inset 3px 0 #17628e;
 }
 
 .sidebar-stage h2 {
@@ -138,6 +137,24 @@
     display: grid;
     gap: 4px;
     margin-top: 3px;
+}
+
+.sidebar-diagram-list:not([hidden]) {
+    display: grid;
+    gap: 4px;
+}
+
+.sidebar-diagram-list .sidebar-button {
+    min-height: 28px;
+    overflow: hidden;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sidebar-diagram-list .sidebar-button[aria-current="true"] {
+    border-color: #7098b3;
+    background: #eaf3f9;
 }
 
 .sidebar-file {

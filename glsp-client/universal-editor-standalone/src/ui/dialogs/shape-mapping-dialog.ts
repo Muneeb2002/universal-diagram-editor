@@ -1340,6 +1340,8 @@ export class ShapeMappingDialog {
             type: shape.type,
             width: shape.width,
             height: shape.height,
+            cornerRadius: shape.cornerRadius,
+            roundedCorners: shape.roundedCorners,
             resizeHorizontal: shape.resizeHorizontal !== false,
             resizeVertical: shape.resizeVertical !== false,
             childBinding: shape.childBinding,

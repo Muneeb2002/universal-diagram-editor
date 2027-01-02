@@ -1,0 +1,6679 @@
+{
+  "ePackages": [
+    {
+      "name": "bpmdi",
+      "nsURI": "http://www.omg.org/spec/BPMN/20100524/DI-XMI",
+      "nsPrefix": "bpmndi",
+      "eClassifiers": [
+        {
+          "name": "BPMNPlane",
+          "eAttributes": [],
+          "eReferences": [
+            {
+              "name": "bpmnElement",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "BaseElement"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "Plane"
+            }
+          ]
+        },
+        {
+          "name": "BPMNShape",
+          "eAttributes": [
+            {
+              "name": "isHorizontal",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EBoolean"
+              }
+            },
+            {
+              "name": "isExpanded",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EBoolean"
+              }
+            },
+            {
+              "name": "isMarkerVisible",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EBoolean"
+              }
+            },
+            {
+              "name": "isMessageVisible",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EBoolean"
+              }
+            },
+            {
+              "name": "participantBandKind",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "ParticipantBandKind"
+              }
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "bpmnElement",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "BaseElement"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "label",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "BPMNLabel"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "choreographyActivityShape",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "BPMNShape"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "LabeledShape"
+            }
+          ]
+        },
+        {
+          "name": "BPMNLabel",
+          "eAttributes": [],
+          "eReferences": [
+            {
+              "name": "labelStyle",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "BPMNLabelStyle"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "Label"
+            }
+          ]
+        },
+        {
+          "name": "BPMNLabelStyle",
+          "eAttributes": [],
+          "eReferences": [
+            {
+              "name": "font",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Font"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "Style"
+            }
+          ]
+        },
+        {
+          "eClass": "ecore:EEnum",
+          "name": "ParticipantBandKind",
+          "eLiterals": [
+            {
+              "name": "top_initiating",
+              "value": 0,
+              "literal": "top_initiating"
+            },
+            {
+              "name": "middle_initiating",
+              "value": 1,
+              "literal": "middle_initiating"
+            },
+            {
+              "name": "bottom_initiating",
+              "value": 2,
+              "literal": "bottom_initiating"
+            },
+            {
+              "name": "top_non_initiating",
+              "value": 3,
+              "literal": "top_non_initiating"
+            },
+            {
+              "name": "middle_non_initiating",
+              "value": 4,
+              "literal": "middle_non_initiating"
+            },
+            {
+              "name": "bottom_non_initiating",
+              "value": 5,
+              "literal": "bottom_non_initiating"
+            }
+          ]
+        },
+        {
+          "name": "BPMNEdge",
+          "eAttributes": [
+            {
+              "name": "messageVisibleKind",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "MessageVisibleKind"
+              }
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "label",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "BPMNLabel"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "bpmnElement",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "BaseElement"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "sourceElement",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "DiagramElement"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "targetElement",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "DiagramElement"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "LabeledEdge"
+            }
+          ]
+        },
+        {
+          "eClass": "ecore:EEnum",
+          "name": "MessageVisibleKind",
+          "eLiterals": [
+            {
+              "name": "initiating",
+              "value": 0,
+              "literal": "initiating"
+            },
+            {
+              "name": "non_initiating",
+              "value": 1,
+              "literal": "non_initiating"
+            }
+          ]
+        },
+        {
+          "name": "BPMNDiagram",
+          "eAttributes": [],
+          "eReferences": [
+            {
+              "name": "plane",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "BPMNPlane"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "labelStyle",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "BPMNLabelStyle"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "Diagram"
+            }
+          ]
+        }
+      ],
+      "eSubpackages": []
+    },
+    {
+      "name": "dc",
+      "nsURI": "http://www.omg.org/spec/DD/20100524/DC-XMI",
+      "nsPrefix": "dc",
+      "eClassifiers": [
+        {
+          "name": "Font",
+          "eAttributes": [
+            {
+              "name": "name",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            },
+            {
+              "name": "size",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EFloat"
+              }
+            },
+            {
+              "name": "isBold",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EBoolean"
+              }
+            },
+            {
+              "name": "isItalic",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EBoolean"
+              }
+            },
+            {
+              "name": "isUnderline",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EBoolean"
+              }
+            },
+            {
+              "name": "isStrikeThrough",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EBoolean"
+              }
+            }
+          ],
+          "eReferences": [],
+          "eSuperTypes": []
+        },
+        {
+          "name": "Point",
+          "eAttributes": [
+            {
+              "name": "x",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EFloat"
+              }
+            },
+            {
+              "name": "y",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EFloat"
+              }
+            }
+          ],
+          "eReferences": [],
+          "eSuperTypes": []
+        },
+        {
+          "name": "Bounds",
+          "eAttributes": [
+            {
+              "name": "x",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EFloat"
+              }
+            },
+            {
+              "name": "y",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EFloat"
+              }
+            },
+            {
+              "name": "width",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EFloat"
+              }
+            },
+            {
+              "name": "height",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EFloat"
+              }
+            }
+          ],
+          "eReferences": [],
+          "eSuperTypes": []
+        }
+      ],
+      "eSubpackages": []
+    },
+    {
+      "name": "di",
+      "nsURI": "http://www.omg.org/spec/DD/20100524/DI-XMI",
+      "nsPrefix": "di",
+      "eClassifiers": [
+        {
+          "name": "DiagramElement",
+          "abstract": true,
+          "eAttributes": [],
+          "eReferences": [
+            {
+              "name": "owningDiagram",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Diagram"
+              },
+              "containment": false,
+              "container": false,
+              "eOpposite": {
+                "name": "rootElement"
+              },
+              "resolveProxies": false
+            },
+            {
+              "name": "owningElement",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "DiagramElement"
+              },
+              "containment": false,
+              "container": false,
+              "eOpposite": {
+                "name": "ownedElement"
+              },
+              "resolveProxies": false
+            },
+            {
+              "name": "ownedElement",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "DiagramElement"
+              },
+              "containment": false,
+              "container": false,
+              "eOpposite": {
+                "name": "owningElement"
+              },
+              "resolveProxies": false
+            },
+            {
+              "name": "modelElement",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EObject"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "style",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Style"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": []
+        },
+        {
+          "name": "Diagram",
+          "abstract": true,
+          "eAttributes": [
+            {
+              "name": "name",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            },
+            {
+              "name": "documentation",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            },
+            {
+              "name": "resolution",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EFloat"
+              }
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "ownedStyle",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Style"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "rootElement",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "DiagramElement"
+              },
+              "containment": false,
+              "container": false,
+              "eOpposite": {
+                "name": "owningDiagram"
+              },
+              "resolveProxies": false
+            }
+          ],
+          "eSuperTypes": []
+        },
+        {
+          "name": "Style",
+          "abstract": true,
+          "eAttributes": [],
+          "eReferences": [],
+          "eSuperTypes": []
+        },
+        {
+          "name": "Node",
+          "abstract": true,
+          "eAttributes": [],
+          "eReferences": [],
+          "eSuperTypes": [
+            {
+              "name": "DiagramElement"
+            }
+          ]
+        },
+        {
+          "name": "Edge",
+          "abstract": true,
+          "eAttributes": [],
+          "eReferences": [
+            {
+              "name": "source",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "DiagramElement"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "target",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "DiagramElement"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "waypoint",
+              "lowerBound": 2,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": true,
+              "eType": {
+                "name": "Point"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "DiagramElement"
+            }
+          ]
+        },
+        {
+          "name": "Shape",
+          "abstract": true,
+          "eAttributes": [],
+          "eReferences": [
+            {
+              "name": "bounds",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Bounds"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "Node"
+            }
+          ]
+        },
+        {
+          "name": "LabeledEdge",
+          "abstract": true,
+          "eAttributes": [],
+          "eReferences": [
+            {
+              "name": "ownedLabel",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Label"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "Edge"
+            }
+          ]
+        },
+        {
+          "name": "Label",
+          "abstract": true,
+          "eAttributes": [],
+          "eReferences": [
+            {
+              "name": "bounds",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Bounds"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "Node"
+            }
+          ]
+        },
+        {
+          "name": "LabeledShape",
+          "abstract": true,
+          "eAttributes": [],
+          "eReferences": [
+            {
+              "name": "ownedLabel",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Label"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "Shape"
+            }
+          ]
+        },
+        {
+          "name": "Plane",
+          "abstract": true,
+          "eAttributes": [],
+          "eReferences": [
+            {
+              "name": "planeElement",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": true,
+              "eType": {
+                "name": "DiagramElement"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "Node"
+            }
+          ]
+        }
+      ],
+      "eSubpackages": []
+    },
+    {
+      "name": "activities",
+      "nsURI": "http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/activities",
+      "nsPrefix": "bpmn.activities",
+      "eClassifiers": [
+        {
+          "name": "GlobalManualTask",
+          "eAttributes": [],
+          "eReferences": [],
+          "eSuperTypes": [
+            {
+              "name": "GlobalTask"
+            }
+          ]
+        },
+        {
+          "name": "ManualTask",
+          "eAttributes": [],
+          "eReferences": [],
+          "eSuperTypes": [
+            {
+              "name": "Task"
+            }
+          ]
+        },
+        {
+          "name": "Task",
+          "eAttributes": [],
+          "eReferences": [],
+          "eSuperTypes": [
+            {
+              "name": "Activity"
+            }
+          ]
+        },
+        {
+          "name": "Activity",
+          "abstract": true,
+          "eAttributes": [
+            {
+              "name": "isForCompensation",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EBoolean"
+              }
+            },
+            {
+              "name": "startQuantity",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EInt"
+              }
+            },
+            {
+              "name": "completionQuantity",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EInt"
+              }
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "loopCharacteristics",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "LoopCharacteristics"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "resources",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "ResourceRole"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "default",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "SequenceFlow"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "properties",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Property"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "ioSpecification",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "InputOutputSpecification"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "boundaryEventRefs",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "BoundaryEvent"
+              },
+              "containment": false,
+              "container": false,
+              "eOpposite": {
+                "name": "attachedToRef"
+              },
+              "resolveProxies": true
+            },
+            {
+              "name": "dataInputAssociations",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "DataInputAssociation"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "dataOutputAssociations",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "DataOutputAssociation"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "FlowNode"
+            },
+            {
+              "name": "InteractionNode"
+            }
+          ]
+        },
+        {
+          "name": "LoopCharacteristics",
+          "abstract": true,
+          "eAttributes": [],
+          "eReferences": [],
+          "eSuperTypes": [
+            {
+              "name": "BaseElement"
+            }
+          ]
+        },
+        {
+          "name": "UserTask",
+          "eAttributes": [
+            {
+              "name": "implementation",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "renderings",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Rendering"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "Task"
+            }
+          ]
+        },
+        {
+          "name": "Rendering",
+          "eAttributes": [],
+          "eReferences": [],
+          "eSuperTypes": [
+            {
+              "name": "BaseElement"
+            }
+          ]
+        },
+        {
+          "name": "GlobalUserTask",
+          "eAttributes": [
+            {
+              "name": "implementation",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "renderings",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Rendering"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "GlobalTask"
+            }
+          ]
+        },
+        {
+          "name": "ServiceTask",
+          "eAttributes": [
+            {
+              "name": "implementation",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "operationRef",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Operation"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "Task"
+            }
+          ]
+        },
+        {
+          "name": "SubProcess",
+          "eAttributes": [
+            {
+              "name": "triggeredByEvent",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EBoolean"
+              }
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "artifacts",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Artifact"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "Activity"
+            },
+            {
+              "name": "FlowElementsContainer"
+            }
+          ]
+        },
+        {
+          "eClass": "ecore:EEnum",
+          "name": "MultiInstanceBehavior",
+          "eLiterals": [
+            {
+              "name": "None",
+              "value": 0,
+              "literal": "None"
+            },
+            {
+              "name": "One",
+              "value": 1,
+              "literal": "One"
+            },
+            {
+              "name": "All",
+              "value": 2,
+              "literal": "All"
+            },
+            {
+              "name": "Complex",
+              "value": 3,
+              "literal": "Complex"
+            }
+          ]
+        },
+        {
+          "name": "MultiInstanceLoopCharacteristics",
+          "eAttributes": [
+            {
+              "name": "isSequential",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EBoolean"
+              }
+            },
+            {
+              "name": "behavior",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "MultiInstanceBehavior"
+              }
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "loopCardinality",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Expression"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "loopDataInputRef",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "ItemAwareElement"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "loopDataOutputRef",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "ItemAwareElement"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "inputDataItem",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "DataInput"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "outputDataItem",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "DataOutput"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "completionCondition",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Expression"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "complexBehaviorDefinition",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "ComplexBehaviorDefinition"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "oneBehaviorEventRef",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EventDefinition"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "noneBehaviorEventRef",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EventDefinition"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "LoopCharacteristics"
+            }
+          ]
+        },
+        {
+          "name": "ComplexBehaviorDefinition",
+          "eAttributes": [],
+          "eReferences": [
+            {
+              "name": "condition",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "FormalExpression"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "event",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "ImplicitThrowEvent"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "BaseElement"
+            }
+          ]
+        },
+        {
+          "name": "StandardLoopCharacteristics",
+          "eAttributes": [
+            {
+              "name": "testBefore",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EBoolean"
+              }
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "loopCondition",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Expression"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "loopMaximum",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Expression"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "LoopCharacteristics"
+            }
+          ]
+        },
+        {
+          "name": "CallActivity",
+          "eAttributes": [],
+          "eReferences": [
+            {
+              "name": "calledElementRef",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "CallableElement"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "Activity"
+            }
+          ]
+        },
+        {
+          "name": "SendTask",
+          "eAttributes": [
+            {
+              "name": "implementation",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "operationRef",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Operation"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "messageRef",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Message"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "Task"
+            }
+          ]
+        },
+        {
+          "name": "ReceiveTask",
+          "eAttributes": [
+            {
+              "name": "implementation",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            },
+            {
+              "name": "instantiate",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EBoolean"
+              }
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "operationRef",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Operation"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "messageRef",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Message"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "Task"
+            }
+          ]
+        },
+        {
+          "name": "ScriptTask",
+          "eAttributes": [
+            {
+              "name": "scriptFormat",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            },
+            {
+              "name": "script",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            }
+          ],
+          "eReferences": [],
+          "eSuperTypes": [
+            {
+              "name": "Task"
+            }
+          ]
+        },
+        {
+          "name": "BusinessRuleTask",
+          "eAttributes": [
+            {
+              "name": "implementation",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            }
+          ],
+          "eReferences": [],
+          "eSuperTypes": [
+            {
+              "name": "Task"
+            }
+          ]
+        },
+        {
+          "name": "AdHocSubProcess",
+          "eAttributes": [
+            {
+              "name": "ordering",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "AdHocOrdering"
+              }
+            },
+            {
+              "name": "cancelRemainingInstances",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EBoolean"
+              }
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "completionCondition",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Expression"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "SubProcess"
+            }
+          ]
+        },
+        {
+          "eClass": "ecore:EEnum",
+          "name": "AdHocOrdering",
+          "eLiterals": [
+            {
+              "name": "Parallel",
+              "value": 0,
+              "literal": "Parallel"
+            },
+            {
+              "name": "Sequential",
+              "value": 1,
+              "literal": "Sequential"
+            }
+          ]
+        },
+        {
+          "name": "Transaction",
+          "eAttributes": [
+            {
+              "name": "protocol",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            },
+            {
+              "name": "method",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            }
+          ],
+          "eReferences": [],
+          "eSuperTypes": [
+            {
+              "name": "SubProcess"
+            }
+          ]
+        },
+        {
+          "name": "GlobalScriptTask",
+          "eAttributes": [
+            {
+              "name": "scriptLanguage",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            },
+            {
+              "name": "script",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            }
+          ],
+          "eReferences": [],
+          "eSuperTypes": [
+            {
+              "name": "GlobalTask"
+            }
+          ]
+        },
+        {
+          "name": "GlobalBusinessRuleTask",
+          "eAttributes": [
+            {
+              "name": "implementation",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            }
+          ],
+          "eReferences": [],
+          "eSuperTypes": [
+            {
+              "name": "GlobalTask"
+            }
+          ]
+        }
+      ],
+      "eSubpackages": []
+    },
+    {
+      "name": "collaboration",
+      "nsURI": "http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/collaboration",
+      "nsPrefix": "bpmn.collaboration",
+      "eClassifiers": [
+        {
+          "name": "Collaboration",
+          "eAttributes": [
+            {
+              "name": "name",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            },
+            {
+              "name": "isClosed",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EBoolean"
+              }
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "choreographyRef",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Choreography"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "artifacts",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Artifact"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "participantAssociations",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "ParticipantAssociation"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "messageFlowAssociations",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "MessageFlowAssociation"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "conversationAssociations",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "ConversationAssociation"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "participants",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Participant"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "messageFlows",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "MessageFlow"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "correlationKeys",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "CorrelationKey"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "conversations",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "ConversationNode"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "conversationLinks",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "ConversationLink"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "RootElement"
+            }
+          ]
+        },
+        {
+          "name": "Choreography",
+          "eAttributes": [],
+          "eReferences": [],
+          "eSuperTypes": [
+            {
+              "name": "Collaboration"
+            },
+            {
+              "name": "FlowElementsContainer"
+            }
+          ]
+        },
+        {
+          "name": "ParticipantAssociation",
+          "eAttributes": [],
+          "eReferences": [
+            {
+              "name": "innerParticipantRef",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Participant"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "outerParticipantRef",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Participant"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "BaseElement"
+            }
+          ]
+        },
+        {
+          "name": "Participant",
+          "eAttributes": [
+            {
+              "name": "name",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "interfaceRefs",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Interface"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "participantMultiplicity",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "ParticipantMultiplicity"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "endPointRefs",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EndPoint"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "processRef",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Process"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "BaseElement"
+            },
+            {
+              "name": "InteractionNode"
+            }
+          ]
+        },
+        {
+          "name": "InteractionNode",
+          "abstract": true,
+          "eAttributes": [],
+          "eReferences": [
+            {
+              "name": "incomingConversationLinks",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "ConversationLink"
+              },
+              "containment": false,
+              "container": false,
+              "eOpposite": {
+                "name": "targetRef"
+              },
+              "resolveProxies": true
+            },
+            {
+              "name": "outgoingConversationLinks",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "ConversationLink"
+              },
+              "containment": false,
+              "container": false,
+              "eOpposite": {
+                "name": "sourceRef"
+              },
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": []
+        },
+        {
+          "name": "ConversationLink",
+          "eAttributes": [
+            {
+              "name": "name",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "sourceRef",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "InteractionNode"
+              },
+              "containment": false,
+              "container": false,
+              "eOpposite": {
+                "name": "outgoingConversationLinks"
+              },
+              "resolveProxies": true
+            },
+            {
+              "name": "targetRef",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "InteractionNode"
+              },
+              "containment": false,
+              "container": false,
+              "eOpposite": {
+                "name": "incomingConversationLinks"
+              },
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "BaseElement"
+            }
+          ]
+        },
+        {
+          "name": "ParticipantMultiplicity",
+          "eAttributes": [
+            {
+              "name": "minimum",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EInt"
+              }
+            },
+            {
+              "name": "maximum",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EInt"
+              }
+            },
+            {
+              "name": "id",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            }
+          ],
+          "eReferences": [],
+          "eSuperTypes": []
+        },
+        {
+          "name": "MessageFlowAssociation",
+          "eAttributes": [],
+          "eReferences": [
+            {
+              "name": "innerMessageFlowRef",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "MessageFlow"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "outerMessageFlowRef",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "MessageFlow"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "BaseElement"
+            }
+          ]
+        },
+        {
+          "name": "MessageFlow",
+          "eAttributes": [
+            {
+              "name": "name",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "sourceRef",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "InteractionNode"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "targetRef",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "InteractionNode"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "messageRef",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Message"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "BaseElement"
+            }
+          ]
+        },
+        {
+          "name": "ConversationAssociation",
+          "eAttributes": [],
+          "eReferences": [
+            {
+              "name": "innerConversationNodeRef",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "ConversationNode"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "outerConversationNodeRef",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "ConversationNode"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "BaseElement"
+            }
+          ]
+        },
+        {
+          "name": "ConversationNode",
+          "abstract": true,
+          "eAttributes": [
+            {
+              "name": "name",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "participantRefs",
+              "lowerBound": 2,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Participant"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "messageFlowRefs",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "MessageFlow"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "correlationKeys",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "CorrelationKey"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "BaseElement"
+            },
+            {
+              "name": "InteractionNode"
+            }
+          ]
+        },
+        {
+          "name": "CorrelationPropertyRetrievalExpression",
+          "eAttributes": [],
+          "eReferences": [
+            {
+              "name": "messagePath",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "FormalExpression"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "messageRef",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Message"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "BaseElement"
+            }
+          ]
+        },
+        {
+          "name": "CallConversation",
+          "eAttributes": [],
+          "eReferences": [
+            {
+              "name": "calledCollaborationRef",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Collaboration"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "participantAssociations",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "ParticipantAssociation"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "ConversationNode"
+            }
+          ]
+        },
+        {
+          "name": "Conversation",
+          "eAttributes": [],
+          "eReferences": [],
+          "eSuperTypes": [
+            {
+              "name": "ConversationNode"
+            }
+          ]
+        },
+        {
+          "name": "SubConversation",
+          "eAttributes": [],
+          "eReferences": [
+            {
+              "name": "conversationNodes",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "ConversationNode"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "ConversationNode"
+            }
+          ]
+        },
+        {
+          "name": "GlobalConversation",
+          "eAttributes": [],
+          "eReferences": [],
+          "eSuperTypes": [
+            {
+              "name": "Collaboration"
+            }
+          ]
+        },
+        {
+          "name": "PartnerEntity",
+          "eAttributes": [
+            {
+              "name": "name",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "participantRef",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Participant"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "RootElement"
+            }
+          ]
+        },
+        {
+          "name": "PartnerRole",
+          "eAttributes": [
+            {
+              "name": "name",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "participantRef",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Participant"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "RootElement"
+            }
+          ]
+        },
+        {
+          "name": "ChoreographyActivity",
+          "abstract": true,
+          "eAttributes": [
+            {
+              "name": "loopType",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "ChoreographyLoopType"
+              }
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "participantRefs",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Participant"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "initiatingParticipantRef",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Participant"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "correlationKeys",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "CorrelationKey"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "FlowNode"
+            }
+          ]
+        },
+        {
+          "eClass": "ecore:EEnum",
+          "name": "ChoreographyLoopType",
+          "eLiterals": [
+            {
+              "name": "None",
+              "value": 0,
+              "literal": "None"
+            },
+            {
+              "name": "Standard",
+              "value": 1,
+              "literal": "Standard"
+            },
+            {
+              "name": "MultiInstanceSequential",
+              "value": 2,
+              "literal": "MultiInstanceSequential"
+            },
+            {
+              "name": "MultiInstanceParallel",
+              "value": 3,
+              "literal": "MultiInstanceParallel"
+            }
+          ]
+        },
+        {
+          "name": "CallChoreography",
+          "eAttributes": [],
+          "eReferences": [
+            {
+              "name": "calledChoreographyRef",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Choreography"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "participantAssociations",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "ParticipantAssociation"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "ChoreographyActivity"
+            }
+          ]
+        },
+        {
+          "name": "SubChoreography",
+          "eAttributes": [],
+          "eReferences": [
+            {
+              "name": "artifacts",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Artifact"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "ChoreographyActivity"
+            },
+            {
+              "name": "FlowElementsContainer"
+            }
+          ]
+        },
+        {
+          "name": "ChoreographyTask",
+          "eAttributes": [],
+          "eReferences": [
+            {
+              "name": "messageFlowRef",
+              "lowerBound": 0,
+              "upperBound": 2,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "MessageFlow"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "ChoreographyActivity"
+            }
+          ]
+        },
+        {
+          "name": "GlobalChoreographyTask",
+          "eAttributes": [],
+          "eReferences": [
+            {
+              "name": "initiatingParticipantRef",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Participant"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "Choreography"
+            }
+          ]
+        }
+      ],
+      "eSubpackages": []
+    },
+    {
+      "name": "common",
+      "nsURI": "http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/common",
+      "nsPrefix": "bpmn.common",
+      "eClassifiers": [
+        {
+          "name": "Interface",
+          "eAttributes": [
+            {
+              "name": "name",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "operations",
+              "lowerBound": 1,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Operation"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "implementationRef",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EObject"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "RootElement"
+            }
+          ]
+        },
+        {
+          "name": "RootElement",
+          "abstract": true,
+          "eAttributes": [],
+          "eReferences": [],
+          "eSuperTypes": [
+            {
+              "name": "BaseElement"
+            }
+          ]
+        },
+        {
+          "name": "BaseElement",
+          "abstract": true,
+          "eAttributes": [
+            {
+              "name": "id",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            },
+            {
+              "name": "description",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": true,
+              "eType": {
+                "name": "EString"
+              }
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "extensionDefinitions",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "ExtensionDefinition"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "extensionValues",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "ExtensionAttributeValue"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "documentation",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Documentation"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": []
+        },
+        {
+          "name": "ExtensionDefinition",
+          "eAttributes": [
+            {
+              "name": "name",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            },
+            {
+              "name": "id",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "extensionAttributeDefinitions",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "ExtensionAttributeDefinition"
+              },
+              "containment": true,
+              "container": false,
+              "eOpposite": {
+                "name": "extensionDefinition"
+              },
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": []
+        },
+        {
+          "name": "ExtensionAttributeDefinition",
+          "eAttributes": [
+            {
+              "name": "name",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            },
+            {
+              "name": "type",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            },
+            {
+              "name": "isReference",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EBoolean"
+              }
+            },
+            {
+              "name": "id",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "extensionDefinition",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "ExtensionDefinition"
+              },
+              "containment": false,
+              "container": true,
+              "eOpposite": {
+                "name": "extensionAttributeDefinitions"
+              },
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": []
+        },
+        {
+          "name": "ExtensionAttributeValue",
+          "eAttributes": [
+            {
+              "name": "id",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "valueRef",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EObject"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "value",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EObject"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "extensionAttributeDefinition",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "ExtensionAttributeDefinition"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": []
+        },
+        {
+          "name": "Documentation",
+          "eAttributes": [
+            {
+              "name": "text",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            },
+            {
+              "name": "textFormat",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            }
+          ],
+          "eReferences": [],
+          "eSuperTypes": [
+            {
+              "name": "BaseElement"
+            }
+          ]
+        },
+        {
+          "name": "Operation",
+          "eAttributes": [
+            {
+              "name": "name",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "inMessageRef",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Message"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "outMessageRef",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Message"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "errorRefs",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Error"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "implementationRef",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EObject"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "BaseElement"
+            }
+          ]
+        },
+        {
+          "name": "Import",
+          "eAttributes": [
+            {
+              "name": "importType",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            },
+            {
+              "name": "location",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            },
+            {
+              "name": "namespace",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            },
+            {
+              "name": "id",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            }
+          ],
+          "eReferences": [],
+          "eSuperTypes": []
+        },
+        {
+          "name": "EndPoint",
+          "eAttributes": [],
+          "eReferences": [],
+          "eSuperTypes": [
+            {
+              "name": "RootElement"
+            }
+          ]
+        },
+        {
+          "name": "Auditing",
+          "eAttributes": [],
+          "eReferences": [],
+          "eSuperTypes": [
+            {
+              "name": "BaseElement"
+            }
+          ]
+        },
+        {
+          "name": "Expression",
+          "eAttributes": [],
+          "eReferences": [],
+          "eSuperTypes": [
+            {
+              "name": "BaseElement"
+            }
+          ]
+        },
+        {
+          "name": "Monitoring",
+          "eAttributes": [],
+          "eReferences": [],
+          "eSuperTypes": [
+            {
+              "name": "BaseElement"
+            }
+          ]
+        },
+        {
+          "name": "FlowElementsContainer",
+          "abstract": true,
+          "eAttributes": [],
+          "eReferences": [
+            {
+              "name": "flowElements",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "FlowElement"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "laneSets",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "LaneSet"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "BaseElement"
+            }
+          ]
+        },
+        {
+          "name": "FlowElement",
+          "abstract": true,
+          "eAttributes": [
+            {
+              "name": "name",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "auditing",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Auditing"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "monitoring",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Monitoring"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "categoryValueRef",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "CategoryValue"
+              },
+              "containment": false,
+              "container": false,
+              "eOpposite": {
+                "name": "categorizedFlowElements"
+              },
+              "resolveProxies": false
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "BaseElement"
+            }
+          ]
+        },
+        {
+          "name": "CategoryValue",
+          "eAttributes": [
+            {
+              "name": "value",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "categorizedFlowElements",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "FlowElement"
+              },
+              "containment": false,
+              "container": false,
+              "eOpposite": {
+                "name": "categoryValueRef"
+              },
+              "resolveProxies": false
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "BaseElement"
+            }
+          ]
+        },
+        {
+          "name": "FlowNode",
+          "abstract": true,
+          "eAttributes": [],
+          "eReferences": [
+            {
+              "name": "outgoing",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": true,
+              "eType": {
+                "name": "SequenceFlow"
+              },
+              "containment": false,
+              "container": false,
+              "eOpposite": {
+                "name": "sourceRef"
+              },
+              "resolveProxies": true
+            },
+            {
+              "name": "incoming",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "SequenceFlow"
+              },
+              "containment": false,
+              "container": false,
+              "eOpposite": {
+                "name": "targetRef"
+              },
+              "resolveProxies": true
+            },
+            {
+              "name": "lanes",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Lane"
+              },
+              "containment": false,
+              "container": false,
+              "eOpposite": {
+                "name": "flowNodeRefs"
+              },
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "FlowElement"
+            }
+          ]
+        },
+        {
+          "name": "SequenceFlow",
+          "eAttributes": [
+            {
+              "name": "isImmediate",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EBoolean"
+              }
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "conditionExpression",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Expression"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "targetRef",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "FlowNode"
+              },
+              "containment": false,
+              "container": false,
+              "eOpposite": {
+                "name": "incoming"
+              },
+              "resolveProxies": true
+            },
+            {
+              "name": "sourceRef",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "FlowNode"
+              },
+              "containment": false,
+              "container": false,
+              "eOpposite": {
+                "name": "outgoing"
+              },
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "FlowElement"
+            }
+          ]
+        },
+        {
+          "name": "Artifact",
+          "abstract": true,
+          "eAttributes": [],
+          "eReferences": [],
+          "eSuperTypes": [
+            {
+              "name": "BaseElement"
+            }
+          ]
+        },
+        {
+          "name": "CorrelationKey",
+          "eAttributes": [
+            {
+              "name": "name",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "correlationPropertyRef",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "CorrelationProperty"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "BaseElement"
+            }
+          ]
+        },
+        {
+          "name": "CorrelationProperty",
+          "eAttributes": [
+            {
+              "name": "name",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "correlationPropertyRetrievalExpression",
+              "lowerBound": 1,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "CorrelationPropertyRetrievalExpression"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "type",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "ItemDefinition"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "RootElement"
+            }
+          ]
+        },
+        {
+          "name": "FormalExpression",
+          "eAttributes": [
+            {
+              "name": "language",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "body",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EObject"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "evaluatesToTypeRef",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "ItemDefinition"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "Expression"
+            }
+          ]
+        },
+        {
+          "name": "CorrelationSubscription",
+          "eAttributes": [],
+          "eReferences": [
+            {
+              "name": "correlationKeyRef",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "CorrelationKey"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "correlationPropertyBinding",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "CorrelationPropertyBinding"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "BaseElement"
+            }
+          ]
+        },
+        {
+          "name": "CorrelationPropertyBinding",
+          "eAttributes": [],
+          "eReferences": [
+            {
+              "name": "dataPath",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "FormalExpression"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "correlationPropertyRef",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "CorrelationProperty"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "BaseElement"
+            }
+          ]
+        },
+        {
+          "name": "Relationship",
+          "eAttributes": [
+            {
+              "name": "type",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            },
+            {
+              "name": "direction",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "RelationshipDirection"
+              }
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "sources",
+              "lowerBound": 1,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EObject"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "targets",
+              "lowerBound": 1,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EObject"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "BaseElement"
+            }
+          ]
+        },
+        {
+          "eClass": "ecore:EEnum",
+          "name": "RelationshipDirection",
+          "eLiterals": [
+            {
+              "name": "None",
+              "value": 0,
+              "literal": "None"
+            },
+            {
+              "name": "Forward",
+              "value": 1,
+              "literal": "Forward"
+            },
+            {
+              "name": "Backward",
+              "value": 2,
+              "literal": "Backward"
+            },
+            {
+              "name": "Both",
+              "value": 3,
+              "literal": "Both"
+            }
+          ]
+        },
+        {
+          "name": "Extension",
+          "eAttributes": [
+            {
+              "name": "mustUnderstand",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EBoolean"
+              }
+            },
+            {
+              "name": "id",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "definition",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "ExtensionDefinition"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": []
+        },
+        {
+          "name": "TextAnnotation",
+          "eAttributes": [
+            {
+              "name": "text",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            },
+            {
+              "name": "textFormat",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            }
+          ],
+          "eReferences": [],
+          "eSuperTypes": [
+            {
+              "name": "Artifact"
+            }
+          ]
+        },
+        {
+          "name": "Group",
+          "eAttributes": [],
+          "eReferences": [
+            {
+              "name": "categoryValueRef",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "CategoryValue"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "Artifact"
+            }
+          ]
+        },
+        {
+          "name": "Association",
+          "eAttributes": [
+            {
+              "name": "associationDirection",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "AssociationDirection"
+              }
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "sourceRef",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "BaseElement"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "targetRef",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "BaseElement"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "Artifact"
+            }
+          ]
+        },
+        {
+          "eClass": "ecore:EEnum",
+          "name": "AssociationDirection",
+          "eLiterals": [
+            {
+              "name": "None",
+              "value": 0,
+              "literal": "None"
+            },
+            {
+              "name": "One",
+              "value": 1,
+              "literal": "One"
+            },
+            {
+              "name": "Both",
+              "value": 2,
+              "literal": "Both"
+            }
+          ]
+        },
+        {
+          "name": "Category",
+          "eAttributes": [
+            {
+              "name": "name",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "categoryValue",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "CategoryValue"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "RootElement"
+            }
+          ]
+        },
+        {
+          "name": "Definitions",
+          "eAttributes": [
+            {
+              "name": "name",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            },
+            {
+              "name": "targetNamespace",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            },
+            {
+              "name": "expressionLanguage",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            },
+            {
+              "name": "typeLanguage",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            },
+            {
+              "name": "exporter",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            },
+            {
+              "name": "exporterVersion",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "imports",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Import"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "extensions",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Extension"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "relationships",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Relationship"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "rootElements",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "RootElement"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "diagrams",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "BPMNDiagram"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "BaseElement"
+            }
+          ]
+        }
+      ],
+      "eSubpackages": []
+    },
+    {
+      "name": "data",
+      "nsURI": "http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/data",
+      "nsPrefix": "bpmn.data",
+      "eClassifiers": [
+        {
+          "name": "Message",
+          "eAttributes": [
+            {
+              "name": "name",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "itemRef",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "ItemDefinition"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "RootElement"
+            }
+          ]
+        },
+        {
+          "name": "ItemDefinition",
+          "eAttributes": [
+            {
+              "name": "itemKind",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "ItemKind"
+              }
+            },
+            {
+              "name": "isCollection",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EBoolean"
+              }
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "structureRef",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EObject"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "import",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Import"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "RootElement"
+            }
+          ]
+        },
+        {
+          "eClass": "ecore:EEnum",
+          "name": "ItemKind",
+          "eLiterals": [
+            {
+              "name": "Physical",
+              "value": 0,
+              "literal": "Physical"
+            },
+            {
+              "name": "Information",
+              "value": 1,
+              "literal": "Information"
+            }
+          ]
+        },
+        {
+          "name": "Error",
+          "eAttributes": [
+            {
+              "name": "name",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            },
+            {
+              "name": "errorCode",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "structureRef",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "ItemDefinition"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "RootElement"
+            }
+          ]
+        },
+        {
+          "name": "InputOutputSpecification",
+          "eAttributes": [],
+          "eReferences": [
+            {
+              "name": "inputSets",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "InputSet"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "outputSets",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "OutputSet"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "dataInputs",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "DataInput"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "dataOutputs",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "DataOutput"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "BaseElement"
+            }
+          ]
+        },
+        {
+          "name": "InputSet",
+          "eAttributes": [
+            {
+              "name": "name",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "dataInputRefs",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "DataInput"
+              },
+              "containment": false,
+              "container": false,
+              "eOpposite": {
+                "name": "inputSetRefs"
+              },
+              "resolveProxies": false
+            },
+            {
+              "name": "optionalInputRefs",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "DataInput"
+              },
+              "containment": false,
+              "container": false,
+              "eOpposite": {
+                "name": "inputSetWithOptional"
+              },
+              "resolveProxies": false
+            },
+            {
+              "name": "whileExecutingInputRefs",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "DataInput"
+              },
+              "containment": false,
+              "container": false,
+              "eOpposite": {
+                "name": "inputSetWithWhileExecuting"
+              },
+              "resolveProxies": false
+            },
+            {
+              "name": "outputSetRefs",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "OutputSet"
+              },
+              "containment": false,
+              "container": false,
+              "eOpposite": {
+                "name": "inputSetRefs"
+              },
+              "resolveProxies": false
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "BaseElement"
+            }
+          ]
+        },
+        {
+          "name": "DataInput",
+          "eAttributes": [
+            {
+              "name": "name",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            },
+            {
+              "name": "isCollection",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EBoolean"
+              }
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "inputSetWithOptional",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "InputSet"
+              },
+              "containment": false,
+              "container": false,
+              "eOpposite": {
+                "name": "optionalInputRefs"
+              },
+              "resolveProxies": true
+            },
+            {
+              "name": "inputSetWithWhileExecuting",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "InputSet"
+              },
+              "containment": false,
+              "container": false,
+              "eOpposite": {
+                "name": "whileExecutingInputRefs"
+              },
+              "resolveProxies": true
+            },
+            {
+              "name": "inputSetRefs",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "InputSet"
+              },
+              "containment": false,
+              "container": false,
+              "eOpposite": {
+                "name": "dataInputRefs"
+              },
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "ItemAwareElement"
+            }
+          ]
+        },
+        {
+          "name": "ItemAwareElement",
+          "eAttributes": [],
+          "eReferences": [
+            {
+              "name": "itemSubjectRef",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "ItemDefinition"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "dataState",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "DataState"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "BaseElement"
+            }
+          ]
+        },
+        {
+          "name": "DataState",
+          "eAttributes": [
+            {
+              "name": "name",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            }
+          ],
+          "eReferences": [],
+          "eSuperTypes": [
+            {
+              "name": "BaseElement"
+            }
+          ]
+        },
+        {
+          "name": "OutputSet",
+          "eAttributes": [
+            {
+              "name": "name",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "dataOutputRefs",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "DataOutput"
+              },
+              "containment": false,
+              "container": false,
+              "eOpposite": {
+                "name": "outputSetRefs"
+              },
+              "resolveProxies": false
+            },
+            {
+              "name": "optionalOutputRefs",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "DataOutput"
+              },
+              "containment": false,
+              "container": false,
+              "eOpposite": {
+                "name": "outputSetWithOptional"
+              },
+              "resolveProxies": false
+            },
+            {
+              "name": "whileExecutingOutputRefs",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "DataOutput"
+              },
+              "containment": false,
+              "container": false,
+              "eOpposite": {
+                "name": "outputSetWithWhileExecuting"
+              },
+              "resolveProxies": false
+            },
+            {
+              "name": "inputSetRefs",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "InputSet"
+              },
+              "containment": false,
+              "container": false,
+              "eOpposite": {
+                "name": "outputSetRefs"
+              },
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "BaseElement"
+            }
+          ]
+        },
+        {
+          "name": "DataOutput",
+          "eAttributes": [
+            {
+              "name": "name",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            },
+            {
+              "name": "isCollection",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EBoolean"
+              }
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "outputSetWithOptional",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "OutputSet"
+              },
+              "containment": false,
+              "container": false,
+              "eOpposite": {
+                "name": "optionalOutputRefs"
+              },
+              "resolveProxies": true
+            },
+            {
+              "name": "outputSetWithWhileExecuting",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "OutputSet"
+              },
+              "containment": false,
+              "container": false,
+              "eOpposite": {
+                "name": "whileExecutingOutputRefs"
+              },
+              "resolveProxies": true
+            },
+            {
+              "name": "outputSetRefs",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "OutputSet"
+              },
+              "containment": false,
+              "container": false,
+              "eOpposite": {
+                "name": "dataOutputRefs"
+              },
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "ItemAwareElement"
+            }
+          ]
+        },
+        {
+          "name": "InputOutputBinding",
+          "eAttributes": [
+            {
+              "name": "id",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "inputDataRef",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "InputSet"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "outputDataRef",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "OutputSet"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "operationRef",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Operation"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": []
+        },
+        {
+          "name": "ResourceAssignmentExpression",
+          "eAttributes": [
+            {
+              "name": "id",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "expression",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Expression"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": []
+        },
+        {
+          "name": "Property",
+          "eAttributes": [
+            {
+              "name": "name",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            }
+          ],
+          "eReferences": [],
+          "eSuperTypes": [
+            {
+              "name": "ItemAwareElement"
+            }
+          ]
+        },
+        {
+          "name": "DataOutputAssociation",
+          "eAttributes": [],
+          "eReferences": [],
+          "eSuperTypes": [
+            {
+              "name": "DataAssociation"
+            }
+          ]
+        },
+        {
+          "name": "DataAssociation",
+          "eAttributes": [],
+          "eReferences": [
+            {
+              "name": "transformation",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "FormalExpression"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "assignment",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Assignment"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "targetRef",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "ItemAwareElement"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "sourceRef",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "ItemAwareElement"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "BaseElement"
+            }
+          ]
+        },
+        {
+          "name": "Assignment",
+          "eAttributes": [],
+          "eReferences": [
+            {
+              "name": "from",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Expression"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "to",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Expression"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "BaseElement"
+            }
+          ]
+        },
+        {
+          "name": "DataInputAssociation",
+          "eAttributes": [],
+          "eReferences": [],
+          "eSuperTypes": [
+            {
+              "name": "DataAssociation"
+            }
+          ]
+        },
+        {
+          "name": "Escalation",
+          "eAttributes": [
+            {
+              "name": "name",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            },
+            {
+              "name": "escalationCode",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            },
+            {
+              "name": "id",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "structureRef",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "ItemDefinition"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": []
+        },
+        {
+          "name": "Signal",
+          "eAttributes": [
+            {
+              "name": "name",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "structureRef",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "ItemDefinition"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "RootElement"
+            }
+          ]
+        },
+        {
+          "name": "DataObject",
+          "eAttributes": [
+            {
+              "name": "isCollection",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EBoolean"
+              }
+            }
+          ],
+          "eReferences": [],
+          "eSuperTypes": [
+            {
+              "name": "FlowElement"
+            },
+            {
+              "name": "ItemAwareElement"
+            }
+          ]
+        },
+        {
+          "name": "DataStore",
+          "eAttributes": [
+            {
+              "name": "name",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            },
+            {
+              "name": "capacity",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EInt"
+              }
+            },
+            {
+              "name": "isUnlimited",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EBoolean"
+              }
+            }
+          ],
+          "eReferences": [],
+          "eSuperTypes": [
+            {
+              "name": "ItemAwareElement"
+            },
+            {
+              "name": "RootElement"
+            }
+          ]
+        },
+        {
+          "name": "DataStoreReference",
+          "eAttributes": [],
+          "eReferences": [
+            {
+              "name": "dataStoreRef",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "DataStore"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "FlowElement"
+            },
+            {
+              "name": "ItemAwareElement"
+            }
+          ]
+        },
+        {
+          "name": "DataObjectReference",
+          "eAttributes": [],
+          "eReferences": [
+            {
+              "name": "dataObjectRef",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "DataObject"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "FlowElement"
+            },
+            {
+              "name": "ItemAwareElement"
+            }
+          ]
+        }
+      ],
+      "eSubpackages": []
+    },
+    {
+      "name": "events",
+      "nsURI": "http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/events",
+      "nsPrefix": "bpmn.events",
+      "eClassifiers": [
+        {
+          "name": "BoundaryEvent",
+          "eAttributes": [
+            {
+              "name": "cancelActivity",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EBoolean"
+              }
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "attachedToRef",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Activity"
+              },
+              "containment": false,
+              "container": false,
+              "eOpposite": {
+                "name": "boundaryEventRefs"
+              },
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "CatchEvent"
+            }
+          ]
+        },
+        {
+          "name": "CatchEvent",
+          "abstract": true,
+          "eAttributes": [
+            {
+              "name": "parallelMultiple",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EBoolean"
+              }
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "outputSet",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "OutputSet"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "eventDefinitionRefs",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EventDefinition"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "dataOutputAssociation",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "DataOutputAssociation"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "dataOutputs",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "DataOutput"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "eventDefinitions",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EventDefinition"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "Event"
+            }
+          ]
+        },
+        {
+          "name": "Event",
+          "abstract": true,
+          "eAttributes": [],
+          "eReferences": [
+            {
+              "name": "properties",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Property"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "FlowNode"
+            },
+            {
+              "name": "InteractionNode"
+            }
+          ]
+        },
+        {
+          "name": "EventDefinition",
+          "abstract": true,
+          "eAttributes": [],
+          "eReferences": [],
+          "eSuperTypes": [
+            {
+              "name": "RootElement"
+            }
+          ]
+        },
+        {
+          "name": "IntermediateCatchEvent",
+          "eAttributes": [],
+          "eReferences": [],
+          "eSuperTypes": [
+            {
+              "name": "CatchEvent"
+            }
+          ]
+        },
+        {
+          "name": "IntermediateThrowEvent",
+          "eAttributes": [],
+          "eReferences": [],
+          "eSuperTypes": [
+            {
+              "name": "ThrowEvent"
+            }
+          ]
+        },
+        {
+          "name": "ThrowEvent",
+          "abstract": true,
+          "eAttributes": [],
+          "eReferences": [
+            {
+              "name": "inputSet",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "InputSet"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "eventDefinitionRefs",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EventDefinition"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "dataInputAssociation",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "DataInputAssociation"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "dataInputs",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "DataInput"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "eventDefinitions",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EventDefinition"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "Event"
+            }
+          ]
+        },
+        {
+          "name": "EndEvent",
+          "eAttributes": [],
+          "eReferences": [],
+          "eSuperTypes": [
+            {
+              "name": "ThrowEvent"
+            }
+          ]
+        },
+        {
+          "name": "StartEvent",
+          "eAttributes": [
+            {
+              "name": "isInterrupting",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EBoolean"
+              }
+            }
+          ],
+          "eReferences": [],
+          "eSuperTypes": [
+            {
+              "name": "CatchEvent"
+            }
+          ]
+        },
+        {
+          "name": "CancelEventDefinition",
+          "eAttributes": [],
+          "eReferences": [],
+          "eSuperTypes": [
+            {
+              "name": "EventDefinition"
+            }
+          ]
+        },
+        {
+          "name": "ErrorEventDefinition",
+          "eAttributes": [],
+          "eReferences": [
+            {
+              "name": "errorRef",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Error"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "EventDefinition"
+            }
+          ]
+        },
+        {
+          "name": "TerminateEventDefinition",
+          "eAttributes": [],
+          "eReferences": [],
+          "eSuperTypes": [
+            {
+              "name": "EventDefinition"
+            }
+          ]
+        },
+        {
+          "name": "EscalationEventDefinition",
+          "eAttributes": [],
+          "eReferences": [
+            {
+              "name": "escalationRef",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Escalation"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "EventDefinition"
+            }
+          ]
+        },
+        {
+          "name": "CompensateEventDefinition",
+          "eAttributes": [
+            {
+              "name": "waitForCompletion",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EBoolean"
+              }
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "activityRef",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Activity"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "EventDefinition"
+            }
+          ]
+        },
+        {
+          "name": "TimerEventDefinition",
+          "eAttributes": [],
+          "eReferences": [
+            {
+              "name": "timeDate",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Expression"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "timeCycle",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Expression"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "timeDuration",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Expression"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "EventDefinition"
+            }
+          ]
+        },
+        {
+          "name": "LinkEventDefinition",
+          "eAttributes": [
+            {
+              "name": "name",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "target",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "LinkEventDefinition"
+              },
+              "containment": false,
+              "container": false,
+              "eOpposite": {
+                "name": "source"
+              },
+              "resolveProxies": true
+            },
+            {
+              "name": "source",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "LinkEventDefinition"
+              },
+              "containment": false,
+              "container": false,
+              "eOpposite": {
+                "name": "target"
+              },
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "EventDefinition"
+            }
+          ]
+        },
+        {
+          "name": "MessageEventDefinition",
+          "eAttributes": [],
+          "eReferences": [
+            {
+              "name": "messageRef",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Message"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "operationRef",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Operation"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "EventDefinition"
+            }
+          ]
+        },
+        {
+          "name": "ConditionalEventDefinition",
+          "eAttributes": [],
+          "eReferences": [
+            {
+              "name": "condition",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Expression"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "EventDefinition"
+            }
+          ]
+        },
+        {
+          "name": "SignalEventDefinition",
+          "eAttributes": [],
+          "eReferences": [
+            {
+              "name": "signalRef",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Signal"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "EventDefinition"
+            }
+          ]
+        },
+        {
+          "name": "ImplicitThrowEvent",
+          "eAttributes": [],
+          "eReferences": [],
+          "eSuperTypes": [
+            {
+              "name": "ThrowEvent"
+            }
+          ]
+        }
+      ],
+      "eSubpackages": []
+    },
+    {
+      "name": "gateways",
+      "nsURI": "http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/gateways",
+      "nsPrefix": "bpmn.gateways",
+      "eClassifiers": [
+        {
+          "name": "Gateway",
+          "abstract": true,
+          "eAttributes": [
+            {
+              "name": "gatewayDirection",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "GatewayDirection"
+              }
+            }
+          ],
+          "eReferences": [],
+          "eSuperTypes": [
+            {
+              "name": "FlowNode"
+            }
+          ]
+        },
+        {
+          "eClass": "ecore:EEnum",
+          "name": "GatewayDirection",
+          "eLiterals": [
+            {
+              "name": "Unspecified",
+              "value": 0,
+              "literal": "Unspecified"
+            },
+            {
+              "name": "Converging",
+              "value": 1,
+              "literal": "Converging"
+            },
+            {
+              "name": "Diverging",
+              "value": 2,
+              "literal": "Diverging"
+            },
+            {
+              "name": "Mixed",
+              "value": 3,
+              "literal": "Mixed"
+            }
+          ]
+        },
+        {
+          "name": "EventBasedGateway",
+          "eAttributes": [
+            {
+              "name": "instantiate",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EBoolean"
+              }
+            },
+            {
+              "name": "eventGatewayType",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EventBasedGatewayType"
+              }
+            }
+          ],
+          "eReferences": [],
+          "eSuperTypes": [
+            {
+              "name": "Gateway"
+            }
+          ]
+        },
+        {
+          "eClass": "ecore:EEnum",
+          "name": "EventBasedGatewayType",
+          "eLiterals": [
+            {
+              "name": "Parallel",
+              "value": 0,
+              "literal": "Parallel"
+            },
+            {
+              "name": "Exclusive",
+              "value": 1,
+              "literal": "Exclusive"
+            }
+          ]
+        },
+        {
+          "name": "ComplexGateway",
+          "eAttributes": [],
+          "eReferences": [
+            {
+              "name": "activationCondition",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Expression"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "default",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "SequenceFlow"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "Gateway"
+            }
+          ]
+        },
+        {
+          "name": "ExclusiveGateway",
+          "eAttributes": [],
+          "eReferences": [
+            {
+              "name": "default",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "SequenceFlow"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "Gateway"
+            }
+          ]
+        },
+        {
+          "name": "InclusiveGateway",
+          "eAttributes": [],
+          "eReferences": [
+            {
+              "name": "default",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "SequenceFlow"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "Gateway"
+            }
+          ]
+        },
+        {
+          "name": "ParallelGateway",
+          "eAttributes": [],
+          "eReferences": [],
+          "eSuperTypes": [
+            {
+              "name": "Gateway"
+            }
+          ]
+        }
+      ],
+      "eSubpackages": []
+    },
+    {
+      "name": "processes",
+      "nsURI": "http://www.omg.org/spec/BPMN/20100524/MODEL-XMI/processes",
+      "nsPrefix": "bpmn.processes",
+      "eClassifiers": [
+        {
+          "name": "GlobalTask",
+          "eAttributes": [],
+          "eReferences": [
+            {
+              "name": "resources",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "ResourceRole"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "CallableElement"
+            }
+          ]
+        },
+        {
+          "name": "CallableElement",
+          "abstract": true,
+          "eAttributes": [
+            {
+              "name": "name",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "ioSpecification",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "InputOutputSpecification"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "supportedInterfaceRefs",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Interface"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "ioBinding",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "InputOutputBinding"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "RootElement"
+            }
+          ]
+        },
+        {
+          "name": "ResourceRole",
+          "eAttributes": [
+            {
+              "name": "name",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "resourceRef",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Resource"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "resourceParameterBindings",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "ResourceParameterBinding"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "resourceAssignmentExpression",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "ResourceAssignmentExpression"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "BaseElement"
+            }
+          ]
+        },
+        {
+          "name": "Resource",
+          "eAttributes": [
+            {
+              "name": "name",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "resourceParameters",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "ResourceParameter"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "RootElement"
+            }
+          ]
+        },
+        {
+          "name": "ResourceParameter",
+          "eAttributes": [
+            {
+              "name": "name",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            },
+            {
+              "name": "isRequired",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EBoolean"
+              }
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "type",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "ItemDefinition"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "BaseElement"
+            }
+          ]
+        },
+        {
+          "name": "ResourceParameterBinding",
+          "eAttributes": [
+            {
+              "name": "id",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "expression",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Expression"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "parameterRef",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "ResourceParameter"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": []
+        },
+        {
+          "name": "Performer",
+          "eAttributes": [],
+          "eReferences": [],
+          "eSuperTypes": [
+            {
+              "name": "ResourceRole"
+            }
+          ]
+        },
+        {
+          "name": "Process",
+          "eAttributes": [
+            {
+              "name": "processType",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "ProcessType"
+              }
+            },
+            {
+              "name": "isClosed",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EBoolean"
+              }
+            },
+            {
+              "name": "isExecutable",
+              "lowerBound": 1,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EBoolean"
+              }
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "auditing",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Auditing"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "monitoring",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Monitoring"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "properties",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Property"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "supports",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Process"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "definitionalCollaborationRef",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Collaboration"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "resources",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "ResourceRole"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "artifacts",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Artifact"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "correlationSubscriptions",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "CorrelationSubscription"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "decomposedBy",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": true,
+              "eType": {
+                "name": "Process"
+              },
+              "containment": true,
+              "container": false,
+              "eOpposite": {
+                "name": "decomposes"
+              },
+              "resolveProxies": true
+            },
+            {
+              "name": "decomposes",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": true,
+              "eType": {
+                "name": "Process"
+              },
+              "containment": false,
+              "container": true,
+              "eOpposite": {
+                "name": "decomposedBy"
+              },
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "CallableElement"
+            },
+            {
+              "name": "FlowElementsContainer"
+            }
+          ]
+        },
+        {
+          "name": "LaneSet",
+          "eAttributes": [
+            {
+              "name": "name",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "lanes",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "Lane"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "BaseElement"
+            }
+          ]
+        },
+        {
+          "name": "Lane",
+          "eAttributes": [
+            {
+              "name": "name",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "EString"
+              }
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "childLaneSet",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "LaneSet"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "partitionElementRef",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "BaseElement"
+              },
+              "containment": false,
+              "container": null,
+              "resolveProxies": true
+            },
+            {
+              "name": "flowNodeRefs",
+              "lowerBound": 0,
+              "upperBound": -1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "FlowNode"
+              },
+              "containment": false,
+              "container": false,
+              "eOpposite": {
+                "name": "lanes"
+              },
+              "resolveProxies": false
+            },
+            {
+              "name": "partitionElement",
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false,
+              "eType": {
+                "name": "BaseElement"
+              },
+              "containment": true,
+              "container": null,
+              "resolveProxies": true
+            }
+          ],
+          "eSuperTypes": [
+            {
+              "name": "BaseElement"
+            }
+          ]
+        },
+        {
+          "eClass": "ecore:EEnum",
+          "name": "ProcessType",
+          "eLiterals": [
+            {
+              "name": "None",
+              "value": 0,
+              "literal": "None"
+            },
+            {
+              "name": "Public",
+              "value": 1,
+              "literal": "Public"
+            },
+            {
+              "name": "Private",
+              "value": 2,
+              "literal": "Private"
+            }
+          ]
+        },
+        {
+          "name": "HumanPerformer",
+          "eAttributes": [],
+          "eReferences": [],
+          "eSuperTypes": [
+            {
+              "name": "Performer"
+            }
+          ]
+        },
+        {
+          "name": "PotentialOwner",
+          "eAttributes": [],
+          "eReferences": [],
+          "eSuperTypes": [
+            {
+              "name": "HumanPerformer"
+            }
+          ]
+        }
+      ],
+      "eSubpackages": []
+    }
+  ]
+}

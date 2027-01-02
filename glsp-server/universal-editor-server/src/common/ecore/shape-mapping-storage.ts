@@ -22,6 +22,8 @@ export interface ShapeConfig {
     type: string;
     width: number;
     height: number;
+    cornerRadius?: number;
+    roundedCorners?: Array<'top-left' | 'top-right' | 'bottom-left' | 'bottom-right'>;
     resizeHorizontal?: boolean;
     resizeVertical?: boolean;
     childBinding?: ChildBindingMode;

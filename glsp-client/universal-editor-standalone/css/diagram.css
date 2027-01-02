@@ -7,6 +7,64 @@
     display: none;
 }
 
+.graphical-corner-control {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 8px;
+    font-size: 12px;
+    color: #555;
+}
+
+.graphical-corner-control input {
+    box-sizing: border-box;
+    width: 100%;
+    margin-top: 4px;
+    padding: 6px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+}
+
+.graphical-corner-buttons {
+    display: grid;
+    grid-template-columns: repeat(2, 24px);
+    gap: 3px;
+}
+
+.graphical-corner-buttons button {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 1px solid #c9d6e0;
+    border-radius: 4px;
+    background: white;
+    color: #435b6e;
+    cursor: pointer;
+}
+
+.graphical-corner-buttons button[aria-pressed="true"] {
+    border-color: #7098b3;
+    background: #dceef8;
+    color: #17628e;
+}
+
+.graphical-corner-buttons button:focus-visible {
+    outline: 2px solid #17628e;
+    outline-offset: 1px;
+}
+
+.graphical-corner-buttons svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+}
+
 .graphical-connection-points {
     position: absolute;
     inset: 0;

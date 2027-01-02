@@ -1,0 +1,567 @@
+{
+  "ePackages": [
+    {
+      "name": "uml_class",
+      "nsURI": "urn:universal-diagram-editor:uml-class",
+      "nsPrefix": "uml_class",
+      "eClassifiers": [
+        {
+          "name": "ClassDiagram",
+          "abstract": false,
+          "eSuperTypes": [],
+          "eAttributes": [
+            {
+              "name": "name",
+              "eType": {
+                "name": "EString"
+              },
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "classifiers",
+              "eType": {
+                "name": "Classifier"
+              },
+              "lowerBound": 0,
+              "upperBound": -1,
+              "containment": true,
+              "container": false,
+              "unique": true,
+              "ordered": true
+            },
+            {
+              "name": "relationships",
+              "eType": {
+                "name": "Relationship"
+              },
+              "lowerBound": 0,
+              "upperBound": -1,
+              "containment": true,
+              "container": false,
+              "unique": true,
+              "ordered": true
+            }
+          ]
+        },
+        {
+          "name": "Classifier",
+          "abstract": true,
+          "eSuperTypes": [],
+          "eAttributes": [
+            {
+              "name": "name",
+              "eType": {
+                "name": "EString"
+              },
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false
+            }
+          ],
+          "eReferences": []
+        },
+        {
+          "name": "Class",
+          "abstract": false,
+          "eSuperTypes": [
+            {
+              "name": "Classifier"
+            }
+          ],
+          "eAttributes": [],
+          "eReferences": [
+            {
+              "name": "ownedProperties",
+              "eType": {
+                "name": "Property"
+              },
+              "lowerBound": 0,
+              "upperBound": -1,
+              "containment": true,
+              "container": false,
+              "unique": true,
+              "ordered": true
+            },
+            {
+              "name": "ownedOperations",
+              "eType": {
+                "name": "Operation"
+              },
+              "lowerBound": 0,
+              "upperBound": -1,
+              "containment": true,
+              "container": false,
+              "unique": true,
+              "ordered": true
+            }
+          ]
+        },
+        {
+          "name": "AbstractClass",
+          "abstract": false,
+          "eSuperTypes": [
+            {
+              "name": "Class"
+            }
+          ],
+          "eAttributes": [],
+          "eReferences": []
+        },
+        {
+          "name": "Interface",
+          "abstract": false,
+          "eSuperTypes": [
+            {
+              "name": "Classifier"
+            }
+          ],
+          "eAttributes": [],
+          "eReferences": [
+            {
+              "name": "ownedOperations",
+              "eType": {
+                "name": "Operation"
+              },
+              "lowerBound": 0,
+              "upperBound": -1,
+              "containment": true,
+              "container": false,
+              "unique": true,
+              "ordered": true
+            }
+          ]
+        },
+        {
+          "name": "Enumeration",
+          "abstract": false,
+          "eSuperTypes": [
+            {
+              "name": "Classifier"
+            }
+          ],
+          "eAttributes": [],
+          "eReferences": [
+            {
+              "name": "ownedLiterals",
+              "eType": {
+                "name": "EnumerationLiteral"
+              },
+              "lowerBound": 0,
+              "upperBound": -1,
+              "containment": true,
+              "container": false,
+              "unique": true,
+              "ordered": true
+            }
+          ]
+        },
+        {
+          "name": "Property",
+          "abstract": false,
+          "eSuperTypes": [],
+          "eAttributes": [
+            {
+              "name": "name",
+              "eType": {
+                "name": "EString"
+              },
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false
+            }
+          ],
+          "eReferences": []
+        },
+        {
+          "name": "Operation",
+          "abstract": false,
+          "eSuperTypes": [],
+          "eAttributes": [
+            {
+              "name": "name",
+              "eType": {
+                "name": "EString"
+              },
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false
+            }
+          ],
+          "eReferences": []
+        },
+        {
+          "name": "EnumerationLiteral",
+          "abstract": false,
+          "eSuperTypes": [],
+          "eAttributes": [
+            {
+              "name": "name",
+              "eType": {
+                "name": "EString"
+              },
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false
+            }
+          ],
+          "eReferences": []
+        },
+        {
+          "name": "Relationship",
+          "abstract": true,
+          "eSuperTypes": [],
+          "eAttributes": [
+            {
+              "name": "name",
+              "eType": {
+                "name": "EString"
+              },
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false
+            }
+          ],
+          "eReferences": []
+        },
+        {
+          "name": "Association",
+          "abstract": false,
+          "eSuperTypes": [
+            {
+              "name": "Relationship"
+            }
+          ],
+          "eAttributes": [
+            {
+              "name": "sourceMultiplicity",
+              "eType": {
+                "name": "EString"
+              },
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false
+            },
+            {
+              "name": "targetMultiplicity",
+              "eType": {
+                "name": "EString"
+              },
+              "lowerBound": 0,
+              "upperBound": 1,
+              "unique": true,
+              "ordered": false
+            }
+          ],
+          "eReferences": [
+            {
+              "name": "source",
+              "eType": {
+                "name": "Class"
+              },
+              "lowerBound": 1,
+              "upperBound": 1,
+              "containment": false,
+              "container": false,
+              "unique": true,
+              "ordered": false
+            },
+            {
+              "name": "target",
+              "eType": {
+                "name": "Class"
+              },
+              "lowerBound": 1,
+              "upperBound": 1,
+              "containment": false,
+              "container": false,
+              "unique": true,
+              "ordered": false
+            }
+          ]
+        },
+        {
+          "name": "Composition",
+          "abstract": false,
+          "eSuperTypes": [
+            {
+              "name": "Association"
+            }
+          ],
+          "eAttributes": [],
+          "eReferences": []
+        },
+        {
+          "name": "Generalization",
+          "abstract": false,
+          "eSuperTypes": [
+            {
+              "name": "Relationship"
+            }
+          ],
+          "eAttributes": [],
+          "eReferences": [
+            {
+              "name": "specific",
+              "eType": {
+                "name": "Class"
+              },
+              "lowerBound": 1,
+              "upperBound": 1,
+              "containment": false,
+              "container": false,
+              "unique": true,
+              "ordered": false
+            },
+            {
+              "name": "general",
+              "eType": {
+                "name": "Class"
+              },
+              "lowerBound": 1,
+              "upperBound": 1,
+              "containment": false,
+              "container": false,
+              "unique": true,
+              "ordered": false
+            }
+          ]
+        },
+        {
+          "name": "InterfaceRealization",
+          "abstract": false,
+          "eSuperTypes": [
+            {
+              "name": "Relationship"
+            }
+          ],
+          "eAttributes": [],
+          "eReferences": [
+            {
+              "name": "implementingClassifier",
+              "eType": {
+                "name": "Class"
+              },
+              "lowerBound": 1,
+              "upperBound": 1,
+              "containment": false,
+              "container": false,
+              "unique": true,
+              "ordered": false
+            },
+            {
+              "name": "contract",
+              "eType": {
+                "name": "Interface"
+              },
+              "lowerBound": 1,
+              "upperBound": 1,
+              "containment": false,
+              "container": false,
+              "unique": true,
+              "ordered": false
+            }
+          ]
+        },
+        {
+          "name": "Dependency",
+          "abstract": false,
+          "eSuperTypes": [
+            {
+              "name": "Relationship"
+            }
+          ],
+          "eAttributes": [],
+          "eReferences": [
+            {
+              "name": "client",
+              "eType": {
+                "name": "Classifier"
+              },
+              "lowerBound": 1,
+              "upperBound": 1,
+              "containment": false,
+              "container": false,
+              "unique": true,
+              "ordered": false
+            },
+            {
+              "name": "supplier",
+              "eType": {
+                "name": "Classifier"
+              },
+              "lowerBound": 1,
+              "upperBound": 1,
+              "containment": false,
+              "container": false,
+              "unique": true,
+              "ordered": false
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "diagramPositions": {
+    "ClassDiagram": {
+      "position": {
+        "x": 850,
+        "y": 30
+      },
+      "size": {
+        "width": 250,
+        "height": 145
+      }
+    },
+    "Classifier": {
+      "position": {
+        "x": 568,
+        "y": 210
+      },
+      "size": {
+        "width": 250,
+        "height": 145
+      }
+    },
+    "Relationship": {
+      "position": {
+        "x": 1185,
+        "y": 210
+      },
+      "size": {
+        "width": 250,
+        "height": 145
+      }
+    },
+    "Class": {
+      "position": {
+        "x": 286,
+        "y": 400
+      },
+      "size": {
+        "width": 250,
+        "height": 145
+      }
+    },
+    "Interface": {
+      "position": {
+        "x": 568,
+        "y": 400
+      },
+      "size": {
+        "width": 250,
+        "height": 145
+      }
+    },
+    "Enumeration": {
+      "position": {
+        "x": 850,
+        "y": 400
+      },
+      "size": {
+        "width": 250,
+        "height": 145
+      }
+    },
+    "AbstractClass": {
+      "position": {
+        "x": 286,
+        "y": 620
+      },
+      "size": {
+        "width": 250,
+        "height": 145
+      }
+    },
+    "Property": {
+      "position": {
+        "x": 568,
+        "y": 620
+      },
+      "size": {
+        "width": 250,
+        "height": 145
+      }
+    },
+    "Operation": {
+      "position": {
+        "x": 850,
+        "y": 620
+      },
+      "size": {
+        "width": 250,
+        "height": 145
+      }
+    },
+    "EnumerationLiteral": {
+      "position": {
+        "x": 850,
+        "y": 830
+      },
+      "size": {
+        "width": 250,
+        "height": 145
+      }
+    },
+    "Association": {
+      "position": {
+        "x": 1150,
+        "y": 400
+      },
+      "size": {
+        "width": 250,
+        "height": 145
+      }
+    },
+    "Composition": {
+      "position": {
+        "x": 1150,
+        "y": 620
+      },
+      "size": {
+        "width": 250,
+        "height": 145
+      }
+    },
+    "Generalization": {
+      "position": {
+        "x": 1460,
+        "y": 400
+      },
+      "size": {
+        "width": 250,
+        "height": 145
+      }
+    },
+    "InterfaceRealization": {
+      "position": {
+        "x": 1460,
+        "y": 620
+      },
+      "size": {
+        "width": 250,
+        "height": 145
+      }
+    },
+    "Dependency": {
+      "position": {
+        "x": 1460,
+        "y": 830
+      },
+      "size": {
+        "width": 250,
+        "height": 145
+      }
+    }
+  }
+}

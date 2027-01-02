@@ -23,7 +23,7 @@ export class EcoreModelState extends DefaultModelState {
         if (this.get('viewMode') !== 'instance' || typeof key !== 'string') return;
 
         const model = this.instanceStorage.getActiveInstanceModel();
-        if (model?.metamodelKey !== key) return;
+        if (model?.diagramId !== key) return;
 
         const cached = this.get<GModelRoot>('gmodel');
         const matchingCache = cached !== root && cached?.args?.[DIAGRAM_TEXT_MODEL_KEY] === key ? cached : undefined;

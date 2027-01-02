@@ -1,0 +1,1317 @@
+{
+  "metamodelKey": "uml-class",
+  "rootInstances": [
+    "LibraryLending"
+  ],
+  "instances": [
+    {
+      "id": "LibraryLending",
+      "eClassName": "ClassDiagram",
+      "metamodelKey": "uml-class",
+      "attributes": {
+        "name": "Library lending"
+      },
+      "references": {
+        "classifiers": [
+          "LoanPolicy",
+          "CirculationService",
+          "LibraryItem",
+          "StandardLoanPolicy",
+          "LoanStatus",
+          "BookCopy",
+          "LibraryMember",
+          "Loan",
+          "LoanLine"
+        ],
+        "relationships": [
+          "ServiceUsesPolicy",
+          "PolicyRealization",
+          "CopyGeneralization",
+          "StatusDependency",
+          "MemberLoans",
+          "LoanComposition",
+          "LineForCopy"
+        ]
+      },
+      "hidden": true,
+      "isRoot": true
+    },
+    {
+      "id": "LoanPolicy",
+      "eClassName": "Interface",
+      "metamodelKey": "uml-class",
+      "attributes": {
+        "name": "«interface» LoanPolicy"
+      },
+      "references": {
+        "ownedOperations": [
+          "LoanPolicy-operation-1",
+          "LoanPolicy-operation-2"
+        ]
+      },
+      "position": {
+        "x": 286,
+        "y": 62
+      },
+      "size": {
+        "width": 228,
+        "height": 146
+      },
+      "nameLabelPosition": {
+        "x": 11,
+        "y": 8
+      },
+      "nameLabelStyle": {
+        "fontSize": 15
+      }
+    },
+    {
+      "id": "CirculationService",
+      "eClassName": "Class",
+      "metamodelKey": "uml-class",
+      "attributes": {
+        "name": "CirculationService"
+      },
+      "references": {
+        "ownedProperties": [
+          "CirculationService-property-1"
+        ],
+        "ownedOperations": [
+          "CirculationService-operation-1",
+          "CirculationService-operation-2"
+        ]
+      },
+      "position": {
+        "x": 576,
+        "y": 62
+      },
+      "size": {
+        "width": 228,
+        "height": 146
+      },
+      "nameLabelPosition": {
+        "x": 11,
+        "y": 8
+      },
+      "nameLabelStyle": {
+        "fontSize": 15
+      }
+    },
+    {
+      "id": "LibraryItem",
+      "eClassName": "AbstractClass",
+      "metamodelKey": "uml-class",
+      "attributes": {
+        "name": "LibraryItem {abstract}"
+      },
+      "references": {
+        "ownedProperties": [
+          "LibraryItem-property-1",
+          "LibraryItem-property-2"
+        ],
+        "ownedOperations": [
+          "LibraryItem-operation-1"
+        ]
+      },
+      "position": {
+        "x": 866,
+        "y": 62
+      },
+      "size": {
+        "width": 228,
+        "height": 146
+      },
+      "nameLabelPosition": {
+        "x": 11,
+        "y": 8
+      },
+      "nameLabelStyle": {
+        "fontSize": 15
+      }
+    },
+    {
+      "id": "StandardLoanPolicy",
+      "eClassName": "Class",
+      "metamodelKey": "uml-class",
+      "attributes": {
+        "name": "StandardLoanPolicy"
+      },
+      "references": {
+        "ownedProperties": [
+          "StandardLoanPolicy-property-1",
+          "StandardLoanPolicy-property-2"
+        ],
+        "ownedOperations": [
+          "StandardLoanPolicy-operation-1",
+          "StandardLoanPolicy-operation-2"
+        ]
+      },
+      "position": {
+        "x": 286,
+        "y": 249
+      },
+      "size": {
+        "width": 228,
+        "height": 146
+      },
+      "nameLabelPosition": {
+        "x": 11,
+        "y": 8
+      },
+      "nameLabelStyle": {
+        "fontSize": 15
+      }
+    },
+    {
+      "id": "LoanStatus",
+      "eClassName": "Enumeration",
+      "metamodelKey": "uml-class",
+      "attributes": {
+        "name": "«enumeration» LoanStatus"
+      },
+      "references": {
+        "ownedLiterals": [
+          "LoanStatus-enumerationliteral-1",
+          "LoanStatus-enumerationliteral-2",
+          "LoanStatus-enumerationliteral-3"
+        ]
+      },
+      "position": {
+        "x": 576,
+        "y": 249
+      },
+      "size": {
+        "width": 228,
+        "height": 146
+      },
+      "nameLabelPosition": {
+        "x": 11,
+        "y": 8
+      },
+      "nameLabelStyle": {
+        "fontSize": 15
+      }
+    },
+    {
+      "id": "BookCopy",
+      "eClassName": "Class",
+      "metamodelKey": "uml-class",
+      "attributes": {
+        "name": "BookCopy"
+      },
+      "references": {
+        "ownedProperties": [
+          "BookCopy-property-1",
+          "BookCopy-property-2"
+        ],
+        "ownedOperations": [
+          "BookCopy-operation-1",
+          "BookCopy-operation-2"
+        ]
+      },
+      "position": {
+        "x": 866,
+        "y": 249
+      },
+      "size": {
+        "width": 228,
+        "height": 146
+      },
+      "nameLabelPosition": {
+        "x": 11,
+        "y": 8
+      },
+      "nameLabelStyle": {
+        "fontSize": 15
+      }
+    },
+    {
+      "id": "LibraryMember",
+      "eClassName": "Class",
+      "metamodelKey": "uml-class",
+      "attributes": {
+        "name": "LibraryMember"
+      },
+      "references": {
+        "ownedProperties": [
+          "LibraryMember-property-1",
+          "LibraryMember-property-2"
+        ],
+        "ownedOperations": [
+          "LibraryMember-operation-1"
+        ]
+      },
+      "position": {
+        "x": 286,
+        "y": 436
+      },
+      "size": {
+        "width": 228,
+        "height": 146
+      },
+      "nameLabelPosition": {
+        "x": 11,
+        "y": 8
+      },
+      "nameLabelStyle": {
+        "fontSize": 15
+      }
+    },
+    {
+      "id": "Loan",
+      "eClassName": "Class",
+      "metamodelKey": "uml-class",
+      "attributes": {
+        "name": "Loan"
+      },
+      "references": {
+        "ownedProperties": [
+          "Loan-property-1",
+          "Loan-property-2"
+        ],
+        "ownedOperations": [
+          "Loan-operation-1",
+          "Loan-operation-2"
+        ]
+      },
+      "position": {
+        "x": 576,
+        "y": 436
+      },
+      "size": {
+        "width": 228,
+        "height": 146
+      },
+      "nameLabelPosition": {
+        "x": 11,
+        "y": 8
+      },
+      "nameLabelStyle": {
+        "fontSize": 15
+      }
+    },
+    {
+      "id": "LoanLine",
+      "eClassName": "Class",
+      "metamodelKey": "uml-class",
+      "attributes": {
+        "name": "LoanLine"
+      },
+      "references": {
+        "ownedProperties": [
+          "LoanLine-property-1",
+          "LoanLine-property-2"
+        ],
+        "ownedOperations": [
+          "LoanLine-operation-1"
+        ]
+      },
+      "position": {
+        "x": 866,
+        "y": 436
+      },
+      "size": {
+        "width": 228,
+        "height": 146
+      },
+      "nameLabelPosition": {
+        "x": 11,
+        "y": 8
+      },
+      "nameLabelStyle": {
+        "fontSize": 15
+      }
+    },
+    {
+      "id": "ServiceUsesPolicy",
+      "eClassName": "Dependency",
+      "metamodelKey": "uml-class",
+      "attributes": {
+        "name": "«use»"
+      },
+      "references": {
+        "client": "CirculationService",
+        "supplier": "LoanPolicy"
+      },
+      "connectionAnchors": {
+        "source": {
+          "instanceId": "CirculationService",
+          "point": {
+            "x": 0,
+            "y": 0.5
+          }
+        },
+        "target": {
+          "instanceId": "LoanPolicy",
+          "point": {
+            "x": 1,
+            "y": 0.5
+          }
+        }
+      },
+      "nameLabelPosition": {
+        "x": 0,
+        "y": -16
+      },
+      "nameLabelStyle": {
+        "fontSize": 11
+      }
+    },
+    {
+      "id": "PolicyRealization",
+      "eClassName": "InterfaceRealization",
+      "metamodelKey": "uml-class",
+      "attributes": {},
+      "references": {
+        "implementingClassifier": "StandardLoanPolicy",
+        "contract": "LoanPolicy"
+      },
+      "connectionAnchors": {
+        "source": {
+          "instanceId": "StandardLoanPolicy",
+          "point": {
+            "x": 0.5,
+            "y": 0
+          }
+        },
+        "target": {
+          "instanceId": "LoanPolicy",
+          "point": {
+            "x": 0.5,
+            "y": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "CopyGeneralization",
+      "eClassName": "Generalization",
+      "metamodelKey": "uml-class",
+      "attributes": {},
+      "references": {
+        "specific": "BookCopy",
+        "general": "LibraryItem"
+      },
+      "connectionAnchors": {
+        "source": {
+          "instanceId": "BookCopy",
+          "point": {
+            "x": 0.5,
+            "y": 0
+          }
+        },
+        "target": {
+          "instanceId": "LibraryItem",
+          "point": {
+            "x": 0.5,
+            "y": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "StatusDependency",
+      "eClassName": "Dependency",
+      "metamodelKey": "uml-class",
+      "attributes": {},
+      "references": {
+        "client": "Loan",
+        "supplier": "LoanStatus"
+      },
+      "connectionAnchors": {
+        "source": {
+          "instanceId": "Loan",
+          "point": {
+            "x": 0.5,
+            "y": 0
+          }
+        },
+        "target": {
+          "instanceId": "LoanStatus",
+          "point": {
+            "x": 0.5,
+            "y": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "MemberLoans",
+      "eClassName": "Association",
+      "metamodelKey": "uml-class",
+      "attributes": {
+        "name": "borrows",
+        "sourceMultiplicity": "1",
+        "targetMultiplicity": "0..*"
+      },
+      "references": {
+        "source": "LibraryMember",
+        "target": "Loan"
+      },
+      "connectionAnchors": {
+        "source": {
+          "instanceId": "LibraryMember",
+          "point": {
+            "x": 1,
+            "y": 0.5
+          }
+        },
+        "target": {
+          "instanceId": "Loan",
+          "point": {
+            "x": 0,
+            "y": 0.5
+          }
+        }
+      },
+      "nameLabelPosition": {
+        "x": 0,
+        "y": -16
+      },
+      "nameLabelStyle": {
+        "fontSize": 11
+      }
+    },
+    {
+      "id": "LoanComposition",
+      "eClassName": "Composition",
+      "metamodelKey": "uml-class",
+      "attributes": {
+        "name": "contains",
+        "sourceMultiplicity": "1..*",
+        "targetMultiplicity": "1"
+      },
+      "references": {
+        "source": "LoanLine",
+        "target": "Loan"
+      },
+      "connectionAnchors": {
+        "source": {
+          "instanceId": "LoanLine",
+          "point": {
+            "x": 0,
+            "y": 0.5
+          }
+        },
+        "target": {
+          "instanceId": "Loan",
+          "point": {
+            "x": 1,
+            "y": 0.5
+          }
+        }
+      },
+      "nameLabelPosition": {
+        "x": 0,
+        "y": -16
+      },
+      "nameLabelStyle": {
+        "fontSize": 11
+      }
+    },
+    {
+      "id": "LineForCopy",
+      "eClassName": "Association",
+      "metamodelKey": "uml-class",
+      "attributes": {
+        "sourceMultiplicity": "0..*",
+        "targetMultiplicity": "1"
+      },
+      "references": {
+        "source": "LoanLine",
+        "target": "BookCopy"
+      },
+      "connectionAnchors": {
+        "source": {
+          "instanceId": "LoanLine",
+          "point": {
+            "x": 0.5,
+            "y": 0
+          }
+        },
+        "target": {
+          "instanceId": "BookCopy",
+          "point": {
+            "x": 0.5,
+            "y": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "LoanPolicy-operation-1",
+      "eClassName": "Operation",
+      "metamodelKey": "uml-class",
+      "attributes": {
+        "name": "+ maxActiveLoans(): int"
+      },
+      "references": {},
+      "position": {
+        "x": 11,
+        "y": 46
+      },
+      "size": {
+        "width": 204,
+        "height": 18
+      },
+      "nameLabelPosition": {
+        "x": 0,
+        "y": 2
+      },
+      "nameLabelStyle": {
+        "fontSize": 11
+      }
+    },
+    {
+      "id": "LoanPolicy-operation-2",
+      "eClassName": "Operation",
+      "metamodelKey": "uml-class",
+      "attributes": {
+        "name": "+ loanPeriodDays(): int"
+      },
+      "references": {},
+      "position": {
+        "x": 11,
+        "y": 67
+      },
+      "size": {
+        "width": 204,
+        "height": 18
+      },
+      "nameLabelPosition": {
+        "x": 0,
+        "y": 2
+      },
+      "nameLabelStyle": {
+        "fontSize": 11
+      }
+    },
+    {
+      "id": "CirculationService-property-1",
+      "eClassName": "Property",
+      "metamodelKey": "uml-class",
+      "attributes": {
+        "name": "- policy: LoanPolicy"
+      },
+      "references": {},
+      "position": {
+        "x": 11,
+        "y": 41
+      },
+      "size": {
+        "width": 204,
+        "height": 18
+      },
+      "nameLabelPosition": {
+        "x": 0,
+        "y": 2
+      },
+      "nameLabelStyle": {
+        "fontSize": 11
+      }
+    },
+    {
+      "id": "CirculationService-operation-1",
+      "eClassName": "Operation",
+      "metamodelKey": "uml-class",
+      "attributes": {
+        "name": "+ openLoan(memberId: String): Loan"
+      },
+      "references": {},
+      "position": {
+        "x": 11,
+        "y": 97
+      },
+      "size": {
+        "width": 204,
+        "height": 18
+      },
+      "nameLabelPosition": {
+        "x": 0,
+        "y": 2
+      },
+      "nameLabelStyle": {
+        "fontSize": 11
+      }
+    },
+    {
+      "id": "CirculationService-operation-2",
+      "eClassName": "Operation",
+      "metamodelKey": "uml-class",
+      "attributes": {
+        "name": "+ closeLoan(loan: Loan): void"
+      },
+      "references": {},
+      "position": {
+        "x": 11,
+        "y": 118
+      },
+      "size": {
+        "width": 204,
+        "height": 18
+      },
+      "nameLabelPosition": {
+        "x": 0,
+        "y": 2
+      },
+      "nameLabelStyle": {
+        "fontSize": 11
+      }
+    },
+    {
+      "id": "LibraryItem-property-1",
+      "eClassName": "Property",
+      "metamodelKey": "uml-class",
+      "attributes": {
+        "name": "- itemId: String"
+      },
+      "references": {},
+      "position": {
+        "x": 11,
+        "y": 41
+      },
+      "size": {
+        "width": 204,
+        "height": 18
+      },
+      "nameLabelPosition": {
+        "x": 0,
+        "y": 2
+      },
+      "nameLabelStyle": {
+        "fontSize": 11
+      }
+    },
+    {
+      "id": "LibraryItem-property-2",
+      "eClassName": "Property",
+      "metamodelKey": "uml-class",
+      "attributes": {
+        "name": "- title: String"
+      },
+      "references": {},
+      "position": {
+        "x": 11,
+        "y": 62
+      },
+      "size": {
+        "width": 204,
+        "height": 18
+      },
+      "nameLabelPosition": {
+        "x": 0,
+        "y": 2
+      },
+      "nameLabelStyle": {
+        "fontSize": 11
+      }
+    },
+    {
+      "id": "LibraryItem-operation-1",
+      "eClassName": "Operation",
+      "metamodelKey": "uml-class",
+      "attributes": {
+        "name": "+ getTitle(): String"
+      },
+      "references": {},
+      "position": {
+        "x": 11,
+        "y": 97
+      },
+      "size": {
+        "width": 204,
+        "height": 18
+      },
+      "nameLabelPosition": {
+        "x": 0,
+        "y": 2
+      },
+      "nameLabelStyle": {
+        "fontSize": 11
+      }
+    },
+    {
+      "id": "StandardLoanPolicy-property-1",
+      "eClassName": "Property",
+      "metamodelKey": "uml-class",
+      "attributes": {
+        "name": "- maxLoans: int"
+      },
+      "references": {},
+      "position": {
+        "x": 11,
+        "y": 41
+      },
+      "size": {
+        "width": 204,
+        "height": 18
+      },
+      "nameLabelPosition": {
+        "x": 0,
+        "y": 2
+      },
+      "nameLabelStyle": {
+        "fontSize": 11
+      }
+    },
+    {
+      "id": "StandardLoanPolicy-property-2",
+      "eClassName": "Property",
+      "metamodelKey": "uml-class",
+      "attributes": {
+        "name": "- periodDays: int"
+      },
+      "references": {},
+      "position": {
+        "x": 11,
+        "y": 62
+      },
+      "size": {
+        "width": 204,
+        "height": 18
+      },
+      "nameLabelPosition": {
+        "x": 0,
+        "y": 2
+      },
+      "nameLabelStyle": {
+        "fontSize": 11
+      }
+    },
+    {
+      "id": "StandardLoanPolicy-operation-1",
+      "eClassName": "Operation",
+      "metamodelKey": "uml-class",
+      "attributes": {
+        "name": "+ maxActiveLoans(): int"
+      },
+      "references": {},
+      "position": {
+        "x": 11,
+        "y": 97
+      },
+      "size": {
+        "width": 204,
+        "height": 18
+      },
+      "nameLabelPosition": {
+        "x": 0,
+        "y": 2
+      },
+      "nameLabelStyle": {
+        "fontSize": 11
+      }
+    },
+    {
+      "id": "StandardLoanPolicy-operation-2",
+      "eClassName": "Operation",
+      "metamodelKey": "uml-class",
+      "attributes": {
+        "name": "+ loanPeriodDays(): int"
+      },
+      "references": {},
+      "position": {
+        "x": 11,
+        "y": 118
+      },
+      "size": {
+        "width": 204,
+        "height": 18
+      },
+      "nameLabelPosition": {
+        "x": 0,
+        "y": 2
+      },
+      "nameLabelStyle": {
+        "fontSize": 11
+      }
+    },
+    {
+      "id": "LoanStatus-enumerationliteral-1",
+      "eClassName": "EnumerationLiteral",
+      "metamodelKey": "uml-class",
+      "attributes": {
+        "name": "OPEN"
+      },
+      "references": {},
+      "position": {
+        "x": 11,
+        "y": 41
+      },
+      "size": {
+        "width": 204,
+        "height": 18
+      },
+      "nameLabelPosition": {
+        "x": 0,
+        "y": 2
+      },
+      "nameLabelStyle": {
+        "fontSize": 11
+      }
+    },
+    {
+      "id": "LoanStatus-enumerationliteral-2",
+      "eClassName": "EnumerationLiteral",
+      "metamodelKey": "uml-class",
+      "attributes": {
+        "name": "RETURNED"
+      },
+      "references": {},
+      "position": {
+        "x": 11,
+        "y": 62
+      },
+      "size": {
+        "width": 204,
+        "height": 18
+      },
+      "nameLabelPosition": {
+        "x": 0,
+        "y": 2
+      },
+      "nameLabelStyle": {
+        "fontSize": 11
+      }
+    },
+    {
+      "id": "LoanStatus-enumerationliteral-3",
+      "eClassName": "EnumerationLiteral",
+      "metamodelKey": "uml-class",
+      "attributes": {
+        "name": "OVERDUE"
+      },
+      "references": {},
+      "position": {
+        "x": 11,
+        "y": 83
+      },
+      "size": {
+        "width": 204,
+        "height": 18
+      },
+      "nameLabelPosition": {
+        "x": 0,
+        "y": 2
+      },
+      "nameLabelStyle": {
+        "fontSize": 11
+      }
+    },
+    {
+      "id": "BookCopy-property-1",
+      "eClassName": "Property",
+      "metamodelKey": "uml-class",
+      "attributes": {
+        "name": "- barcode: String"
+      },
+      "references": {},
+      "position": {
+        "x": 11,
+        "y": 41
+      },
+      "size": {
+        "width": 204,
+        "height": 18
+      },
+      "nameLabelPosition": {
+        "x": 0,
+        "y": 2
+      },
+      "nameLabelStyle": {
+        "fontSize": 11
+      }
+    },
+    {
+      "id": "BookCopy-property-2",
+      "eClassName": "Property",
+      "metamodelKey": "uml-class",
+      "attributes": {
+        "name": "- withdrawn: Boolean"
+      },
+      "references": {},
+      "position": {
+        "x": 11,
+        "y": 62
+      },
+      "size": {
+        "width": 204,
+        "height": 18
+      },
+      "nameLabelPosition": {
+        "x": 0,
+        "y": 2
+      },
+      "nameLabelStyle": {
+        "fontSize": 11
+      }
+    },
+    {
+      "id": "BookCopy-operation-1",
+      "eClassName": "Operation",
+      "metamodelKey": "uml-class",
+      "attributes": {
+        "name": "+ isAvailable(): Boolean"
+      },
+      "references": {},
+      "position": {
+        "x": 11,
+        "y": 97
+      },
+      "size": {
+        "width": 204,
+        "height": 18
+      },
+      "nameLabelPosition": {
+        "x": 0,
+        "y": 2
+      },
+      "nameLabelStyle": {
+        "fontSize": 11
+      }
+    },
+    {
+      "id": "BookCopy-operation-2",
+      "eClassName": "Operation",
+      "metamodelKey": "uml-class",
+      "attributes": {
+        "name": "+ markReturned(): void"
+      },
+      "references": {},
+      "position": {
+        "x": 11,
+        "y": 118
+      },
+      "size": {
+        "width": 204,
+        "height": 18
+      },
+      "nameLabelPosition": {
+        "x": 0,
+        "y": 2
+      },
+      "nameLabelStyle": {
+        "fontSize": 11
+      }
+    },
+    {
+      "id": "LibraryMember-property-1",
+      "eClassName": "Property",
+      "metamodelKey": "uml-class",
+      "attributes": {
+        "name": "- memberId: String"
+      },
+      "references": {},
+      "position": {
+        "x": 11,
+        "y": 41
+      },
+      "size": {
+        "width": 204,
+        "height": 18
+      },
+      "nameLabelPosition": {
+        "x": 0,
+        "y": 2
+      },
+      "nameLabelStyle": {
+        "fontSize": 11
+      }
+    },
+    {
+      "id": "LibraryMember-property-2",
+      "eClassName": "Property",
+      "metamodelKey": "uml-class",
+      "attributes": {
+        "name": "- name: String"
+      },
+      "references": {},
+      "position": {
+        "x": 11,
+        "y": 62
+      },
+      "size": {
+        "width": 204,
+        "height": 18
+      },
+      "nameLabelPosition": {
+        "x": 0,
+        "y": 2
+      },
+      "nameLabelStyle": {
+        "fontSize": 11
+      }
+    },
+    {
+      "id": "LibraryMember-operation-1",
+      "eClassName": "Operation",
+      "metamodelKey": "uml-class",
+      "attributes": {
+        "name": "+ canBorrow(): Boolean"
+      },
+      "references": {},
+      "position": {
+        "x": 11,
+        "y": 97
+      },
+      "size": {
+        "width": 204,
+        "height": 18
+      },
+      "nameLabelPosition": {
+        "x": 0,
+        "y": 2
+      },
+      "nameLabelStyle": {
+        "fontSize": 11
+      }
+    },
+    {
+      "id": "Loan-property-1",
+      "eClassName": "Property",
+      "metamodelKey": "uml-class",
+      "attributes": {
+        "name": "- openedOn: Date"
+      },
+      "references": {},
+      "position": {
+        "x": 11,
+        "y": 41
+      },
+      "size": {
+        "width": 204,
+        "height": 18
+      },
+      "nameLabelPosition": {
+        "x": 0,
+        "y": 2
+      },
+      "nameLabelStyle": {
+        "fontSize": 11
+      }
+    },
+    {
+      "id": "Loan-property-2",
+      "eClassName": "Property",
+      "metamodelKey": "uml-class",
+      "attributes": {
+        "name": "- status: LoanStatus"
+      },
+      "references": {},
+      "position": {
+        "x": 11,
+        "y": 62
+      },
+      "size": {
+        "width": 204,
+        "height": 18
+      },
+      "nameLabelPosition": {
+        "x": 0,
+        "y": 2
+      },
+      "nameLabelStyle": {
+        "fontSize": 11
+      }
+    },
+    {
+      "id": "Loan-operation-1",
+      "eClassName": "Operation",
+      "metamodelKey": "uml-class",
+      "attributes": {
+        "name": "+ addCopy(copy: BookCopy): LoanLine"
+      },
+      "references": {},
+      "position": {
+        "x": 11,
+        "y": 97
+      },
+      "size": {
+        "width": 204,
+        "height": 18
+      },
+      "nameLabelPosition": {
+        "x": 0,
+        "y": 2
+      },
+      "nameLabelStyle": {
+        "fontSize": 11
+      }
+    },
+    {
+      "id": "Loan-operation-2",
+      "eClassName": "Operation",
+      "metamodelKey": "uml-class",
+      "attributes": {
+        "name": "+ close(): void"
+      },
+      "references": {},
+      "position": {
+        "x": 11,
+        "y": 118
+      },
+      "size": {
+        "width": 204,
+        "height": 18
+      },
+      "nameLabelPosition": {
+        "x": 0,
+        "y": 2
+      },
+      "nameLabelStyle": {
+        "fontSize": 11
+      }
+    },
+    {
+      "id": "LoanLine-property-1",
+      "eClassName": "Property",
+      "metamodelKey": "uml-class",
+      "attributes": {
+        "name": "- dueOn: Date"
+      },
+      "references": {},
+      "position": {
+        "x": 11,
+        "y": 41
+      },
+      "size": {
+        "width": 204,
+        "height": 18
+      },
+      "nameLabelPosition": {
+        "x": 0,
+        "y": 2
+      },
+      "nameLabelStyle": {
+        "fontSize": 11
+      }
+    },
+    {
+      "id": "LoanLine-property-2",
+      "eClassName": "Property",
+      "metamodelKey": "uml-class",
+      "attributes": {
+        "name": "- returnedOn: Date [0..1]"
+      },
+      "references": {},
+      "position": {
+        "x": 11,
+        "y": 62
+      },
+      "size": {
+        "width": 204,
+        "height": 18
+      },
+      "nameLabelPosition": {
+        "x": 0,
+        "y": 2
+      },
+      "nameLabelStyle": {
+        "fontSize": 11
+      }
+    },
+    {
+      "id": "LoanLine-operation-1",
+      "eClassName": "Operation",
+      "metamodelKey": "uml-class",
+      "attributes": {
+        "name": "+ isOverdue(on: Date): Boolean"
+      },
+      "references": {},
+      "position": {
+        "x": 11,
+        "y": 97
+      },
+      "size": {
+        "width": 204,
+        "height": 18
+      },
+      "nameLabelPosition": {
+        "x": 0,
+        "y": 2
+      },
+      "nameLabelStyle": {
+        "fontSize": 11
+      }
+    }
+  ],
+  "diagramTexts": [
+    {
+      "id": "Title",
+      "text": "Library lending",
+      "position": {
+        "x": 286,
+        "y": 24
+      },
+      "textStyle": {
+        "fontSize": 22
+      }
+    },
+    {
+      "id": "MemberLoansMemberMultiplicity",
+      "text": "1",
+      "position": {
+        "x": 522,
+        "y": 516
+      },
+      "textStyle": {
+        "fontSize": 11
+      }
+    },
+    {
+      "id": "MemberLoansLoanMultiplicity",
+      "text": "0..*",
+      "position": {
+        "x": 549,
+        "y": 516
+      },
+      "textStyle": {
+        "fontSize": 11
+      }
+    },
+    {
+      "id": "LoanCompositionWholeMultiplicity",
+      "text": "1",
+      "position": {
+        "x": 821,
+        "y": 516
+      },
+      "textStyle": {
+        "fontSize": 11
+      }
+    },
+    {
+      "id": "LoanCompositionPartMultiplicity",
+      "text": "1..*",
+      "position": {
+        "x": 840,
+        "y": 516
+      },
+      "textStyle": {
+        "fontSize": 11
+      }
+    },
+    {
+      "id": "LineForCopyCopyMultiplicity",
+      "text": "1",
+      "position": {
+        "x": 993,
+        "y": 396
+      },
+      "textStyle": {
+        "fontSize": 11
+      }
+    },
+    {
+      "id": "LineForCopyLineMultiplicity",
+      "text": "0..*",
+      "position": {
+        "x": 993,
+        "y": 418
+      },
+      "textStyle": {
+        "fontSize": 11
+      }
+    }
+  ]
+}

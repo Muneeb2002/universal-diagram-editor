@@ -10,7 +10,7 @@ export interface EditorProjectFiles {
     metamodels: ProjectFile[];
     graphicalModel?: ProjectFile;
     mappings?: ProjectFile;
-    diagram?: ProjectFile;
+    diagrams: ProjectFile[];
 }
 
 const folderExtensions = {
@@ -72,7 +72,7 @@ export async function readEditorProjectZip(file: File): Promise<EditorProjectFil
     if (json && grouped.metamodels.length !== 1) {
         throw new Error('Include either one JSON metamodel or the related .ecore files for a single metamodel.');
     }
-    const single = (folder: Exclude<ProjectFolder, 'metamodels'>): ProjectFile | undefined => {
+    const single = (folder: 'visual-configurations' | 'mappings'): ProjectFile | undefined => {
         if (grouped[folder].length > 1) throw new Error(`Include one file in the ${folder} folder.`);
         return grouped[folder][0];
     };
@@ -80,7 +80,8 @@ export async function readEditorProjectZip(file: File): Promise<EditorProjectFil
         metamodels: grouped.metamodels,
         graphicalModel: single('visual-configurations'),
         mappings: single('mappings'),
-        diagram: single('instances')
+        diagrams: grouped.instances.sort((left, right) =>
+            Number(right.filename === 'diagram.json') - Number(left.filename === 'diagram.json'))
     };
 }
 
@@ -112,7 +113,7 @@ export function downloadEditorProjectZip(project: EditorProjectFiles): void {
         metamodels: directory(project.metamodels),
         'visual-configurations': optional(project.graphicalModel),
         mappings: optional(project.mappings),
-        instances: optional(project.diagram)
+        instances: directory(project.diagrams)
     });
     const url = URL.createObjectURL(new Blob([bytes], { type: 'application/zip' }));
     const link = document.createElement('a');

@@ -30,6 +30,7 @@ import { appliesToComponent, ChildBindingRule } from './child-binding';
 import type { ComponentBounds, ResizableComponent } from './composite-resize';
 import type { EcoreInstanceNode } from './metamodel-diagram-module';
 import { getCircleRadius } from './instance-shape-anchor';
+import { getRectangleOutline, RectangleCorner } from './rectangle-corners';
 import { getConnectionPointFrame, getConnectionSide, readConnectionPoints, resolveConnectionPoint } from './connection-points';
 
 @injectable()
@@ -46,6 +47,8 @@ interface NodeShapeConfig {
     type: string;
     width: number;
     height: number;
+    cornerRadius?: number;
+    roundedCorners?: RectangleCorner[];
     resizeHorizontal?: boolean;
     resizeVertical?: boolean;
     childBinding?: 'none' | 'inside' | 'on' | 'both';
@@ -68,6 +71,8 @@ interface ShapeRenderStyle {
     stroke?: string;
     strokeWidth?: number;
     lineStyle?: 'solid' | 'dashed' | 'dotted';
+    cornerRadius?: number;
+    roundedCorners?: RectangleCorner[];
 }
 
 
@@ -336,15 +341,10 @@ export class EcoreInstanceNodeView extends RectangularNodeView {
         const cssClasses = (node as any).cssClasses || [];
         const borderClass = cssClasses.find((cls: string) => cls.startsWith('border-'));
         const strokeDasharray = this.resolveDashArray(style.lineStyle, borderClass);
+        const { radius, path } = getRectangleOutline(width, height, style.cornerRadius, style.roundedCorners);
         const attrs: any = {
             'class-sprotty-node': true,
             'class-mouseover': node.hoverFeedback && !node.selected,
-            x: "0",
-            y: "0",
-            width: width,
-            height: height,
-            rx: "5",
-            ry: "5",
             strokeDasharray: strokeDasharray
         };
 
@@ -363,7 +363,7 @@ export class EcoreInstanceNodeView extends RectangularNodeView {
             attrs.style['--instance-node-stroke-width'] = style.strokeWidth + 'px';
         }
 
-        return <rect {...attrs} />;
+        return path ? <path {...attrs} d={path} /> : <rect {...attrs} x={0} y={0} width={width} height={height} rx={radius} ry={radius} />;
     }
 
     private renderCircle(node: Readonly<GNode & Hoverable & Selectable>, width: number, height: number, style: ShapeRenderStyle): VNode {
@@ -672,7 +672,9 @@ export class EcoreInstanceNodeView extends RectangularNodeView {
             fill: fill,
             stroke: shapeConfig.color,
             strokeWidth: shapeConfig.lineThickness,
-            lineStyle: shapeConfig.lineStyle
+            lineStyle: shapeConfig.lineStyle,
+            cornerRadius: shapeConfig.cornerRadius,
+            roundedCorners: shapeConfig.roundedCorners
         };
     }
 

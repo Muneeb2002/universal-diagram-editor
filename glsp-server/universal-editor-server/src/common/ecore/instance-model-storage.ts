@@ -2,6 +2,7 @@
  * @author Abigail Sotomayor <s205720@dtu.dk>
  */
 import { injectable, inject } from 'inversify';
+import { randomUUID } from 'node:crypto';
 import type { Dimension, Point } from '@eclipse-glsp/protocol';
 import { EcoreInstance, InstanceModel, InstanceFactory } from './instance-model-types';
 import { MetamodelRegistry } from './metamodel-registry';
@@ -43,7 +44,8 @@ interface DiagramTopology {
  */
 @injectable()
 export class InstanceModelStorage {
-    private instanceModels: Map<string, InstanceModel> = new Map();
+    private readonly instanceModels = new Map<string, InstanceModel>();
+    private readonly activeDiagramIds = new Map<string, string>();
     private instanceFactory: InstanceFactory = new InstanceFactory();
     private diagramTopology?: DiagramTopology;
 
@@ -54,24 +56,40 @@ export class InstanceModelStorage {
     protected shapeMappingStorage: ShapeMappingStorage;
 
 
-    createInstanceModel(metamodelKey: string): InstanceModel {
+    createInstanceModel(metamodelKey: string, name = 'Diagram 1'): InstanceModel {
         if (!this.metamodelRegistry.hasMetamodel(metamodelKey)) {
             throw new Error(`Metamodel with key '${metamodelKey}' not found`);
         }
 
         const instanceModel: InstanceModel = {
+            diagramId: randomUUID(),
+            diagramName: name,
             metamodelKey,
             instances: new Map(),
             rootInstances: new Set(),
             diagramTexts: []
         };
 
-        this.instanceModels.set(metamodelKey, instanceModel);
+        this.installPreparedInstanceModel(instanceModel);
         return instanceModel;
     }
 
     getInstanceModel(metamodelKey: string): InstanceModel | undefined {
-        return this.instanceModels.get(metamodelKey);
+        const id = this.activeDiagramIds.get(metamodelKey);
+        return id ? this.instanceModels.get(id) : undefined;
+    }
+
+    getInstanceDiagrams(): InstanceModel[] {
+        const key = this.metamodelRegistry.getActiveMetamodelKey();
+        return [...this.instanceModels.values()].filter(model => model.metamodelKey === key);
+    }
+
+    openInstanceDiagram(id: string): void {
+        const model = this.instanceModels.get(id);
+        if (!model || model.metamodelKey !== this.metamodelRegistry.getActiveMetamodelKey()) {
+            throw new Error('This diagram is unavailable in the active metamodel.');
+        }
+        this.activeDiagramIds.set(model.metamodelKey, id);
     }
 
     getActiveInstanceModel(): InstanceModel | undefined {
@@ -79,7 +97,7 @@ export class InstanceModelStorage {
         if (!activeKey) {
             return undefined;
         }
-        return this.instanceModels.get(activeKey);
+        return this.getInstanceModel(activeKey);
     }
 
     getOrCreateActiveInstanceModel(): InstanceModel {
@@ -88,7 +106,7 @@ export class InstanceModelStorage {
             throw new Error('No active metamodel set');
         }
 
-        let instanceModel = this.instanceModels.get(activeKey);
+        let instanceModel = this.getInstanceModel(activeKey);
         if (!instanceModel) {
             instanceModel = this.createInstanceModel(activeKey);
         }
@@ -351,7 +369,7 @@ export class InstanceModelStorage {
         const factory = this.instanceFactory;
         const copy = structuredClone(model);
         this.instanceFactory = factory.copy();
-        this.instanceModels.set(model.metamodelKey, copy);
+        this.instanceModels.set(model.diagramId, copy);
         let completed = false;
         try {
             const result = operation();
@@ -359,7 +377,7 @@ export class InstanceModelStorage {
             return result;
         } finally {
             if (!commit || !completed) {
-                this.instanceModels.set(model.metamodelKey, model);
+                this.instanceModels.set(model.diagramId, model);
                 this.instanceFactory = factory;
             }
         }
@@ -1668,12 +1686,16 @@ export class InstanceModelStorage {
     }
 
     clearInstanceModel(metamodelKey: string): void {
-        this.instanceModels.delete(metamodelKey);
+        for (const [id, model] of this.instanceModels) {
+            if (model.metamodelKey === metamodelKey) this.instanceModels.delete(id);
+        }
+        this.activeDiagramIds.delete(metamodelKey);
         console.log(`Cleared instance model for metamodel ${metamodelKey}`);
     }
 
     clearAll(): void {
         this.instanceModels.clear();
+        this.activeDiagramIds.clear();
         this.instanceFactory.resetCounter();
         console.log('Cleared all instance models');
     }
@@ -1715,9 +1737,13 @@ export class InstanceModelStorage {
 
     serializeActiveInstanceModel(): string | undefined {
         const instanceModel = this.getActiveInstanceModel();
-        if (!instanceModel) return undefined;
+        return instanceModel && this.serializeInstanceModel(instanceModel);
+    }
+
+    serializeInstanceModel(instanceModel: InstanceModel): string {
         return JSON.stringify({
             metamodelKey: instanceModel.metamodelKey,
+            diagramName: instanceModel.diagramName,
             rootInstances: [...instanceModel.rootInstances],
             ...(instanceModel.diagramTexts.length > 0 ? { diagramTexts: instanceModel.diagramTexts } : {}),
             instances: [...instanceModel.instances.values()].map(instance => ({
@@ -1759,7 +1785,11 @@ export class InstanceModelStorage {
 
     loadInstanceModel(content: string, filename: string): { success: boolean; message: string } {
         try {
-            this.installPreparedInstanceModel(this.prepareInstanceModel(content));
+            const model = this.prepareInstanceModel(content, undefined, filename);
+            if (model.metamodelKey !== this.metamodelRegistry.getActiveMetamodelKey()) {
+                throw new Error('Open the metamodel associated with this diagram first.');
+            }
+            this.installPreparedInstanceModel(model);
             return { success: true, message: `Instance model loaded successfully from ${filename}` };
         } catch (error) {
             return {
@@ -1769,7 +1799,9 @@ export class InstanceModelStorage {
         }
     }
 
-    prepareInstanceModel(content: string, project?: { metamodelKey: string; classes: ReadonlySet<string> }): InstanceModel {
+    prepareInstanceModel(
+        content: string, project?: { metamodelKey: string; classes: ReadonlySet<string> }, filename?: string
+    ): InstanceModel {
         const parsed = JSON.parse(content);
         if (typeof parsed?.metamodelKey !== 'string' || !parsed.metamodelKey || !Array.isArray(parsed.instances)) {
             throw new Error('Invalid instance model format: missing required fields.');
@@ -1781,7 +1813,12 @@ export class InstanceModelStorage {
         if (!project && !this.metamodelRegistry.hasMetamodel(metamodelKey)) {
             throw new Error(`Metamodel '${metamodelKey}' not found. Please load the metamodel first.`);
         }
-        const instanceModel: InstanceModel = { metamodelKey, instances: new Map(), rootInstances: new Set(), diagramTexts: [] };
+        const savedName = typeof parsed.diagramName === 'string' ? parsed.diagramName.trim() : '';
+        const instanceModel: InstanceModel = {
+            metamodelKey, diagramId: randomUUID(),
+            diagramName: (savedName || filename?.split(/[\\/]/).pop()?.replace(/\.json$/i, '').trim() || 'Diagram').slice(0, 100),
+            instances: new Map(), rootInstances: new Set(), diagramTexts: []
+        };
         for (const instanceObj of parsed.instances) {
             if (typeof instanceObj?.id !== 'string' || !instanceObj.id ||
                 typeof instanceObj.eClassName !== 'string' || !instanceObj.eClassName) {
@@ -1867,7 +1904,28 @@ export class InstanceModelStorage {
     }
 
     installPreparedInstanceModel(instanceModel: InstanceModel): void {
-        this.instanceModels.set(instanceModel.metamodelKey, instanceModel);
+        const names = new Set([...this.instanceModels.values()]
+            .filter(model => model.metamodelKey === instanceModel.metamodelKey).map(model => model.diagramName));
+        const name = instanceModel.diagramName;
+        for (let suffix = 2; names.has(instanceModel.diagramName); suffix++) {
+            instanceModel.diagramName = `${name} (${suffix})`;
+        }
+        this.storeInstanceModel(instanceModel);
+        this.activeDiagramIds.set(instanceModel.metamodelKey, instanceModel.diagramId);
+    }
+
+    replaceActiveInstanceModel(instanceModel: InstanceModel): void {
+        const active = this.getActiveInstanceModel();
+        if (!active || active.metamodelKey !== instanceModel.metamodelKey) {
+            throw new Error('The active diagram has changed.');
+        }
+        instanceModel.diagramId = active.diagramId;
+        instanceModel.diagramName = active.diagramName;
+        this.storeInstanceModel(instanceModel);
+    }
+
+    private storeInstanceModel(instanceModel: InstanceModel): void {
+        this.instanceModels.set(instanceModel.diagramId, instanceModel);
         for (const id of instanceModel.instances.keys()) {
             this.instanceFactory.reserveId(id);
         }

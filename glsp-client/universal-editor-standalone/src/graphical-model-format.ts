@@ -1,6 +1,7 @@
 import type { GraphicalElement } from './graphical-model-editor';
 import type { CreationContainerPath } from './ecore-client-actions';
 import { readConnectionPoints } from './connection-points';
+import { readRoundedCorners } from './rectangle-corners';
 
 const ECORE_NS = 'http://www.eclipse.org/emf/2002/Ecore';
 const XSI_NS = 'http://www.w3.org/2001/XMLSchema-instance';
@@ -9,7 +10,7 @@ const SHAPE = 'urn:universal-diagram-editor:shape';
 const COMPONENT = 'urn:universal-diagram-editor:component';
 const TEXT_FIELDS = ['id', 'name', 'type', 'color', 'fillColor', 'lineStyle', 'arrowType', 'startMarker', 'childBinding', 'svgContent',
     'widthResizeGroup', 'heightResizeGroup', 'laneLayout', 'laneLayoutBand'] as const;
-const NUMBER_FIELDS = ['x', 'y', 'width', 'height', 'lineThickness', 'rotation'] as const;
+const NUMBER_FIELDS = ['x', 'y', 'width', 'height', 'lineThickness', 'rotation', 'cornerRadius'] as const;
 const BOOLEAN_FIELDS = ['filled', 'resizeHorizontal', 'resizeVertical', 'growWidthWithComposite', 'growHeightWithComposite'] as const;
 
 export interface GraphicalModelData {
@@ -74,6 +75,8 @@ function readShape(element: Element): Record<string, unknown> {
     }
     const points = details.get('connectionPoints');
     if (points !== undefined) shape.connectionPoints = readConnectionPoints(JSON.parse(points));
+    const corners = details.get('roundedCorners');
+    if (corners !== undefined) shape.roundedCorners = readRoundedCorners(JSON.parse(corners));
     return shape;
 }
 
@@ -157,6 +160,9 @@ function writeShape(shape: GraphicalElement, source: string, indent: string): st
     }
     if (shape.connectionPoints?.length) {
         lines.push(`${indent}  <details key="connectionPoints" value="${escapeXml(JSON.stringify(shape.connectionPoints))}"/>`);
+    }
+    if (shape.roundedCorners !== undefined) {
+        lines.push(`${indent}  <details key="roundedCorners" value="${escapeXml(JSON.stringify(shape.roundedCorners))}"/>`);
     }
     lines.push(`${indent}</eAnnotations>`);
     return lines;

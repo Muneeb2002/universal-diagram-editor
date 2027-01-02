@@ -130,6 +130,11 @@ export class InstanceConnectionController implements Disposable {
         this.menu.remove();
     }
 
+    resetDiagram(): void {
+        this.clearDrag();
+        this.closeMenu();
+    }
+
     private start(event: PointerEvent): void {
         if (!(event.target instanceof Element) || this.menu.contains(event.target)) return;
         this.closeMenu();

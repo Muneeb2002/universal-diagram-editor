@@ -9,6 +9,7 @@ export interface EditorProjectImport {
     mappings: ShapeMapping[];
     graphicalClasses?: string[];
     diagram?: string;
+    diagrams?: Array<{ filename: string; content: string }>;
 }
 
 export interface LoadMetamodelAction extends Action {

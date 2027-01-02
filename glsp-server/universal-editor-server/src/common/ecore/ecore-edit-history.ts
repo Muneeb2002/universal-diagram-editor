@@ -5,7 +5,7 @@ import { DiagramPositionStorage } from './diagram-position-storage';
 import {
     AddAttributeAction, AddEnumLiteralAction, ChangeClassTypeAction, CreateCustomMetamodelAction,
     CreateEClassAction, CreateEEnumAction, CreateEPackageAction, CreateInstanceAction, CreateInstanceReferenceAction,
-    DeleteAttributeAction, DeleteClassAction, DeleteEdgeAction, DeleteEnumLiteralAction, LoadInstanceAction, LoadMetamodelAction,
+    DeleteAttributeAction, DeleteClassAction, DeleteEdgeAction, DeleteEnumLiteralAction, LoadMetamodelAction,
     RenameClassAction, RenameEnumAction, SetInstanceAttributeAction, UpdateAttributeAction, UpdateEnumLiteralAction,
     UpdateMetamodelPropertiesAction
 } from './ecore-actions';
@@ -24,7 +24,7 @@ const METAMODEL_EDITS = new Set([
 const INSTANCE_EDITS = new Set([
     CreateInstanceAction.KIND, CreateInstanceReferenceAction.KIND, SetInstanceAttributeAction.KIND, 'moveStackedLane'
 ]);
-const DOCUMENT_LOADS = new Set([CreateCustomMetamodelAction.KIND, LoadMetamodelAction.KIND, LoadInstanceAction.KIND]);
+const METAMODEL_LOADS = new Set([CreateCustomMetamodelAction.KIND, LoadMetamodelAction.KIND]);
 const MAX_EDITS = 80;
 
 interface DocumentScope {
@@ -58,7 +58,10 @@ export class EcoreEditHistory {
         const key = this.metamodels.getActiveMetamodelKey();
         const mode = this.state.get('viewMode');
         if (!key || this.state.get('modelType') !== 'ecore') return undefined;
-        if (mode === 'instance') return { key, mode };
+        if (mode === 'instance') {
+            const diagram = this.instances.getActiveInstanceModel();
+            return diagram && { key: diagram.diagramId, mode };
+        }
         // Ecore source files use the editor's XML history, including edits in Model view.
         if (mode === 'metamodel' && !this.state.get('ecoreSourceFiles')) return { key, mode };
         return undefined;
@@ -103,7 +106,7 @@ export class EcoreEditHistory {
         if (!history || !edit) return;
         const content = direction === 'undo' ? edit.before : edit.after;
         if (scope.mode === 'instance') {
-            this.instances.installPreparedInstanceModel(this.instances.prepareInstanceModel(content));
+            this.instances.replaceActiveInstanceModel(this.instances.prepareInstanceModel(content));
         } else {
             const snapshot = JSON.parse(content);
             const model = await this.parser.parseEcoreJson(snapshot.model);
@@ -172,19 +175,14 @@ export class EcoreCommandStack extends DefaultCommandStack {
 export class EcoreHistoryDispatcher extends DefaultActionDispatcher {
     @inject(EcoreEditHistory) private readonly history: EcoreEditHistory;
     @inject(MetamodelRegistry) private readonly metamodels: MetamodelRegistry;
-    @inject(InstanceModelStorage) private readonly instances: InstanceModelStorage;
 
     protected override async executeHandler(handler: ActionHandler, action: Action): Promise<Action[]> {
-        if (DOCUMENT_LOADS.has(action.kind)) {
+        if (METAMODEL_LOADS.has(action.kind)) {
             const previousMetamodel = this.metamodels.getActiveMetamodel();
-            const previousInstance = this.instances.getActiveInstanceModel();
             const responses = await super.executeHandler(handler, action);
             const key = this.metamodels.getActiveMetamodelKey();
             if (key && previousMetamodel !== this.metamodels.getActiveMetamodel()) {
                 this.history.reset({ key, mode: 'metamodel' });
-            }
-            if (key && previousInstance !== this.instances.getActiveInstanceModel()) {
-                this.history.reset({ key, mode: 'instance' });
             }
             return responses;
         }

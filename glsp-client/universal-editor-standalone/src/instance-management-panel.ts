@@ -23,6 +23,7 @@ export class InstanceManagementPanel {
     private readonly onViewportResize = (): void => this.setHeight(this.height);
     private instances: InstanceOverviewEntry[] = [];
     private renderedOverview?: string;
+    private diagramRevision = 0;
     private attributeDialog?: HTMLDialogElement;
     private requestCounter = 0;
     private pendingRequests: Map<string, {
@@ -66,9 +67,18 @@ export class InstanceManagementPanel {
         return this.root !== null && document.body.contains(this.root);
     }
 
+    public resetDiagram(): void {
+        this.diagramRevision++;
+        this.attributeDialog?.close();
+        this.instances = [];
+        this.renderedOverview = undefined;
+        this.instancesContainer?.replaceChildren();
+    }
+
     public refreshInstances(): void {
+        const revision = this.diagramRevision;
         this.requestInstancesOverview().then(instances => {
-            if (!this.isVisible()) return;
+            if (!this.isVisible() || revision !== this.diagramRevision) return;
             const visible = instances.filter(inst => !inst.hidden);
             // A move changes geometry only. Keep the existing fields and their focus when
             // the list of instances and the definitions used by its editors are the same.

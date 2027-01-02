@@ -53,7 +53,7 @@ import { getHistoryKey, isTextEditing } from './editor-history-keys';
 
 let editorContextServiceRef: EditorContextService | undefined;
 let diagramTextControls: Disposable | undefined;
-let instanceConnections: Disposable | undefined;
+let instanceConnections: InstanceConnectionController | undefined;
 let lastKnownModelRoot: GModelRoot | undefined;
 let currentMetamodelPackages: PackageInfo[] = [];
 
@@ -416,7 +416,7 @@ function setupCustomActionHandling(): void {
     const viewerOptions = container.get<ViewerOptions>(TYPES.ViewerOptions);
     const defaultZoomLimits = viewerOptions.zoomLimits;
     const originalDispatchAll = (actionDispatcher as any).dispatchAll?.bind(actionDispatcher);
-    let awaitingLoadedDiagram = false;
+    let displayedDiagramId: string | undefined;
 
     const showInstanceView = (): void => {
         window.currentViewMode = 'instance';
@@ -460,11 +460,7 @@ function setupCustomActionHandling(): void {
                 forwardSelectionToClassProperties(null);
             }
         }
-        else if (action.kind === 'loadInstance') {
-            awaitingLoadedDiagram = window.currentViewMode !== 'instance';
-        }
         else if (action.kind === 'switchMode') {
-            awaitingLoadedDiagram = false;
             const mode = action.mode as 'metamodel' | 'instance';
             if (mode === 'instance') {
                 showInstanceView();
@@ -599,6 +595,7 @@ function setupCustomActionHandling(): void {
                 metamodelAvailable = true;
                 setToolPaletteVisible(true);
                 leftSidebar.setVisualConfigurationAvailable(true);
+                void leftSidebar.refreshDiagrams();
             }
 
             try { await actionDispatcher.dispatch(createOpenClassPropertiesAction()); } catch { }
@@ -607,9 +604,16 @@ function setupCustomActionHandling(): void {
         }
         else if (SetModelAction.is(action)) {
             const root = action.newRoot as unknown as GModelRoot & { args?: { diagramTextModelKey?: string } };
-            // Loading a diagram can deliver the instance graph without a client switchMode action.
-            if (awaitingLoadedDiagram && typeof root.args?.diagramTextModelKey === 'string') {
-                awaitingLoadedDiagram = false;
+            const diagramId = root.args?.diagramTextModelKey;
+            const changedDiagram = diagramId !== displayedDiagramId;
+            displayedDiagramId = diagramId;
+            if (changedDiagram) {
+                toolbar.clearContainer();
+                edgeContextMenu.hide();
+                instanceConnections?.resetDiagram();
+                instanceManagementPanel?.resetDiagram();
+            }
+            if (diagramId && window.currentViewMode !== 'instance') {
                 showInstanceView();
             }
             const result = originalDispatch(action);
@@ -621,6 +625,7 @@ function setupCustomActionHandling(): void {
                 const currentMode = window.currentViewMode ?? 'metamodel';
                 if (currentMode === 'instance' && instanceManagementPanel && instanceManagementPanel.isVisible()) {
                     instanceManagementPanel.refreshInstances();
+                    if (changedDiagram) void leftSidebar.refreshDiagrams();
                 }
 
                 if (metamodelAvailable && currentMode === 'metamodel') {

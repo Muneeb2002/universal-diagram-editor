@@ -12,6 +12,7 @@ import { importEcoreFiles } from '../ecore-xmi-import';
 import { isEAttribute, isEReference } from '../ecore-types';
 import { InstanceModelStorage } from '../instance-model-storage';
 import { ShapeConfig, ShapeMappingStorage } from '../shape-mapping-storage';
+import type { InstanceModel } from '../instance-model-types';
 
 function isProjectShape(config: ShapeConfig | undefined): boolean {
     return !!config && typeof config.type === 'string' &&
@@ -70,7 +71,7 @@ export class LoadMetamodelActionHandler implements ActionHandler {
 
             // Validate every member of a project against the new metamodel before activating it.
             const project = action.project;
-            let diagram;
+            let diagrams: InstanceModel[] = [];
             if (project) {
                 const classifiers = this.metamodelRegistry.getAllEClasses(ecoreModel);
                 const classes = new Set<string>(classifiers.map(cls => cls.get?.('name') ?? cls.name));
@@ -86,9 +87,8 @@ export class LoadMetamodelActionHandler implements ActionHandler {
                     !mapping || !mappedClasses.has(mapping.className) || !isProjectShape(mapping.shapeConfig))) {
                     throw new Error('A mapping targets a class outside the project’s graphical model or has invalid shape settings.');
                 }
-                if (project.diagram !== undefined) {
-                    diagram = this.instanceStorage.prepareInstanceModel(project.diagram, { metamodelKey, classes });
-                }
+                const files = project.diagrams ?? (project.diagram === undefined ? [] : [{ filename: 'diagram.json', content: project.diagram }]);
+                diagrams = files.map(file => this.instanceStorage.prepareInstanceModel(file.content, { metamodelKey, classes }, file.filename));
             }
 
             const positions = jsonObject?.diagramPositions;
@@ -110,9 +110,10 @@ export class LoadMetamodelActionHandler implements ActionHandler {
                 this.modelState.set('sourceUri', action.filename);
                 this.modelState.set('ecoreSourceFiles', isXml ? files : undefined);
                 this.modelState.set('modelType', 'ecore');
-                this.modelState.set('viewMode', diagram ? 'instance' : 'metamodel');
+                this.modelState.set('viewMode', diagrams.length ? 'instance' : 'metamodel');
                 if (project) this.shapeMappings.updateMappings(project.mappings);
-                if (diagram) this.instanceStorage.installPreparedInstanceModel(diagram);
+                for (const diagram of diagrams) this.instanceStorage.installPreparedInstanceModel(diagram);
+                if (diagrams.length) this.instanceStorage.openInstanceDiagram(diagrams[0].diagramId);
             }
 
             // Get all class information

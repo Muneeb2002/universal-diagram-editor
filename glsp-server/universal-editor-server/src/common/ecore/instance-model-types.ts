@@ -42,6 +42,8 @@ export interface EcoreInstance {
 }
 
 export interface InstanceModel {
+    diagramId: string;
+    diagramName: string;
     metamodelKey: string;
     
     instances: Map<string, EcoreInstance>;

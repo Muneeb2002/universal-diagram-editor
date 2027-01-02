@@ -9,6 +9,7 @@ import type { ChildBindingMode } from './child-binding';
 import { ConnectionPoint, getConnectionPointFrame, readConnectionPoints, resolveConnectionPoint } from './connection-points';
 import { getCircleRadius } from './instance-shape-anchor';
 import { getHistoryKey } from './editor-history-keys';
+import { getRectangleOutline, readCornerRadius, readRoundedCorners, RECTANGLE_CORNERS, RectangleCorner } from './rectangle-corners';
 
 export const SUPPORTED_SHAPE_TYPES = ['rectangle', 'circle', 'line', 'arrow', 'custom-svg', 'composite'] as const;
 export type SupportedShapeType = typeof SUPPORTED_SHAPE_TYPES[number];
@@ -21,6 +22,8 @@ export interface GraphicalElement extends ResizeLinks, CompositeGrowth {
     y: number;
     width: number;
     height: number;
+    cornerRadius?: number;
+    roundedCorners?: RectangleCorner[];
     resizeHorizontal?: boolean;
     resizeVertical?: boolean;
     childBinding?: ChildBindingMode;
@@ -780,31 +783,29 @@ export class GraphicalModelEditor {
             return;
         }
 
-        const shape = document.createElementNS('http://www.w3.org/2000/svg', element.type === 'circle' ? 'circle' : 'rect');
-
-        const width = element.width;
-        const height = element.height;
-        const cx = width / 2;
-        const cy = height / 2;
+        const { width, height } = element;
+        const outline = element.type === 'circle' ? undefined
+            : getRectangleOutline(width, height, element.cornerRadius, element.roundedCorners);
+        const shape = document.createElementNS('http://www.w3.org/2000/svg', !outline ? 'circle' : outline.path ? 'path' : 'rect');
 
         shape.setAttribute('fill', (element.filled !== false) ? element.fillColor : 'none');
         shape.setAttribute('stroke', element.color);
         shape.setAttribute('stroke-width', element.lineThickness.toString());
         shape.setAttribute('stroke-dasharray', element.lineStyle === 'dashed' ? '5,5' : element.lineStyle === 'dotted' ? '2,2' : 'none');
 
-        switch (element.type) {
-            case 'circle':
-                (shape as SVGCircleElement).setAttribute('cx', cx.toString());
-                (shape as SVGCircleElement).setAttribute('cy', cy.toString());
-                (shape as SVGCircleElement).setAttribute('r', String(getCircleRadius(width, height)));
-                break;
-            case 'rectangle':
-            default:
-                (shape as SVGRectElement).setAttribute('x', '0');
-                (shape as SVGRectElement).setAttribute('y', '0');
-                (shape as SVGRectElement).setAttribute('width', width.toString());
-                (shape as SVGRectElement).setAttribute('height', height.toString());
-                break;
+        if (!outline) {
+            shape.setAttribute('cx', String(width / 2));
+            shape.setAttribute('cy', String(height / 2));
+            shape.setAttribute('r', String(getCircleRadius(width, height)));
+        } else if (outline.path) {
+            shape.setAttribute('d', outline.path);
+        } else {
+            shape.setAttribute('x', '0');
+            shape.setAttribute('y', '0');
+            shape.setAttribute('width', String(width));
+            shape.setAttribute('height', String(height));
+            shape.setAttribute('rx', String(outline.radius));
+            shape.setAttribute('ry', String(outline.radius));
         }
 
         svg.appendChild(shape);
@@ -1243,6 +1244,7 @@ export class GraphicalModelEditor {
                     <label style="display: block; margin-bottom: 5px; font-weight: 500; color: #555;">Default Height:</label>
                     <input type="number" id="propHeight" value="${element.height}" min="20" max="500" style="width: 100%; padding: 6px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;">
                 </div>
+                ${this.renderCornerRadiusInput(element)}
                 <div>
                     <label style="display: block; margin-bottom: 7px; font-weight: 500; color: #555;">Resize in Diagram:</label>
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
@@ -1329,6 +1331,7 @@ export class GraphicalModelEditor {
         const bandLabel = this.propertiesPanel.querySelector<HTMLLabelElement>('#propLaneLayoutBandLabel')!;
         const band = this.propertiesPanel.querySelector<HTMLSelectElement>('#propLaneLayoutBand')!;
         const components = element.components ?? [];
+        this.setupCornerControls(element);
         for (const component of components) band.add(new Option(component.name, component.id));
         band.value = element.laneLayoutBand ?? '';
         bandLabel.hidden = !element.laneLayout || components.length === 0;
@@ -1515,6 +1518,7 @@ export class GraphicalModelEditor {
                                 ${this.renderComponentNumberInput(index, 'y', 'Y', component.y, 0)}
                                 ${this.renderComponentNumberInput(index, 'width', 'Width', visualSize.width, 1)}
                                 ${this.renderComponentNumberInput(index, 'height', 'Height', visualSize.height, 1)}
+                                ${this.renderCornerRadiusInput(component, index)}
                             </div>
                             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 8px;">
                                 ${this.renderComponentResizeButton(index, 'horizontal', component.resizeHorizontal !== false)}
@@ -1542,6 +1546,54 @@ export class GraphicalModelEditor {
         const icon = direction === 'horizontal' ? '↔' : '↕';
         const label = direction === 'horizontal' ? 'Horizontal' : 'Vertical';
         return `<button type="button" data-component-resize="${direction}" data-component-index="${index}" aria-pressed="${enabled}" style="padding: 6px 4px; border: 1px solid ${enabled ? '#007acc' : '#bbb'}; border-radius: 3px; cursor: pointer; background: ${enabled ? '#007acc' : '#f5f5f5'}; color: ${enabled ? 'white' : '#444'}; font-size: 11px;">${icon} ${label}</button>`;
+    }
+
+    private renderCornerRadiusInput(element: GraphicalElement, index?: number): string {
+        if (element.type !== 'rectangle') return '';
+        const component = index === undefined ? '' : `data-component-index="${index}"`;
+        const selected = element.roundedCorners ?? RECTANGLE_CORNERS;
+        const rotations = [0, 90, 270, 180];
+        return `<div class="graphical-corner-control" ${component}>
+            <label>Corner radius (px)
+                <input type="number" data-corner-radius value="${element.cornerRadius ?? 0}" min="0" step="any">
+            </label>
+            <div class="graphical-corner-buttons" role="group" aria-label="Rounded corners">
+                ${RECTANGLE_CORNERS.map((corner, i) => `<button type="button" data-rounded-corner="${corner}"
+                    aria-label="Round ${corner} corner" title="Round ${corner} corner" aria-pressed="${selected.includes(corner)}">
+                    <svg viewBox="0 0 16 16" aria-hidden="true">
+                        <path d="M 3 12 A 9 9 0 0 1 12 3" transform="rotate(${rotations[i]} 8 8)"/>
+                    </svg>
+                </button>`).join('')}
+            </div>
+        </div>`;
+    }
+
+    private setupCornerControls(element: GraphicalElement): void {
+        this.propertiesPanel?.querySelectorAll<HTMLElement>('.graphical-corner-control').forEach(control => {
+            const index = control.dataset.componentIndex;
+            const rectangle = index === undefined ? element : element.components?.[Number(index)];
+            const input = control.querySelector<HTMLInputElement>('[data-corner-radius]');
+            if (!rectangle || !input) return;
+            input.addEventListener('input', () => {
+                const radius = readCornerRadius(input.valueAsNumber);
+                if (radius === rectangle.cornerRadius) return;
+                rectangle.cornerRadius = radius;
+                this.renderElement(element);
+                this.recordEdit(input);
+            });
+            control.querySelectorAll<HTMLButtonElement>('[data-rounded-corner]').forEach(button => {
+                button.addEventListener('click', () => {
+                    const corner = button.dataset.roundedCorner as RectangleCorner;
+                    const corners = new Set(rectangle.roundedCorners ?? RECTANGLE_CORNERS);
+                    if (corners.has(corner)) corners.delete(corner);
+                    else corners.add(corner);
+                    rectangle.roundedCorners = readRoundedCorners([...corners]);
+                    button.setAttribute('aria-pressed', String(corners.has(corner)));
+                    this.renderElement(element);
+                    this.recordEdit();
+                });
+            });
+        });
     }
 
     private renderResizeLink(index: number, dimension: ResizeDimension): string {
@@ -2099,6 +2151,8 @@ export class GraphicalModelEditor {
             y: Number.isFinite(raw?.y) ? raw.y : 0,
             width: Number.isFinite(raw?.width) ? raw.width : 100,
             height: Number.isFinite(raw?.height) ? raw.height : 80,
+            cornerRadius: type === 'rectangle' ? readCornerRadius(raw?.cornerRadius) : undefined,
+            roundedCorners: type === 'rectangle' ? readRoundedCorners(raw?.roundedCorners) : undefined,
             resizeHorizontal: typeof raw?.resizeHorizontal === 'boolean' ? raw.resizeHorizontal : true,
             resizeVertical: typeof raw?.resizeVertical === 'boolean' ? raw.resizeVertical : true,
             widthResizeGroup: typeof raw?.widthResizeGroup === 'string' ? raw.widthResizeGroup || undefined : undefined,

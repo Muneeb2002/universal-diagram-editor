@@ -10,12 +10,14 @@ import { ShapeMappingStorage } from '../shape-mapping-storage';
 interface RequestEditorProjectAction extends Action {
     requestId: string;
     includeEcoreSources?: boolean;
+    includeAllDiagrams?: boolean;
 }
 
 interface EditorProjectResponse extends ResponseAction {
     metamodels?: EcoreUploadFile[];
     mappings?: string;
     diagram?: string;
+    diagrams?: string[];
     error?: string;
 }
 
@@ -54,10 +56,16 @@ export class RequestEditorProjectActionHandler implements ActionHandler {
                 metamodels = [{ filename, content: JSON.stringify(json, null, 2) }];
             }
             const mappings = { version: '1.0', mappings: this.shapeMappings.getMappings() };
+            const active = this.instanceStorage.getActiveInstanceModel();
+            const diagrams = action.includeAllDiagrams && active
+                ? [active, ...this.instanceStorage.getInstanceDiagrams().filter(model => model !== active)]
+                    .map(model => this.instanceStorage.serializeInstanceModel(model))
+                : undefined;
             return [{
                 ...response, metamodels,
                 mappings: JSON.stringify(mappings, null, 2),
-                diagram: this.instanceStorage.serializeActiveInstanceModel()
+                diagram: action.includeAllDiagrams ? undefined : this.instanceStorage.serializeActiveInstanceModel(),
+                diagrams
             }];
         } catch (error) {
             return [{ ...response, error: error instanceof Error ? error.message : String(error) }];

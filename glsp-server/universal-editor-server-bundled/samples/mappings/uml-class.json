@@ -1,0 +1,536 @@
+{
+  "version": "1.0",
+  "mappings": [
+    {
+      "className": "Class",
+      "shapeId": "Class",
+      "shapeName": "Class",
+      "shapeConfig": {
+        "type": "composite",
+        "width": 228,
+        "height": 146,
+        "color": "#25374b",
+        "fillColor": "#fcfcfd",
+        "filled": true,
+        "lineThickness": 1.4,
+        "lineStyle": "solid",
+        "resizeHorizontal": true,
+        "resizeVertical": true,
+        "connectionPoints": [
+          {
+            "x": 0,
+            "y": 0.5
+          },
+          {
+            "x": 1,
+            "y": 0.5
+          },
+          {
+            "x": 0.5,
+            "y": 0
+          },
+          {
+            "x": 0.5,
+            "y": 1
+          }
+        ],
+        "components": [
+          {
+            "id": "header",
+            "name": "Name",
+            "x": 0,
+            "y": 0,
+            "type": "rectangle",
+            "width": 228,
+            "height": 34,
+            "color": "#25374b",
+            "fillColor": "#dbe8f5",
+            "filled": true,
+            "lineThickness": 1.4,
+            "lineStyle": "solid",
+            "resizeHorizontal": true,
+            "resizeVertical": false,
+            "growWidthWithComposite": true,
+            "widthResizeGroup": "compartments"
+          },
+          {
+            "id": "properties",
+            "name": "Attributes",
+            "x": 0,
+            "y": 34,
+            "type": "rectangle",
+            "width": 228,
+            "height": 56,
+            "color": "#25374b",
+            "fillColor": "#ffffff",
+            "filled": true,
+            "lineThickness": 1.4,
+            "lineStyle": "solid",
+            "resizeHorizontal": true,
+            "resizeVertical": false,
+            "growWidthWithComposite": true,
+            "widthResizeGroup": "compartments"
+          },
+          {
+            "id": "operations",
+            "name": "Operations",
+            "x": 0,
+            "y": 90,
+            "type": "rectangle",
+            "width": 228,
+            "height": 56,
+            "color": "#25374b",
+            "fillColor": "#fcfcfd",
+            "filled": true,
+            "lineThickness": 1.4,
+            "lineStyle": "solid",
+            "resizeHorizontal": true,
+            "resizeVertical": true,
+            "growWidthWithComposite": true,
+            "widthResizeGroup": "compartments",
+            "growHeightWithComposite": true
+          }
+        ]
+      },
+      "childBindings": [
+        {
+          "childClass": "Property",
+          "mode": "inside",
+          "componentId": "properties"
+        },
+        {
+          "childClass": "Operation",
+          "mode": "inside",
+          "componentId": "operations"
+        }
+      ]
+    },
+    {
+      "className": "AbstractClass",
+      "shapeId": "AbstractClass",
+      "shapeName": "AbstractClass",
+      "shapeConfig": {
+        "type": "composite",
+        "width": 228,
+        "height": 146,
+        "color": "#25374b",
+        "fillColor": "#fcfcfd",
+        "filled": true,
+        "lineThickness": 1.4,
+        "lineStyle": "solid",
+        "resizeHorizontal": true,
+        "resizeVertical": true,
+        "connectionPoints": [
+          {
+            "x": 0,
+            "y": 0.5
+          },
+          {
+            "x": 1,
+            "y": 0.5
+          },
+          {
+            "x": 0.5,
+            "y": 0
+          },
+          {
+            "x": 0.5,
+            "y": 1
+          }
+        ],
+        "components": [
+          {
+            "id": "header",
+            "name": "Name",
+            "x": 0,
+            "y": 0,
+            "type": "rectangle",
+            "width": 228,
+            "height": 34,
+            "color": "#25374b",
+            "fillColor": "#e8e4f2",
+            "filled": true,
+            "lineThickness": 1.4,
+            "lineStyle": "solid",
+            "resizeHorizontal": true,
+            "resizeVertical": false,
+            "growWidthWithComposite": true,
+            "widthResizeGroup": "compartments"
+          },
+          {
+            "id": "properties",
+            "name": "Attributes",
+            "x": 0,
+            "y": 34,
+            "type": "rectangle",
+            "width": 228,
+            "height": 56,
+            "color": "#25374b",
+            "fillColor": "#ffffff",
+            "filled": true,
+            "lineThickness": 1.4,
+            "lineStyle": "solid",
+            "resizeHorizontal": true,
+            "resizeVertical": false,
+            "growWidthWithComposite": true,
+            "widthResizeGroup": "compartments"
+          },
+          {
+            "id": "operations",
+            "name": "Operations",
+            "x": 0,
+            "y": 90,
+            "type": "rectangle",
+            "width": 228,
+            "height": 56,
+            "color": "#25374b",
+            "fillColor": "#fcfcfd",
+            "filled": true,
+            "lineThickness": 1.4,
+            "lineStyle": "solid",
+            "resizeHorizontal": true,
+            "resizeVertical": true,
+            "growWidthWithComposite": true,
+            "widthResizeGroup": "compartments",
+            "growHeightWithComposite": true
+          }
+        ]
+      },
+      "childBindings": [
+        {
+          "childClass": "Property",
+          "mode": "inside",
+          "componentId": "properties"
+        },
+        {
+          "childClass": "Operation",
+          "mode": "inside",
+          "componentId": "operations"
+        }
+      ]
+    },
+    {
+      "className": "Interface",
+      "shapeId": "Interface",
+      "shapeName": "Interface",
+      "shapeConfig": {
+        "type": "composite",
+        "width": 228,
+        "height": 146,
+        "color": "#25374b",
+        "fillColor": "#fcfcfd",
+        "filled": true,
+        "lineThickness": 1.4,
+        "lineStyle": "solid",
+        "resizeHorizontal": true,
+        "resizeVertical": true,
+        "connectionPoints": [
+          {
+            "x": 0,
+            "y": 0.5
+          },
+          {
+            "x": 1,
+            "y": 0.5
+          },
+          {
+            "x": 0.5,
+            "y": 0
+          },
+          {
+            "x": 0.5,
+            "y": 1
+          }
+        ],
+        "components": [
+          {
+            "id": "header",
+            "name": "Name",
+            "x": 0,
+            "y": 0,
+            "type": "rectangle",
+            "width": 228,
+            "height": 34,
+            "color": "#25374b",
+            "fillColor": "#dceee7",
+            "filled": true,
+            "lineThickness": 1.4,
+            "lineStyle": "solid",
+            "resizeHorizontal": true,
+            "resizeVertical": false,
+            "growWidthWithComposite": true,
+            "widthResizeGroup": "compartments"
+          },
+          {
+            "id": "operations",
+            "name": "Operations",
+            "x": 0,
+            "y": 34,
+            "type": "rectangle",
+            "width": 228,
+            "height": 112,
+            "color": "#25374b",
+            "fillColor": "#fcfcfd",
+            "filled": true,
+            "lineThickness": 1.4,
+            "lineStyle": "solid",
+            "resizeHorizontal": true,
+            "resizeVertical": true,
+            "growWidthWithComposite": true,
+            "widthResizeGroup": "compartments",
+            "growHeightWithComposite": true
+          }
+        ]
+      },
+      "childBindings": [
+        {
+          "childClass": "Operation",
+          "mode": "inside",
+          "componentId": "operations"
+        }
+      ]
+    },
+    {
+      "className": "Enumeration",
+      "shapeId": "Enumeration",
+      "shapeName": "Enumeration",
+      "shapeConfig": {
+        "type": "composite",
+        "width": 228,
+        "height": 146,
+        "color": "#25374b",
+        "fillColor": "#fcfcfd",
+        "filled": true,
+        "lineThickness": 1.4,
+        "lineStyle": "solid",
+        "resizeHorizontal": true,
+        "resizeVertical": true,
+        "connectionPoints": [
+          {
+            "x": 0,
+            "y": 0.5
+          },
+          {
+            "x": 1,
+            "y": 0.5
+          },
+          {
+            "x": 0.5,
+            "y": 0
+          },
+          {
+            "x": 0.5,
+            "y": 1
+          }
+        ],
+        "components": [
+          {
+            "id": "header",
+            "name": "Name",
+            "x": 0,
+            "y": 0,
+            "type": "rectangle",
+            "width": 228,
+            "height": 34,
+            "color": "#25374b",
+            "fillColor": "#f4ead5",
+            "filled": true,
+            "lineThickness": 1.4,
+            "lineStyle": "solid",
+            "resizeHorizontal": true,
+            "resizeVertical": false,
+            "growWidthWithComposite": true,
+            "widthResizeGroup": "compartments"
+          },
+          {
+            "id": "literals",
+            "name": "Literals",
+            "x": 0,
+            "y": 34,
+            "type": "rectangle",
+            "width": 228,
+            "height": 112,
+            "color": "#25374b",
+            "fillColor": "#fcfcfd",
+            "filled": true,
+            "lineThickness": 1.4,
+            "lineStyle": "solid",
+            "resizeHorizontal": true,
+            "resizeVertical": true,
+            "growWidthWithComposite": true,
+            "widthResizeGroup": "compartments",
+            "growHeightWithComposite": true
+          }
+        ]
+      },
+      "childBindings": [
+        {
+          "childClass": "EnumerationLiteral",
+          "mode": "inside",
+          "componentId": "literals"
+        }
+      ]
+    },
+    {
+      "className": "Property",
+      "shapeId": "Property",
+      "shapeName": "Property",
+      "shapeConfig": {
+        "type": "rectangle",
+        "width": 204,
+        "height": 18,
+        "color": "transparent",
+        "fillColor": "transparent",
+        "filled": false,
+        "lineThickness": 1.4,
+        "lineStyle": "solid",
+        "resizeHorizontal": false,
+        "resizeVertical": false
+      }
+    },
+    {
+      "className": "Operation",
+      "shapeId": "Operation",
+      "shapeName": "Operation",
+      "shapeConfig": {
+        "type": "rectangle",
+        "width": 204,
+        "height": 18,
+        "color": "transparent",
+        "fillColor": "transparent",
+        "filled": false,
+        "lineThickness": 1.4,
+        "lineStyle": "solid",
+        "resizeHorizontal": false,
+        "resizeVertical": false
+      }
+    },
+    {
+      "className": "EnumerationLiteral",
+      "shapeId": "EnumerationLiteral",
+      "shapeName": "EnumerationLiteral",
+      "shapeConfig": {
+        "type": "rectangle",
+        "width": 204,
+        "height": 18,
+        "color": "transparent",
+        "fillColor": "transparent",
+        "filled": false,
+        "lineThickness": 1.4,
+        "lineStyle": "solid",
+        "resizeHorizontal": false,
+        "resizeVertical": false
+      }
+    },
+    {
+      "className": "Association",
+      "shapeId": "Association",
+      "shapeName": "Association",
+      "shapeConfig": {
+        "type": "arrow",
+        "width": 48,
+        "height": 24,
+        "color": "#25374b",
+        "fillColor": "#25374b",
+        "filled": true,
+        "lineThickness": 1.4,
+        "lineStyle": "solid",
+        "resizeHorizontal": false,
+        "resizeVertical": false,
+        "arrowType": "none"
+      },
+      "sourceReferenceName": "source",
+      "targetReferenceName": "target",
+      "sourceClass": "Class",
+      "targetClass": "Class"
+    },
+    {
+      "className": "Composition",
+      "shapeId": "Composition",
+      "shapeName": "Composition",
+      "shapeConfig": {
+        "type": "arrow",
+        "width": 48,
+        "height": 24,
+        "color": "#25374b",
+        "fillColor": "#25374b",
+        "filled": true,
+        "lineThickness": 1.4,
+        "lineStyle": "solid",
+        "resizeHorizontal": false,
+        "resizeVertical": false,
+        "arrowType": "diamond"
+      },
+      "sourceReferenceName": "source",
+      "targetReferenceName": "target",
+      "sourceClass": "Class",
+      "targetClass": "Class"
+    },
+    {
+      "className": "Generalization",
+      "shapeId": "Generalization",
+      "shapeName": "Generalization",
+      "shapeConfig": {
+        "type": "arrow",
+        "width": 48,
+        "height": 24,
+        "color": "#25374b",
+        "fillColor": "#25374b",
+        "filled": true,
+        "lineThickness": 1.4,
+        "lineStyle": "solid",
+        "resizeHorizontal": false,
+        "resizeVertical": false,
+        "arrowType": "open-triangle"
+      },
+      "sourceReferenceName": "specific",
+      "targetReferenceName": "general",
+      "sourceClass": "Class",
+      "targetClass": "Class"
+    },
+    {
+      "className": "InterfaceRealization",
+      "shapeId": "InterfaceRealization",
+      "shapeName": "InterfaceRealization",
+      "shapeConfig": {
+        "type": "arrow",
+        "width": 48,
+        "height": 24,
+        "color": "#25374b",
+        "fillColor": "#25374b",
+        "filled": true,
+        "lineThickness": 1.4,
+        "lineStyle": "dashed",
+        "resizeHorizontal": false,
+        "resizeVertical": false,
+        "arrowType": "open-triangle"
+      },
+      "sourceReferenceName": "implementingClassifier",
+      "targetReferenceName": "contract",
+      "sourceClass": "Class",
+      "targetClass": "Interface"
+    },
+    {
+      "className": "Dependency",
+      "shapeId": "Dependency",
+      "shapeName": "Dependency",
+      "shapeConfig": {
+        "type": "arrow",
+        "width": 48,
+        "height": 24,
+        "color": "#25374b",
+        "fillColor": "#25374b",
+        "filled": true,
+        "lineThickness": 1.4,
+        "lineStyle": "dashed",
+        "resizeHorizontal": false,
+        "resizeVertical": false,
+        "arrowType": "open-arrow"
+      },
+      "sourceReferenceName": "client",
+      "targetReferenceName": "supplier",
+      "sourceClass": "Classifier",
+      "targetClass": "Classifier"
+    }
+  ]
+}

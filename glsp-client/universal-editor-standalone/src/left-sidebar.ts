@@ -2,7 +2,7 @@
  * @author Abigail Sotomayor <s205720@dtu.dk>
  */
 import { GLSPActionDispatcher } from '@eclipse-glsp/client';
-import { createSaveMetamodelAction, createSwitchModeAction, CreationContainerPath, SaveInstanceAction, LoadInstanceAction, LoadMetamodelResponse } from './ecore-client-actions';
+import { createSaveMetamodelAction, createSwitchModeAction, CreationContainerPath, SaveInstanceAction, LoadMetamodelResponse } from './ecore-client-actions';
 import { RequestAction, ResponseAction } from '@eclipse-glsp/protocol';
 import { CreateMetamodelDialog } from './ui/dialogs/create-metamodel-dialog';
 import { chooseGraphicallyRepresentedClasses } from './ui/dialogs/graphically-represented-classes-dialog';
@@ -26,18 +26,30 @@ interface MetamodelUploadRequest extends RequestAction<MetamodelUploadResponse> 
     filename: string;
     content: string;
     files?: StoredMetamodel['files'];
-    project?: { mappings: ShapeMapping[]; graphicalClasses?: string[]; diagram?: string };
+    project?: { mappings: ShapeMapping[]; graphicalClasses?: string[]; diagrams: ProjectFile[] };
 }
 
 interface EditorProjectResponse extends ResponseAction {
     metamodels?: ProjectFile[];
     mappings?: string;
     diagram?: string;
+    diagrams?: string[];
     error?: string;
 }
 
 interface RequestEditorProject extends RequestAction<EditorProjectResponse> {
     includeEcoreSources: boolean;
+    includeAllDiagrams: boolean;
+}
+
+type InstanceDiagram = { id: string; name: string };
+type DiagramCommand = { command: 'list' } | { command: 'create'; name: string } |
+    { command: 'open'; diagramId: string } | { command: 'load'; filename: string; content: string };
+interface InstanceDiagramsResponse extends ResponseAction {
+    kind: 'instanceDiagramsResponse';
+    diagrams: InstanceDiagram[];
+    activeId?: string;
+    error?: string;
 }
 
 interface EcoreSourceValidationResponse extends ResponseAction, EcoreSourceValidation {
@@ -60,6 +72,8 @@ export class LeftSidebar {
     private readonly savedMappingModelsList: HTMLDivElement;
     private readonly loadedInstancesContainer: HTMLDetailsElement;
     private readonly loadedInstancesList: HTMLDivElement;
+    private readonly instanceDiagramsList = document.createElement('div');
+    private readonly diagramStatus = document.createElement('p');
     private readonly metamodelViewButton: HTMLButtonElement;
     private readonly saveMetamodelButton: HTMLButtonElement;
     private readonly createGraphicalModelButton: HTMLButtonElement;
@@ -82,7 +96,10 @@ export class LeftSidebar {
     private projectConnectionReady = false;
     private currentMode: 'metamodel' | 'instance' = 'metamodel';
     private instanceSectionVisible = false;
-    private instancesAvailableInSession = false;
+    private instanceDiagrams: InstanceDiagram[] = [];
+    private activeDiagramId?: string;
+    private diagramRequestRevision = 0;
+    private diagramCommandPending = false;
     private metamodelLoadedInSession: boolean = false; // Track if metamodel was actively loaded/created in this session
     private graphicalModelLoadedInSession: boolean = false; // Track if graphical model was actively loaded/created in this session
     private createMetamodelDialog: CreateMetamodelDialog;
@@ -174,12 +191,19 @@ export class LeftSidebar {
         mappings.append(this.editMappingButton, this.mapShapesBtn, this.savedMappingModelsContainer);
 
         const diagram = this.createStage(4, 'Instance diagram', this.diagramHint);
-        this.createInstanceButton = this.createButton('Create diagram', () => this.switchToInstanceMode(), true);
+        this.createInstanceButton = this.createButton('Create diagram', () => this.createInstanceDiagram(), true);
         this.createInstanceButton.setAttribute('aria-describedby', this.diagramHint.id);
         this.saveInstanceButton = this.createButton('Save diagram', () => this.saveInstance(), true);
         this.loadInstanceButton = this.createButton('Load diagram', () => this.loadInstance());
         [this.loadedInstancesContainer, this.loadedInstancesList] = this.createRecentList('Recent diagrams');
-        diagram.append(this.createInstanceButton, this.createActionRow(this.saveInstanceButton, this.loadInstanceButton), this.loadedInstancesContainer);
+        this.instanceDiagramsList.className = 'sidebar-diagram-list';
+        this.instanceDiagramsList.setAttribute('role', 'group');
+        this.instanceDiagramsList.setAttribute('aria-label', 'Open diagrams');
+        this.diagramStatus.className = 'sidebar-note';
+        this.diagramStatus.setAttribute('role', 'status');
+        this.diagramStatus.hidden = true;
+        diagram.append(this.createActionRow(this.saveInstanceButton, this.loadInstanceButton), this.createInstanceButton,
+            this.instanceDiagramsList, this.diagramStatus, this.loadedInstancesContainer);
 
         this.renderLoadedMetamodels();
         this.renderSavedGraphicalModels();
@@ -245,6 +269,10 @@ export class LeftSidebar {
 
     public setActionDispatcher(dispatcher: GLSPActionDispatcher): void {
         this.actionDispatcher = dispatcher;
+        this.diagramRequestRevision++;
+        this.instanceDiagrams = [];
+        this.activeDiagramId = undefined;
+        this.updateDiagramAvailability();
         this.projectConnectionReady = false;
         this.updateProjectButtons();
     }
@@ -260,19 +288,19 @@ export class LeftSidebar {
 
     public setVisualConfigurationAvailable(available: boolean): void {
         this.instanceSectionVisible = available;
-        if (!available) this.instancesAvailableInSession = false;
+        if (!available) {
+            this.diagramRequestRevision++;
+            this.instanceDiagrams = [];
+            this.activeDiagramId = undefined;
+        }
         this.updateDiagramAvailability();
     }
 
     public setMode(mode: 'metamodel' | 'instance'): void {
         this.currentMode = mode;
         this.ecoreSourceEditor.setVisible(mode === 'metamodel' && this.ecoreSourceName !== undefined);
-        if (mode === 'instance') {
-            this.instancesAvailableInSession = true;
-        }
         this.updateMetamodelViewButtonVisibility(mode);
-        this.updateInstanceViewButtonVisibility();
-        this.updateSaveInstanceButtonVisibility();
+        this.updateDiagramAvailability();
     }
 
     private async createCustomMetamodel(): Promise<void> {
@@ -456,6 +484,7 @@ export class LeftSidebar {
         if (this.projectTransferPending) return;
         this.projectTransferPending = true;
         this.updateProjectButtons();
+        this.updateDiagramAvailability();
         this.projectStatus.hidden = false;
         this.projectStatus.style.color = '#444';
         this.projectStatus.textContent = message;
@@ -467,6 +496,7 @@ export class LeftSidebar {
         } finally {
             this.projectTransferPending = false;
             this.updateProjectButtons();
+            this.updateDiagramAvailability();
         }
     }
 
@@ -508,7 +538,7 @@ export class LeftSidebar {
         let response: MetamodelUploadResponse;
         try {
             response = await this.submitMetamodel(entry, {
-                mappings, graphicalClasses: profile?.classNames, diagram: archive.diagram?.content
+                mappings, graphicalClasses: profile?.classNames, diagrams: archive.diagrams
             });
         } finally {
             this.metamodelUploadPending = false;
@@ -528,15 +558,15 @@ export class LeftSidebar {
         this.updateMetamodelControls();
         mappingDialog.adoptProjectMappings(mappings, shapes, this.getConcreteMappingClasses());
         this.updateEditMappingButtonVisibility();
-        this.instancesAvailableInSession = !!archive.diagram;
-        if (archive.diagram) {
-            this.addLoadedInstance({ name: basename(archive.diagram.filename), content: archive.diagram.content });
+        if (archive.diagrams.length) {
             await this.switchToInstanceMode();
+            this.setMode('instance');
         } else {
             await this.switchToMetamodelMode();
             this.setMode('metamodel');
         }
-        return `Imported ${file.name}${archive.diagram ? ' and opened its diagram' : ''}.`;
+        await this.refreshDiagrams();
+        return `Imported ${file.name}${archive.diagrams.length ? ' and opened its diagram' : ''}.`;
     }
 
     private async downloadProject(): Promise<string> {
@@ -545,7 +575,8 @@ export class LeftSidebar {
         const selected = this.ecoreGraphicalModel;
         const graphicalContent = this.isEcoreWorkspace ? selected?.content : window.globalGraphicalModelEditor?.exportGraphicalModel();
         const request: RequestEditorProject = {
-            kind: 'requestEditorProject', requestId: RequestAction.generateRequestId(), includeEcoreSources: this.isEcoreWorkspace
+            kind: 'requestEditorProject', requestId: RequestAction.generateRequestId(),
+            includeEcoreSources: this.isEcoreWorkspace, includeAllDiagrams: true
         };
         const response = await this.actionDispatcher.requestUntil(request, 30000);
         if (!response || response.kind !== 'editorProjectResponse') throw new Error('The server did not return a project snapshot.');
@@ -554,7 +585,10 @@ export class LeftSidebar {
             metamodels: response.metamodels,
             graphicalModel: graphicalContent ? { filename: selected?.name ?? 'graphical-model.json', content: graphicalContent } : undefined,
             mappings: response.mappings ? { filename: 'mappings.json', content: response.mappings } : undefined,
-            diagram: response.diagram ? { filename: 'diagram.json', content: response.diagram } : undefined
+            diagrams: (response.diagrams ?? (response.diagram ? [response.diagram] : [])).map((content, index) => ({
+                filename: index === 0 ? 'diagram.json' : `diagram-${index + 1}.json`,
+                content
+            }))
         });
         return 'Downloaded diagram-project.zip.';
     }
@@ -916,13 +950,78 @@ export class LeftSidebar {
 
     private updateDiagramAvailability(): void {
         const available = this.instanceSectionVisible;
-        this.createInstanceButton.disabled = !available;
-        this.loadInstanceButton.disabled = !available;
+        const busy = this.diagramCommandPending || this.projectTransferPending;
+        this.createInstanceButton.disabled = !available || busy;
+        this.loadInstanceButton.disabled = !available || busy;
         this.diagramHint.textContent = available ? '' : 'Load or apply a metamodel with classes to open a diagram.';
         this.diagramHint.hidden = available;
         this.loadedInstancesContainer.hidden = !available || this.loadedInstancesList.childElementCount === 0;
-        this.updateInstanceViewButtonVisibility();
-        this.updateSaveInstanceButtonVisibility();
+        this.saveInstanceButton.hidden = !available || this.currentMode !== 'instance' || !this.activeDiagramId;
+        this.saveInstanceButton.disabled = busy;
+        this.renderInstanceDiagrams();
+        this.updateWorkflowHighlight();
+    }
+
+    private renderInstanceDiagrams(): void {
+        this.instanceDiagramsList.hidden = !this.instanceSectionVisible || !this.instanceDiagrams.length;
+        this.instanceDiagramsList.replaceChildren(...this.instanceDiagrams.map(({ id, name }) => {
+            const button = this.createButton(name, () => {
+                if (id !== this.activeDiagramId || this.currentMode !== 'instance') {
+                    void this.runDiagramCommand({ command: 'open', diagramId: id });
+                }
+            });
+            button.title = name;
+            button.disabled = this.diagramCommandPending || this.projectTransferPending;
+            if (id === this.activeDiagramId) button.setAttribute('aria-current', 'true');
+            return button;
+        }));
+    }
+
+    public async refreshDiagrams(): Promise<void> {
+        if (!this.instanceSectionVisible || this.diagramCommandPending) return;
+        try {
+            await this.requestDiagrams({ command: 'list' });
+        } catch (error) {
+            console.warn('Could not refresh instance diagrams:', error);
+        }
+    }
+
+    private async requestDiagrams(command: DiagramCommand): Promise<void> {
+        if (!this.actionDispatcher) throw new Error('Connect to the editor server first.');
+        const revision = ++this.diagramRequestRevision;
+        const request: RequestAction<InstanceDiagramsResponse> & DiagramCommand = {
+            kind: 'instanceDiagrams', requestId: RequestAction.generateRequestId(), ...command
+        };
+        const response = await this.actionDispatcher.requestUntil(request, 30000);
+        if (response?.kind !== 'instanceDiagramsResponse') throw new Error('The server did not return the diagram list.');
+        if (response.error) throw new Error(response.error);
+        if (revision !== this.diagramRequestRevision) return;
+        this.instanceDiagrams = response.diagrams;
+        this.activeDiagramId = response.activeId;
+        this.updateDiagramAvailability();
+    }
+
+    private async runDiagramCommand(command: Exclude<DiagramCommand, { command: 'list' }>): Promise<boolean> {
+        if (this.diagramCommandPending || this.metamodelUploadPending || this.projectTransferPending) return false;
+        this.diagramCommandPending = true;
+        this.diagramStatus.hidden = true;
+        this.updateDiagramAvailability();
+        try {
+            await this.requestDiagrams(command);
+            return true;
+        } catch (error) {
+            this.diagramStatus.textContent = error instanceof Error ? error.message : String(error);
+            this.diagramStatus.hidden = false;
+            return false;
+        } finally {
+            this.diagramCommandPending = false;
+            this.updateDiagramAvailability();
+        }
+    }
+
+    private async createInstanceDiagram(): Promise<void> {
+        const name = prompt('Diagram name', `Diagram ${this.instanceDiagrams.length + 1}`)?.trim();
+        if (name) await this.runDiagramCommand({ command: 'create', name });
     }
 
 
@@ -976,16 +1075,6 @@ export class LeftSidebar {
             console.error('Error switching to metamodel mode:', error);
             alert('Error switching to metamodel mode: ' + error);
         }
-    }
-
-    private updateInstanceViewButtonVisibility(): void {
-        this.createInstanceButton.hidden = this.currentMode === 'instance';
-        this.createInstanceButton.textContent = this.instancesAvailableInSession ? 'Open diagram' : 'Create diagram';
-        this.updateWorkflowHighlight();
-    }
-
-    private updateSaveInstanceButtonVisibility(): void {
-        this.saveInstanceButton.hidden = !this.instanceSectionVisible || !this.instancesAvailableInSession;
     }
 
     private updateMetamodelViewButtonVisibility(mode: 'metamodel' | 'instance'): void {
@@ -1182,14 +1271,15 @@ export class LeftSidebar {
         }
 
         try {   
-            const filename = prompt('Enter filename for instance model (e.g., myInstances.json):', 'instances.json');
+            const diagram = this.instanceDiagrams.find(entry => entry.id === this.activeDiagramId);
+            const basename = diagram?.name.replace(/[<>:"/\\|?*\x00-\x1f]/g, '-').replace(/[. ]+$/, '') || 'diagram';
+            const filename = prompt('Enter a filename for the active diagram', `${basename}.json`);
             if (!filename) {
                 return;
             }
 
             const action = SaveInstanceAction.create(filename);
             await this.actionDispatcher.dispatch(action);
-            alert('Instance model saved successfully!');
         } catch (error) {
             console.error('Error saving instance:', error);
             alert('Error saving instance: ' + error);
@@ -1212,13 +1302,9 @@ export class LeftSidebar {
             if (!file) return;
             try {
                 const content = await file.text();
-                const action = LoadInstanceAction.create(content, file.name);
-                await this.actionDispatcher!.dispatch(action);
-                this.instancesAvailableInSession = true;
-                this.addLoadedInstance({ name: file.name, content });
-                this.updateInstanceViewButtonVisibility();
-                this.updateSaveInstanceButtonVisibility();
-                alert('Instance model loaded successfully!');
+                if (await this.runDiagramCommand({ command: 'load', filename: file.name, content })) {
+                    this.addLoadedInstance({ name: file.name, content });
+                }
             } catch (e) {
                 console.error('Error loading instance model:', e);
                 alert('Error loading instance model: ' + e);
@@ -1239,8 +1325,6 @@ export class LeftSidebar {
         } catch (e) {
         }
         this.renderLoadedInstances();
-        this.updateInstanceViewButtonVisibility();
-        this.updateSaveInstanceButtonVisibility();
     }
 
     private getStoredInstances(): Array<{ name: string; content: string }> {
@@ -1268,18 +1352,8 @@ export class LeftSidebar {
         const match = items.find(e => e.name === name);
         if (!match) return;
 
-        try {
-            await this.switchToInstanceMode();
-            const action = LoadInstanceAction.create(match.content, match.name);
-            await this.actionDispatcher.dispatch(action);
-
-            this.instancesAvailableInSession = true;
-            this.addLoadedInstance({ name: match.name, content: match.content });
-            this.updateInstanceViewButtonVisibility();
-            this.updateSaveInstanceButtonVisibility();
-        } catch (e) {
-            console.error('Error reloading instance model:', e);
-            alert('Error reloading instance model: ' + e);
+        if (await this.runDiagramCommand({ command: 'load', filename: match.name, content: match.content })) {
+            this.addLoadedInstance(match);
         }
     }
 
@@ -1291,8 +1365,6 @@ export class LeftSidebar {
         } catch (e) {
         }
         this.renderLoadedInstances();
-        this.updateSaveInstanceButtonVisibility();
-        this.updateInstanceViewButtonVisibility();
     }
 }
 
